@@ -1,0 +1,10 @@
+# Office 임시 잠금 파일 (파일을 열어 둘 때 생김)
+~$*
+
+# Windows 시스템 파일
+Thumbs.db
+desktop.ini
+
+# 비밀 값 (나중에 API 키를 쓸 때 대비)
+.env
+.env.*
