@@ -151,8 +151,11 @@
   .mode button { font:inherit; border:2px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; color:var(--ink); transition:transform .15s; }
   .mode button:hover { transform:translateY(-2px); }
   .mode button.on { border-color:var(--accent); background:var(--soft); }
-  .ghost { width:100%; font:inherit; font-size:15px; font-weight:800; padding:14px; border:2px dashed var(--accent); border-radius:18px; background:#fff; color:var(--accent); cursor:pointer; margin-top:6px; transition:background .2s; }
+  .ghost { width:100%; font:inherit; font-size:15px; font-weight:800; padding:10px; border:2px dashed var(--accent); border-radius:16px; background:#fff; color:var(--accent); cursor:pointer; margin:0 0 14px; transition:background .2s; }
   .ghost:hover { background:var(--soft); }
+  .btnrow { display:flex; gap:8px; margin:0 0 14px; }
+  .btnrow .ghost { flex:1; margin:0; }
+  .btnrow.below { margin:16px 0 0; }
   .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
   .foot { text-align:center; font-size:12px; color:var(--sub); margin-top:24px; }
   .foot a { color:var(--sub); }
@@ -194,6 +197,7 @@
     <!-- 2단계 -->
     <section class="step" id="s2">
       <div class="wx" id="wx"></div>
+      <div class="btnrow below"><button class="ghost" id="prev2">이전 페이지로</button></div>
     </section>
 
     <!-- 3단계 -->
@@ -204,10 +208,10 @@
 
     <!-- 결과 -->
     <section class="step" id="s4" aria-live="polite">
+      <div class="btnrow"><button class="ghost" id="restart">처음부터 다시</button><button class="ghost" id="prev">이전 페이지로</button></div>
       <div class="summary" id="summary"></div>
       <div class="mode" id="mode" role="group"></div>
       <div id="cards"></div>
-      <button class="ghost" id="restart">처음부터 다시</button>
       <p class="note" id="note"></p>
     </section>
 
@@ -262,7 +266,7 @@
       h4here: w => `${w}<br>지금 계신 곳 근처`, h4: (w, n) => `${w}<br>${n} 대신`,
       s4: "가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!", count4: "추천 결과",
       anyone: "상관없어요", compAny: "동행 상관없음",
-      go: "대안 찾기", restart: "처음부터 다시", foot: () => `대안 장소 ${D.places.length}곳`,
+      go: "대안 찾기", restart: "처음부터 다시", prev: "이전 페이지로", foot: () => `대안 장소 ${D.places.length}곳`,
       from: n => `${n}에서`, mins: m => `약 ${m}분`,
       modeLabel: "이동 방법", car: "🚗 차·택시", bus: "🚌 버스",
       naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
@@ -284,7 +288,7 @@
       h4here: w => `${w}<br>near you`, h4: (w, n) => `${w}<br>instead of ${n}`,
       s4: "3 picks, closest first. Enjoy your trip!", count4: "Results",
       anyone: "Doesn't matter", compAny: "Anyone",
-      go: "Find alternatives", restart: "Start over", foot: () => `${D.places.length} alternative places`,
+      go: "Find alternatives", restart: "Start over", prev: "Previous page", foot: () => `${D.places.length} alternative places`,
       from: n => `from ${n}`, mins: m => `~${m} min`,
       modeLabel: "Getting there", car: "🚗 Car / taxi", bus: "🚌 Bus",
       naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",
@@ -567,7 +571,7 @@
     $("hereMsg").textContent = "";
     $("orTxt").textContent = t("or");
     $("q").placeholder = t("searchPh"); $("q").setAttribute("aria-label", t("searchAria"));
-    $("go").textContent = t("go"); $("restart").textContent = t("restart");
+    $("go").textContent = t("go"); $("restart").textContent = t("restart"); $("prev").textContent = t("prev"); $("prev2").textContent = t("prev");
     $("note").innerHTML = t("note"); $("footTxt").textContent = t("foot");
     renderPlaces($("q").value); renderWx(); renderCm();
     const [h, s] = HEAD[state.step](); $("headline").innerHTML = h; $("subline").textContent = s;
@@ -580,6 +584,8 @@
     applyLang();
   };
   $("summary").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.to); });
+  $("prev").onclick = () => go(3); // 결과 바로 앞 단계(동행 고르기)로
+  $("prev2").onclick = () => go(1); // 날씨 단계에서 장소 고르기로
   $("restart").onclick = () => {
     Object.assign(state, { origin: "", weather: "", companion: "" }); picked = false;
     $("q").value = ""; renderPlaces();
