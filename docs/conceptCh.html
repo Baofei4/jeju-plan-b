@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 콘셉트 보드: 미깡</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 콘셉트 보드 (캐릭터판): docs/콘셉트캐릭터.md를 한 화면에 */
+  :root {
+    --sea:#1F4E79; --tangerine:#FF8A1C; --basalt:#2E3338; --mist:#F5F2EC;
+    --line:#E3DED4; --sub:#6B7178; --leaf:#4F9A5A;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font-family:Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color:var(--basalt); background:var(--mist);
+    min-height:100vh; padding:26px 32px; letter-spacing:-.2px; }
+  .board { max-width:1440px; margin:0 auto; display:grid; grid-template-columns:1.05fr 1.1fr 1.1fr; gap:20px; }
+
+  header { grid-column:1 / -1; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; border-bottom:2px solid var(--basalt); padding-bottom:14px; }
+  .kicker { font-size:13px; font-weight:800; color:var(--tangerine); letter-spacing:.5px; }
+  h1 { margin:4px 0 0; font-size:36px; line-height:1.15; font-weight:900; color:var(--sea); letter-spacing:-1.2px; }
+  h1 small { font-size:18px; color:var(--basalt); font-weight:700; margin-left:10px; letter-spacing:-.4px; }
+  .lead { margin:6px 0 0; font-size:15px; color:var(--sub); }
+  .kw { display:flex; gap:8px; }
+  .kw span { font-size:14px; font-weight:800; padding:8px 14px; border-radius:999px; background:#fff; border:1.5px solid var(--sea); color:var(--sea); }
+
+  section { background:#fff; border:1px solid var(--line); border-radius:20px; padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+  h2 { margin:0; font-size:13.5px; font-weight:800; color:var(--sub); }
+  h2 b { color:var(--basalt); font-size:17px; margin-right:6px; }
+  .label { font-size:12px; font-weight:700; color:var(--sub); }
+  .tiny { font-size:12px; color:var(--sub); line-height:1.55; margin:0; }
+
+  /* 캐릭터 */
+  .hero { display:flex; gap:14px; align-items:center; background:var(--mist); border-radius:16px; padding:12px 14px; }
+  .hero svg { width:124px; height:124px; flex:none; }
+  .hero b { font-size:24px; font-weight:900; color:var(--tangerine); }
+  .hero p { margin:4px 0 0; font-size:13px; line-height:1.55; }
+  .vars { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .vars div { text-align:center; font-size:11.5px; font-weight:700; color:var(--sub); }
+  .vars svg { width:100%; height:auto; display:block; background:var(--mist); border-radius:12px; margin-bottom:3px; }
+  .where { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .where div { font-size:12.5px; line-height:1.5; border-radius:12px; padding:9px 11px; }
+  .where .yes { background:#EAF1F8; } .where .no { background:#F7EEEE; }
+  .where b { display:block; font-size:12.5px; }
+
+  /* 색 */
+  .swatches { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .sw { border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+  .sw .chip { height:52px; }
+  .sw .info { padding:6px 8px 8px; }
+  .sw b { display:block; font-size:12.5px; }
+  .sw code { font-size:11px; color:var(--sub); font-family:Consolas, monospace; }
+  .sw p { margin:2px 0 0; font-size:11px; color:var(--sub); line-height:1.35; }
+
+  /* 버튼 */
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .btn { font:inherit; font-size:15px; font-weight:800; border-radius:14px; padding:12px 16px; border:0; cursor:pointer; }
+  .btn.cta { background:var(--tangerine); color:#fff; flex:1.4; box-shadow:0 6px 14px -8px var(--tangerine); }
+  .btn.primary { background:var(--sea); color:#fff; flex:1; }
+  .btn.ghost { background:#fff; color:var(--sea); border:1.5px solid var(--sea); flex:1; }
+  .seg { display:flex; background:var(--mist); border-radius:12px; padding:4px; gap:4px; }
+  .seg button { font:inherit; font-size:13px; font-weight:700; border:0; background:transparent; padding:7px 12px; border-radius:9px; color:var(--sub); }
+  .seg button.on { background:#fff; color:var(--sea); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .pick { font:inherit; font-size:13.5px; font-weight:700; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:8px 12px; }
+  .pick.sel { border-color:var(--sea); background:#EAF1F8; color:var(--sea); }
+
+  /* 안내줄 + 카드 */
+  .guide { display:flex; gap:10px; align-items:center; background:linear-gradient(150deg,#3a47d5,#00b4ff); border-radius:16px; padding:10px 12px; color:#fff; }
+  .guide svg { width:44px; height:44px; flex:none; background:rgba(255,255,255,.9); border-radius:50%; }
+  .guide b { font-size:15.5px; }
+  .guide span { display:block; font-size:12px; opacity:.9; }
+  .card { border:1px solid var(--line); border-radius:16px; padding:13px 15px; background:#fff; box-shadow:0 6px 16px -12px rgba(31,78,121,.5); }
+  .same { display:inline-flex; gap:6px; align-items:center; font-size:12.5px; font-weight:800; color:#B35A00; background:#FFF1E2; border-radius:8px; padding:5px 9px; }
+  .card h3 { margin:8px 0 2px; font-size:18px; font-weight:900; }
+  .card .info { font-size:13px; color:var(--sub); display:flex; gap:10px; align-items:center; }
+  .card .time { font-weight:800; color:var(--sea); background:#EAF1F8; border-radius:8px; padding:3px 8px; }
+  .card .one { margin:7px 0 0; font-size:13.5px; }
+
+  /* 말투 */
+  .talk { display:flex; flex-direction:column; gap:8px; }
+  .say { display:flex; gap:8px; align-items:flex-start; }
+  .say svg { width:30px; height:30px; flex:none; margin-top:2px; }
+  .bubble { background:var(--mist); border-radius:4px 14px 14px 14px; padding:8px 12px; font-size:14.5px; font-weight:700; color:var(--basalt); }
+  .bubble small { display:block; font-size:11px; color:var(--sub); font-weight:700; margin-bottom:1px; }
+  .rules { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rules div { border-radius:12px; padding:9px 11px; font-size:12px; line-height:1.5; }
+  .rules .do { background:#EAF1F8; } .rules .dont { background:#F7EEEE; }
+  .rules b { display:block; font-size:12.5px; margin-bottom:1px; }
+  .rules ul { margin:0; padding-left:15px; }
+  .rules s { color:#9AA0A6; }
+
+  @media (max-width:1100px) { .board { grid-template-columns:1fr; } header { flex-direction:column; align-items:flex-start; } }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header>
+    <div>
+      <div class="kicker">제주 플랜B · 콘셉트 보드 (캐릭터)</div>
+      <h1>분위기 그대로<small>날씨는 바뀌어도, 분위기는 그대로</small></h1>
+      <p class="lead">날씨 때문에 못 가게 된 곳에서 기대한 분위기를, 가까운 대안 3곳으로 이어 준다.</p>
+    </div>
+    <div class="kw"><span>차분함</span><span>이어짐</span><span>가까움</span></div>
+  </header>
+
+  <!-- 1. 캐릭터 -->
+  <section>
+    <h2><b>캐릭터</b>제주 감귤 안내원</h2>
+    <div class="hero">
+      <svg data-m="base" viewBox="0 0 120 120"></svg>
+      <div><b>미깡</b> <span class="label">제주말로 '귤'</span>
+        <p>침착하고 빠른 안내원. 여행자의 아쉬움을 먼저 알아주고, 바로 다음 갈 곳을 짧게 말한다.</p></div>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:6px">날씨마다 소품만 바뀐다 (나쁜 날씨엔 웃지 않음)</div>
+      <div class="vars">
+        <div><svg data-m="rain" viewBox="0 0 120 120"></svg>비 · 우산</div>
+        <div><svg data-m="wind" viewBox="0 0 120 120"></svg>강풍 · 모자</div>
+        <div><svg data-m="fog" viewBox="0 0 120 120"></svg>안개 · 손전등</div>
+        <div><svg data-m="heat" viewBox="0 0 120 120"></svg>폭염 · 부채</div>
+        <div><svg data-m="snow" viewBox="0 0 120 120"></svg>폭설 · 목도리</div>
+        <div><svg data-m="dust" viewBox="0 0 120 120"></svg>황사 · 마스크</div>
+      </div>
+    </div>
+    <div class="where">
+      <div class="yes"><b>나오는 곳</b>안내 문구 옆 작은 얼굴, 결과가 없을 때, 처음 열 때 한 번</div>
+      <div class="no"><b>나오지 않는 곳</b>결과 카드 안 (주인공은 장소)</div>
+    </div>
+  </section>
+
+  <!-- 2. 색 · 버튼 · 카드 -->
+  <section>
+    <h2><b>색 · 버튼 · 카드</b>미깡의 주황은 행동에만</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:var(--tangerine)"></div><div class="info"><b>감귤 주황</b><code>#FF8A1C</code><p>미깡, 대안 찾기, 같은 분위기</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--sea)"></div><div class="info"><b>바다 남색</b><code>#1F4E79</code><p>제목, 기본 버튼, 이동 시간</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--basalt)"></div><div class="info"><b>현무암 먹색</b><code>#2E3338</code><p>글자, 미깡 외곽선</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--mist);border-bottom:1px solid var(--line)"></div><div class="info"><b>안개 미색</b><code>#F5F2EC</code><p>바탕, 말풍선</p></div></div>
+    </div>
+    <div class="row"><button class="btn cta">대안 찾기</button><button class="btn primary">처음부터 다시</button><button class="btn ghost">이전</button></div>
+    <div class="row"><button class="pick sel">아이 동반</button><button class="pick">커플</button><button class="pick">혼자</button>
+      <div class="seg" style="margin-left:auto"><button class="on">차·택시</button><button>버스</button></div></div>
+    <div class="label">결과 화면 (협재 해변 · 비): 위쪽은 날씨 색, 미깡은 안내줄에만</div>
+    <div class="guide"><svg data-m="rain" viewBox="0 0 120 120"></svg><div><b>협재 해변의 분위기 그대로, 가까운 곳 3곳이에요.</b><span>분위기가 같은 곳 3곳, 가까운 순</span></div></div>
+    <article class="card">
+      <span class="same">협재 해변과 같은 분위기 · 바다 · 풍경</span>
+      <h3>협재 수우동</h3>
+      <div class="info"><span>제주시 서부 · 실내</span><span class="time">차로 5분</span></div>
+      <p class="one">협재 해변 바로 옆, 비양도가 보이는 우동집</p>
+    </article>
+  </section>
+
+  <!-- 3. 안내 문구 -->
+  <section>
+    <h2><b>안내 문구</b>해요체, 한 문장에 정보 하나</h2>
+    <div class="talk">
+      <div class="say"><svg data-m="base" viewBox="0 0 120 120"></svg><div class="bubble"><small>첫 화면</small>원래 어디 가려고 했어요?</div></div>
+      <div class="say"><svg data-m="base" viewBox="0 0 120 120"></svg><div class="bubble"><small>날씨 고르기</small>지금 날씨를 골라 주세요.</div></div>
+      <div class="say"><svg data-m="rain" viewBox="0 0 120 120"></svg><div class="bubble"><small>추천 이유</small>같은 분위기: 바다 · 풍경. 실내, 차로 5분.</div></div>
+      <div class="say"><svg data-m="dust" viewBox="0 0 120 120"></svg><div class="bubble"><small>황사·미세먼지</small>공기가 탁해요. 실내로 골랐어요.</div></div>
+      <div class="say"><svg data-m="base" viewBox="0 0 120 120"></svg><div class="bubble"><small>결과가 적을 때</small>가까운 곳이 적어요. 조금 더 먼 곳까지 넣었어요.</div></div>
+    </div>
+    <div class="rules">
+      <div class="do"><b>이렇게</b><ul><li>아쉬움 한마디, 바로 대안</li><li>근거는 태그와 숫자로</li><li>영어로 옮기기 쉬운 말</li></ul></div>
+      <div class="dont"><b>피하기</b><ul><li><s>오늘도 즐거운 여행! ✨</s></li><li><s>분위기 98% 일치</s></li><li><s>최악의 날씨예요</s></li><li>나쁜 날씨에 활짝 웃기</li><li>광고 사진</li></ul></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// 미깡 그리기: 동그란 감귤 + 잎 하나, 점 눈, 작은 입. 날씨마다 소품만 바뀜
+(() => {
+  const O = "#2E3338", T = "#FF8A1C", L = "#4F9A5A", S = "#1F4E79";
+  const st = `stroke="${O}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"`;
+  const body = `<circle cx="60" cy="68" r="38" fill="${T}" ${st}/>` +
+    `<path d="M60 31 q2 -8 7 -11" fill="none" ${st}/><path d="M64 26 c8 -12 22 -10 26 -6 c-6 9 -18 11 -26 6 z" fill="${L}" ${st}/>`;
+  const eyes = `<circle cx="48" cy="66" r="3.6" fill="${O}"/><circle cx="72" cy="66" r="3.6" fill="${O}"/>`;
+  const calm = `<path d="M54 79 q6 4 12 0" fill="none" ${st} stroke-width="3"/>`;   // 잔잔한 입
+  const flat = `<path d="M54 80 h12" ${st} stroke-width="3"/>`;                    // 웃지 않는 입
+  const worry = `<path d="M41 57 l9 3 M79 57 l-9 3" ${st} stroke-width="3"/>`;      // 찡그린 눈썹
+  const squint = `<path d="M44 63 l7 3 l-7 3 M76 63 l-7 3 l7 3" fill="none" ${st} stroke-width="3"/>`;
+  const P = {
+    base: body + eyes + calm,
+    rain: `<path d="M18 30 a42 24 0 0 1 84 0 z" fill="${S}" ${st}/><path d="M60 30 v-8" ${st}/>` + body.replace('cy="68"', 'cy="72"').replace(/M60 31/, "M60 35").replace(/M64 26/, "M64 30") + eyes.replaceAll('cy="66"', 'cy="70"') + calm.replace("M54 79", "M54 83"),
+    wind: body + eyes + flat + `<path d="M76 30 q4 -16 24 -14 q8 2 8 12 z" fill="${S}" ${st} transform="rotate(14 92 24)"/><path d="M72 32 h40" ${st} transform="rotate(14 92 24)"/><path d="M6 52 h22 M2 66 h18 M8 80 h16" ${st} stroke="#8fb3d9"/>`,
+    fog: body + eyes + flat + `<path d="M96 80 l22 -14 v30 z" fill="#ffe9a8" opacity=".95"/><rect x="80" y="80" width="18" height="11" rx="3" fill="${S}" ${st}/>`,
+    heat: body + eyes + flat + `<path d="M92 92 l-8 -30 a20 20 0 0 1 26 -4 z" fill="#ffd84d" ${st}/><path d="M38 50 c-3 4 -3 7 0 8 c3 -1 3 -4 0 -8 z" fill="#8fd3ff" ${st} stroke-width="2"/>`,
+    snow: body + eyes + calm + `<path d="M26 86 q34 14 68 0 l-2 10 q-32 12 -64 0 z" fill="${S}" ${st}/><path d="M70 92 l4 18 l10 -2 l-4 -16" fill="${S}" ${st}/>`,
+    dust: body + squint + worry + `<path d="M44 74 q16 -5 32 0 v8 q-16 9 -32 0 z" fill="#fff" ${st} stroke-width="3"/><path d="M44 76 l-16 -8 M76 76 l16 -8" ${st} stroke-width="2.5"/>` +
+      [[14, 100], [24, 108], [100, 104], [108, 94], [16, 38], [104, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#b08a4a"/>`).join("")
+  };
+  document.querySelectorAll("svg[data-m]").forEach(s => { s.innerHTML = P[s.dataset.m]; s.setAttribute("aria-hidden", "true"); });
+})();
+</script>
+</body>
+</html>
