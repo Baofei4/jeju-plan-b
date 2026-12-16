@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 스토리 + 캐릭터 미깡</title>
+<style>
+  :root { --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --accent:#0f6fa8; --bg:#f6f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.75; }
+  .wrap { display:flex; max-width:1120px; margin:0 auto; gap:24px; padding:24px 16px 64px; }
+  nav { position:sticky; top:16px; align-self:flex-start; width:220px; flex:none; font-size:13.5px; max-height:calc(100vh - 32px); overflow:auto; }
+  nav a { display:block; color:var(--sub); text-decoration:none; padding:3px 8px; border-left:2px solid var(--line); }
+  nav a.h2 { margin-top:8px; color:var(--ink); font-weight:700; }
+  nav a:hover { color:var(--accent); border-color:var(--accent); }
+  article { flex:1; min-width:0; background:#fff; border-radius:14px; padding:36px 44px; box-shadow:0 1px 5px rgba(0,0,0,.07); }
+  h1 { font-size:30px; margin:0 0 4px; color:#0b3a5b; }
+  h2 { font-size:22px; margin:40px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--accent); color:#0b3a5b; }
+  h3 { font-size:17px; margin:28px 0 6px; color:var(--accent); }
+  p { margin:8px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  th, td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:#eef5fa; }
+  code { background:#eef2f6; padding:1px 6px; border-radius:4px; font-size:.92em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow:auto; font-size:13px; line-height:1.55; }
+  pre code { background:none; padding:0; color:inherit; }
+  ul, ol { padding-left:24px; margin:8px 0; }
+  li { margin:3px 0; }
+  li.todo { list-style:none; margin-left:-22px; background:#fff7ed; border:1px dashed #fb923c; border-radius:6px; padding:4px 10px; color:#9a3412; }
+  .tag { display:inline-block; background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:999px; padding:0 8px; font-size:12px; font-weight:700; line-height:1.6; vertical-align:1px; white-space:nowrap; }
+  .tag.new { background:#e0e7ff; color:#3730a3; border-color:#a5b4fc; }
+  h2 .tag, h3 .tag { font-size:12px; margin-left:6px; }
+  article a { color:var(--accent); }
+  blockquote { margin:10px 0 18px; padding:10px 16px; background:#f3f7fb; border-left:4px solid var(--accent); border-radius:6px; color:#374151; font-size:14.5px; }
+  .legend { margin:6px 0 0; font-size:13px; color:var(--sub); }
+  @media (max-width:820px) { nav { display:none; } article { padding:22px 18px; } }
+  @media print { nav { display:none; } body { background:#fff; } article { box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav id="toc"></nav>
+  <article id="doc"></article>
+</div>
+<script>
+const MD = "# 제주 플랜B 스토리 + 캐릭터 미깡\n\n\u003e 근거: [콘셉트캐릭터.md](콘셉트캐릭터.md) (콘셉트 \u0027분위기 그대로\u0027, 캐릭터 미깡, 말투), [화면목록캐릭터.md](화면목록캐릭터.md) (화면별 미깡).\n\u003e 화면마다 이야기 속 장면을 입히고, 제목·버튼 문구·안내 문구를 콘셉트의 말투로 다시 썼습니다. 2026-12-16 작성.\n\n## 말투 규칙 (콘셉트캐릭터.md에서)\n\n- 해요체, **한 문장에 정보 하나**. 문장은 짧게.\n- 근거는 태그와 숫자로 (\"같은 분위기: 바다 · 풍경\", \"차로 5분\").\n- 아쉬움은 한마디로 알아주고, 바로 다음 갈 곳을 말한다.\n- 느낌표·이모지, 긴 설명, \"98% 일치\" 같은 약속, 날씨 탓하는 말은 쓰지 않는다.\n- 버튼은 **동사로 끝나는 짧은 말** (\"대안 찾기\", \"지도 열기\").\n\n## 이야기의 줄기\n\n\u003e 여행 둘째 날 아침, 오하린은 연인과 **협재 해변에서 노을 사진**을 찍을 계획이었다. 창밖에는 비가 온다.\n\u003e 휴대폰을 열자, 뒤로 쓴 남색 모자에 선글라스를 낀 감귤 **미깡**이 고개를 돌린다.\n\u003e 미깡은 호들갑 떨지 않는다. 짧게 묻고, 짧게 고르고, 원래 기대했던 **바다 · 풍경 · 사진**의 분위기를 이어 갈 곳을 내민다.\n\n같은 흐름을 윤서진(아이 동반, 결항으로 우도에 못 감)에게 적용한 문구는 각 화면 끝 **\"다른 상황\"** 에 적었습니다.\n\n---\n\n## 처음 열 때. 미깡과 처음 만나는 장면\n\n- **장면:** 비 소리가 들리는 숙소. 화면 가운데에 미깡이 크게 서 있다. 기본 모습(모자, 선글라스, 비스듬한 입꼬리). 고개를 한 번 돌려 인사한다.\n- **제목:** 날씨는 바뀌어도, 분위기는 그대로\n- **안내 문구:**\n  - 저는 미깡이에요.\n  - 못 가게 된 곳의 분위기를, 가까운 곳에서 이어 드려요.\n- **버튼:** [시작하기]\n- **작은 글씨:** 처음 한 번만 보여요.\n\n## S1. 출발점 고르기. \"원래 어디 가려고 했어요?\"\n\n- **장면:** 미깡이 안내줄의 작은 얼굴로 자리를 옮긴다. 아래로 제주 권역별 장소가 펼쳐진다. 하린은 \u0027제주시 서부\u0027에서 협재 해변을 찾는다.\n- **제목:** 원래 어디 가려고 했어요?\n- **안내 문구 (제목 아래):** 날씨 때문에 못 가게 된 곳을 골라 주세요.\n- **버튼·요소**\n  | 자리 | 이전 문구 | 새 문구 |\n  | --- | --- | --- |\n  | 내 위치 버튼 | 지금 내 위치에서 찾기 | **내 위치로 찾기** |\n  | 내 위치 설명 | 원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요 | 가까운 곳 위주예요. 분위기 비교는 없어요. |\n  | 구분선 | 또는 원래 가려던 곳 고르기 | 또는 원래 장소 고르기 |\n  | 검색창 | 장소 이름 검색 (예: 협재) | 장소 이름이나 분위기로 찾기 (예: 협재, 바다) |\n- **미깡의 말 (상황별)**\n  - 위치를 묻기 전: 가까운 곳을 찾으려고 위치를 써요.\n  - 위치를 못 찾을 때 (일자 입): 위치를 못 찾았어요. 원래 장소를 골라 주세요.\n  - 제주 밖일 때 (일자 입): 지금은 제주 밖이에요. 원래 장소를 골라 주세요.\n  - 검색 결과가 없을 때: \u0027○○\u0027은 목록에 없어요. 비슷한 이름으로 찾아 주세요.\n- **다른 상황 (윤서진):** \u0027서귀포 동부\u0027에서 우도를 고른다. 문구는 같다.\n\n## S2. 날씨 고르기. 미깡이 날씨 옷으로 갈아입는 장면\n\n- **장면:** 화면 위쪽 배경은 아직 맑다. 하린이 [비]를 누르는 순간 배경이 파랗게 바뀌고 빗줄기가 내린다. 미깡은 우산을 펴 들고, 선글라스를 벗은 무덤덤한 눈으로 바뀐다.\n- **제목:** 협재 해변, 지금 날씨는 어때요?\n- **안내 문구:** 그 날씨에 갈 수 있는 곳만 남겨요.\n- **날씨 타일 설명 (짧게 다듬음)**\n  | 날씨 | 이전 설명 | 새 설명 | 누른 뒤 미깡의 말 |\n  | --- | --- | --- | --- |\n  | 비 | 비가 오거나 올 예정 | 비가 와요 | 비를 피할 곳으로 볼게요. |\n  | 강풍 | 바람이 세거나 배가 결항 | 바람이 세요, 배가 안 떠요 | 바람 걱정 없는 곳으로 볼게요. |\n  | 안개 | 앞이 잘 안 보여요 | 앞이 안 보여요 | 안 보여도 괜찮은 곳으로 볼게요. |\n  | 폭염 | 너무 더워서 밖은 무리 | 밖이 너무 더워요 | 시원한 실내로 볼게요. |\n  | 폭설 | 눈이 많이 와서 길이 미끄러워요 | 눈길이 미끄러워요 | 눈길이 짧은 곳으로 볼게요. 산간은 뺐어요. |\n  | 황사·미세먼지 | 누런 먼지·미세먼지로 공기가 나빠요 | 공기가 탁해요 | 공기가 탁해요. 실내로 골랐어요. |\n- **버튼:** [이전] (타일 아래), ← (위쪽)\n- **다른 상황 (윤서진):** [강풍]을 누른다. 미깡의 모자가 바람에 날아가고, 미깡은 눈을 질끈 감는다. \"바람 걱정 없는 곳으로 볼게요.\"\n\n## S3. 동행 고르기. \"누구와 함께예요?\"\n\n- **장면:** 비 오는 배경 그대로. 우산을 든 미깡이 하린을 본다. 하린은 [커플]을 누른다. 화면 아래에 주황색 [대안 찾기]가 고정되어 있다.\n- **제목:** 누구와 함께예요?\n- **안내 문구:** 함께하는 사람에 맞는 곳을 먼저 보여 드려요.\n- **동행 버튼 (이름 · 설명)**\n  | 버튼 | 이전 설명 | 새 설명 | 고른 뒤 미깡의 말 |\n  | --- | --- | --- | --- |\n  | 혼자 | 조용히 머물 곳 | 조용한 곳 먼저 | 조용한 곳을 먼저 볼게요. |\n  | 커플 | 분위기 있는 곳 | 분위기 있는 곳 먼저 | 분위기 있는 곳을 먼저 볼게요. |\n  | 아이 동반 | 아이가 즐길 곳 | 아이가 즐길 곳 먼저 | 아이가 즐길 곳을 먼저 볼게요. |\n  | 부모님 동반 | 편하게 둘러볼 곳 | 편하게 걷는 곳 먼저 | 편하게 둘러볼 곳을 먼저 볼게요. |\n  | 단체 | 여럿이 함께 | 여럿이 즐길 곳 먼저 | 여럿이 즐길 곳을 먼저 볼게요. |\n  | 상관없어요 | (없음) | 가까운 순으로 | 가까운 순으로 볼게요. |\n- **버튼:** [대안 찾기] (아래 고정), ← (위쪽)\n- **다른 상황 (윤서진):** [아이 동반]. \"아이가 즐길 곳을 먼저 볼게요.\"\n\n## S4. 추천 결과. 미깡이 대안을 내미는 장면\n\n- **장면:** 결과가 나와도 반짝이는 없다. 미깡은 안내줄에서 우산을 든 채 한마디만 한다. 아래에 카드 3장이 차분히 놓인다. 카드 맨 위의 주황 띠에 하린이 원래 기대한 분위기가 그대로 적혀 있다.\n- **제목:** 비 오는 날, 협재 해변의 분위기 그대로\n- **미깡의 말 (안내줄):** 협재 해변의 분위기 그대로, 가까운 곳 3곳이에요.\n- **안내 문구 (제목 아래):** 분위기가 같은 곳 3곳, 가까운 순이에요.\n- **카드 예시**\n  ```\n  ┌ 협재 해변과 같은 분위기: 바다 · 풍경 ─────────┐\n  │ 1  협재 수우동                    차로 5분   │\n  │    제주시 서부 · 실내                         │\n  │    협재 해변 바로 옆, 비양도가 보이는 우동집     │\n  │    [네이버 지도] [카카오맵] [구글 지도]         │\n  └──────────────────────────────────────────┘\n  ```\n- **버튼·요소**\n  | 자리 | 이전 문구 | 새 문구 |\n  | --- | --- | --- |\n  | 조건 버튼 | 📍 협재 해변 · 🌧 비 · 🙂 동행 상관없음 | 협재 해변 · 비 · 커플 (누르면 고치기) |\n  | 이동 방법 | 이동 방법: 🚗 차·택시 / 🚌 버스 | 이동: 차·택시 / 버스 |\n  | 위쪽 버튼 | 처음부터 다시 / 이전 페이지로 | **처음부터** / **이전** |\n  | 지도 버튼 | 네이버 지도 · 카카오맵 · 구글 지도 | 그대로 |\n  | 아래 안내 | (긴 안내 문장) | 이동 시간은 어림값이에요. 출발 전에 지도에서 확인해 주세요. |\n- **미깡의 말 (상황별)**\n  - 폭설일 때 한 줄 더: 산간 도로는 통제될 수 있어 뺐어요.\n  - 결과가 적을 때 (카드 위에 크게, 일자 입): 가까운 곳이 적어요. 조금 더 먼 곳까지 넣었어요.\n  - 내 위치로 찾았을 때: 지금 계신 곳에서 가까운 3곳이에요.\n- **다른 상황 (윤서진):** 제목 \"바람 부는 날, 우도의 분위기 그대로\". 카드 띠 \"우도와 같은 분위기: 바다 · 체험\". 미깡은 모자를 잃은 채 \"우도의 분위기 그대로, 가까운 곳 3곳이에요.\"\n\n## S5. 오늘 일정 (다음 버전). 오후를 이어 가는 장면\n\n- **장면:** 하린은 오전 장소를 담았다. 오후에도 비가 그치지 않는다. 일정 칸에 오전 카드 한 장이 놓여 있고, 미깡은 보이지 않는다. 일정이 비어 있을 때만 미깡이 나온다.\n- **제목:** 오늘 일정\n- **안내 문구:** 오전·오후에 갈 곳을 모아 둬요.\n- **버튼:** [오후 장소 찾기] · [공유하기] · [빼기] · [오전↔오후]\n- **미깡의 말 (빈 일정일 때만, 크게):** 아직 담은 곳이 없어요. 결과에서 [일정에 담기]를 눌러 주세요.\n- **공유 메시지 예시:** 오늘 일정이에요. 오전 협재 수우동, 오후 아르떼뮤지엄 제주. (지도 링크)\n\n---\n\n## 문구 한눈에 보기\n\n| 화면 | 제목 | 핵심 버튼 | 미깡의 대표 한마디 |\n| --- | --- | --- | --- |\n| 처음 | 날씨는 바뀌어도, 분위기는 그대로 | 시작하기 | 못 가게 된 곳의 분위기를, 가까운 곳에서 이어 드려요. |\n| S1 | 원래 어디 가려고 했어요? | 내 위치로 찾기 | 날씨 때문에 못 가게 된 곳을 골라 주세요. |\n| S2 | ○○, 지금 날씨는 어때요? | 날씨 타일 6개 | 비를 피할 곳으로 볼게요. |\n| S3 | 누구와 함께예요? | 대안 찾기 | 분위기 있는 곳을 먼저 볼게요. |\n| S4 | 비 오는 날, ○○의 분위기 그대로 | 처음부터 · 이전 · 지도 | ○○의 분위기 그대로, 가까운 곳 3곳이에요. |\n| S5 | 오늘 일정 | 오후 장소 찾기 · 공유하기 | 아직 담은 곳이 없어요. |\n\n\u003e 이 문서는 문구 제안입니다. 앱(docs/app/index.html)에는 아직 반영하지 않았습니다.\n";
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inline = s => esc(s)
+  .replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+?)\.md\)/g,'<a href="$2.html">$1</a>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2">$1</a>')
+  .replace(/\[설문 반영\]/g,'<span class="tag">설문 반영</span>')
+  .replace(/\[최신화\]/g,'<span class="tag new">최신화</span>')
+  .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const lines = MD.replace(/\r/g,'').split('\n');
+let out = [], toc = [], i = 0, id = 0;
+while (i < lines.length) {
+  const l = lines[i];
+  if (l.startsWith('```')) {
+    const buf = []; i++;
+    while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+    i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
+  }
+  let m;
+  if ((m = l.match(/^(#{1,3}) (.*)/))) {
+    const n = m[1].length, tid = 'h' + (id++);
+    out.push(`<h${n} id="${tid}">${inline(m[2])}</h${n}>`);
+    if (n >= 2) toc.push([n, tid, m[2]]);
+    i++; continue;
+  }
+  if (l.startsWith('> ')) {
+    const buf = []; while (i < lines.length && lines[i].startsWith('> ')) buf.push(inline(lines[i++].slice(2)));
+    out.push('<blockquote>' + buf.join('<br>') + '</blockquote>'); continue;
+  }
+  if (/^---+$/.test(l)) { out.push('<hr>'); i++; continue; }
+  if (l.startsWith('|')) {
+    const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+    const cells = r => r.replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+    const head = cells(rows[0]), body = rows.slice(2).map(cells);
+    out.push('<table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      body.map(r => '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+    continue;
+  }
+  if (/^(\s*)- /.test(l)) {
+    // 들여 쓴 항목은 바로 위 항목 아래의 작은 목록으로
+    let html = '<ul>', open = false;
+    while (i < lines.length && /^\s*- /.test(lines[i])) {
+      const sub = /^\s+- /.test(lines[i]), t = lines[i++].replace(/^\s*- /, '');
+      const c = t.match(/^\[( |x)\] (.*)/);
+      const li = c ? `<li class="todo">☐ ${inline(c[2])}` : `<li>${inline(t)}`;
+      if (sub && !open) { html = html.replace(/<\/li>$/, '') + '<ul>'; open = true; }
+      if (!sub && open) { html += '</ul></li>'; open = false; }
+      html += li + '</li>';
+    }
+    if (open) html += '</ul></li>';
+    out.push(html + '</ul>'); continue;
+  }
+  if (/^\d+\. /.test(l)) {
+    const items = []; while (i < lines.length && /^\d+\. /.test(lines[i])) items.push(lines[i++].replace(/^\d+\. /,''));
+    out.push('<ol>' + items.map(t => `<li>${inline(t)}</li>`).join('') + '</ol>'); continue;
+  }
+  if (l.trim() === '') { i++; continue; }
+  out.push(`<p>${inline(l)}</p>`); i++;
+}
+document.getElementById('doc').innerHTML = out.join('\n');
+document.getElementById('toc').innerHTML = toc.map(([n, id, t]) => `<a class="h${n}" href="#${id}">${inline(t)}</a>`).join('');
+</script>
+</body>
+</html>
