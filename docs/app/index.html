@@ -35,6 +35,8 @@
   .brand .logo { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#fff; font-size:18px; box-shadow:0 4px 10px rgba(0,0,0,.15); animation:wobble 3s ease-in-out infinite; }
   @keyframes wobble { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(8deg); } }
   .count { margin-left:auto; font-size:13px; font-weight:800; background:rgba(255,255,255,.28); padding:5px 12px; border-radius:999px; }
+  .lang { font:inherit; font-size:12.5px; font-weight:900; border:0; border-radius:999px; padding:6px 12px; background:#fff; color:var(--accent); cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.12); transition:transform .15s; }
+  .lang:hover { transform:translateY(-2px); }
   .headline { margin:18px 0 0; font-size:29px; line-height:1.3; letter-spacing:-.8px; font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,.12); }
   .headline .em { display:inline-block; animation:bob 1.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-5px) rotate(6deg); } }
@@ -144,6 +146,11 @@
   .card .btns a:hover { transform:translateY(-2px); }
   .naver { background:#03c75a; color:#fff; }
   .kakao { background:#fee500; color:#191919; }
+  .google { background:#4285f4; color:#fff; }
+  .mode { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:-6px 0 16px; font-size:12.5px; font-weight:800; color:var(--sub); }
+  .mode button { font:inherit; border:2px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; color:var(--ink); transition:transform .15s; }
+  .mode button:hover { transform:translateY(-2px); }
+  .mode button.on { border-color:var(--accent); background:var(--soft); }
   .ghost { width:100%; font:inherit; font-size:15px; font-weight:800; padding:14px; border:2px dashed var(--accent); border-radius:18px; background:#fff; color:var(--accent); cursor:pointer; margin-top:6px; transition:background .2s; }
   .ghost:hover { background:var(--soft); }
   .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
@@ -165,8 +172,9 @@
   <header class="top">
     <div class="bar">
       <button class="back" id="back" aria-label="이전 단계" hidden>←</button>
-      <span class="brand"><span class="logo" aria-hidden="true">🍊</span>제주 플랜B</span>
+      <span class="brand"><span class="logo" aria-hidden="true">🍊</span><span id="brandTxt">제주 플랜B</span></span>
       <span class="count" id="count">1 / 3</span>
+      <button class="lang" id="lang" lang="en" aria-label="English">EN</button>
     </div>
     <h1 class="headline" id="headline">원래 어디 가려고<br>하셨어요?</h1>
     <p class="subline" id="subline">날씨 때문에 못 가게 된 곳을 골라 주세요.</p>
@@ -178,7 +186,7 @@
     <section class="step on" id="s1">
       <button class="here" id="here"><span class="ic">📍</span><span><b>지금 내 위치에서 찾기</b><small>원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요</small></span></button>
       <p class="here-msg" id="hereMsg" role="status"></p>
-      <div class="or">또는 원래 가려던 곳 고르기</div>
+      <div class="or" id="orTxt">또는 원래 가려던 곳 고르기</div>
       <input class="search" id="q" type="search" placeholder="장소 이름 검색 (예: 협재)" aria-label="장소 검색">
       <div id="placeList"></div>
     </section>
@@ -197,35 +205,104 @@
     <!-- 결과 -->
     <section class="step" id="s4" aria-live="polite">
       <div class="summary" id="summary"></div>
+      <div class="mode" id="mode" role="group"></div>
       <div id="cards"></div>
       <button class="ghost" id="restart">처음부터 다시</button>
-      <p class="note">
-        이동 시간은 직선거리로 계산한 대략값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>
-        추천 문구는 지금은 규칙으로 만들고, AI 문구는 다음 단계에서 연결할 예정이에요.
-      </p>
+      <p class="note" id="note"></p>
     </section>
 
-    <p class="foot">대안 장소 30곳 · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
+    <p class="foot"><span id="footTxt">대안 장소 30곳</span> · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
   </main>
 </div>
 
 <script src="places.js"></script>
+<script src="places_en.js"></script>
 <script>
 (() => {
   const D = window.PLACES;
+  const EN = window.PLACES_EN || { regions: {}, tags: {}, names: {} };
   const WEATHERS = [
-    { key: "비",   icon: "🌧", desc: "비가 오거나 올 예정",   phrase: "비를 맞지 않고",       title: "비 오는 날", cheer: "비가 와도 괜찮아요" },
-    { key: "강풍", icon: "💨", desc: "바람이 세거나 배가 결항", phrase: "바람 걱정 없이",       title: "바람 부는 날", cheer: "바람이 불어도 괜찮아요" },
-    { key: "안개", icon: "🌫", desc: "앞이 잘 안 보여요",     phrase: "안개로 시야가 흐려도", title: "안개 낀 날", cheer: "안개가 껴도 괜찮아요" },
-    { key: "폭염", icon: "☀️", desc: "너무 더워서 밖은 무리", phrase: "더위를 피해 시원하게", title: "무더운 날", cheer: "더워도 괜찮아요" }
+    { key: "비",   icon: "🌧", desc: "비가 오거나 올 예정",   phrase: "비를 맞지 않고",       title: "비 오는 날", cheer: "비가 와도 괜찮아요",
+      en: { name: "Rain", desc: "Raining or rain on the way", phrase: "out of the rain", title: "Rainy day", cheer: "Rain is no problem" } },
+    { key: "강풍", icon: "💨", desc: "바람이 세거나 배가 결항", phrase: "바람 걱정 없이",       title: "바람 부는 날", cheer: "바람이 불어도 괜찮아요",
+      en: { name: "Strong wind", desc: "Strong wind or ferry cancelled", phrase: "away from the wind", title: "Windy day", cheer: "Wind is no problem" } },
+    { key: "안개", icon: "🌫", desc: "앞이 잘 안 보여요",     phrase: "안개로 시야가 흐려도", title: "안개 낀 날", cheer: "안개가 껴도 괜찮아요",
+      en: { name: "Fog", desc: "Hard to see far ahead", phrase: "even in thick fog", title: "Foggy day", cheer: "Fog is no problem" } },
+    { key: "폭염", icon: "☀️", desc: "너무 더워서 밖은 무리", phrase: "더위를 피해 시원하게", title: "무더운 날", cheer: "더워도 괜찮아요",
+      en: { name: "Heat wave", desc: "Too hot to stay outside", phrase: "in the cool, out of the heat", title: "Hot day", cheer: "Heat is no problem" } }
   ];
   const COMPANIONS = [
-    { key: "혼자",   icon: "🚶", desc: "조용히 머물 곳",   boost: ["조용함", "책", "예술", "카페"] },
-    { key: "커플",   icon: "💑", desc: "분위기 있는 곳",   boost: ["감성", "카페", "사진", "예술", "바다"] },
-    { key: "아이",   icon: "🧒", label: "아이 동반",   desc: "아이가 즐길 곳", boost: ["아이", "체험"] },
-    { key: "부모님", icon: "👵", label: "부모님 동반", desc: "편하게 둘러볼 곳", boost: ["조용함", "역사", "맛집", "식물"] },
-    { key: "단체",   icon: "👥", desc: "여럿이 함께",     boost: ["체험", "맛집", "시장"] }
+    { key: "혼자",   icon: "🚶", desc: "조용히 머물 곳",   boost: ["조용함", "책", "예술", "카페"],
+      en: { label: "Solo", desc: "Somewhere quiet", fit: "solo travel" } },
+    { key: "커플",   icon: "💑", desc: "분위기 있는 곳",   boost: ["감성", "카페", "사진", "예술", "바다"],
+      en: { label: "Couple", desc: "Somewhere with a mood", fit: "couples" } },
+    { key: "아이",   icon: "🧒", label: "아이 동반",   desc: "아이가 즐길 곳", boost: ["아이", "체험"],
+      en: { label: "With kids", desc: "Fun for kids", fit: "families with kids" } },
+    { key: "부모님", icon: "👵", label: "부모님 동반", desc: "편하게 둘러볼 곳", boost: ["조용함", "역사", "맛집", "식물"],
+      en: { label: "With parents", desc: "Easy to look around", fit: "trips with parents" } },
+    { key: "단체",   icon: "👥", desc: "여럿이 함께",     boost: ["체험", "맛집", "시장"],
+      en: { label: "Group", desc: "For a group", fit: "groups" } }
   ];
+
+  // ---------- 언어 (한국어 / English) ----------
+  const T = {
+    ko: {
+      brand: "제주 플랜B", langBtn: "EN", langAria: "English", back: "이전 단계",
+      hereB: "지금 내 위치에서 찾기", hereS: "원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요", finding: "위치를 찾는 중…",
+      hereName: "지금 계신 곳", myLoc: "내 위치",
+      or: "또는 원래 가려던 곳 고르기", searchPh: "장소 이름 검색 (예: 협재)", searchAria: "장소 검색",
+      empty: k => `"${k}"에 맞는 장소가 없어요. 다른 이름으로 찾아 보세요.`,
+      noGeo: "이 브라우저에서는 위치를 쓸 수 없어요. 아래에서 장소를 골라 주세요.",
+      outJeju: "지금 제주 밖에 계신 것 같아요. 아래에서 원래 가려던 곳을 골라 주세요.",
+      denied: "위치 사용이 허용되지 않았어요. 브라우저 설정에서 허용하거나, 아래에서 장소를 골라 주세요.",
+      failGeo: "위치를 찾지 못했어요. 잠시 후 다시 시도하거나, 아래에서 장소를 골라 주세요.",
+      h1: "원래 어디 가려고<br>하셨어요?", s1: "날씨 때문에 못 가게 된 곳을 골라 주세요.",
+      h2: n => `${n},<br>지금 날씨는 어때요?`, s2: "날씨에 맞는 곳만 쏙쏙 골라 드릴게요.",
+      h3: "누구랑<br>여행 중이에요?", s3: c => `${c}! 동행에 딱 맞춰 골라 드릴게요.`,
+      h4here: w => `${w}<br>지금 계신 곳 근처`, h4: (w, n) => `${w}<br>${n} 대신`,
+      s4: "가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!", count4: "추천 결과",
+      anyone: "상관없어요", compAny: "동행 상관없음",
+      go: "대안 찾기", restart: "처음부터 다시", foot: "대안 장소 30곳",
+      from: n => `${n}에서`, mins: m => `약 ${m}분`,
+      modeLabel: "이동 방법", car: "🚗 차·택시", bus: "🚌 버스",
+      naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
+      note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>추천 문구는 지금은 규칙으로 만들고, AI 문구는 다음 단계에서 연결할 예정이에요."
+    },
+    en: {
+      brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
+      hereB: "Find places near me", hereS: "Instead of your original plan, find places close to where you are now", finding: "Finding your location…",
+      hereName: "Your location", myLoc: "My location",
+      or: "or pick where you planned to go", searchPh: "Search places (e.g. Hyeopjae)", searchAria: "Search places",
+      empty: k => `No places match "${k}". Try another name.`,
+      noGeo: "Location isn't available in this browser. Pick a place below.",
+      outJeju: "It looks like you're outside Jeju. Pick the place you planned to visit below.",
+      denied: "Location access was blocked. Allow it in your browser settings, or pick a place below.",
+      failGeo: "Couldn't find your location. Try again in a moment, or pick a place below.",
+      h1: "Where were you<br>planning to go?", s1: "Pick the place the weather ruined.",
+      h2: n => `${n}:<br>how's the weather?`, s2: "We'll only pick places that suit the weather.",
+      h3: "Who are you<br>traveling with?", s3: c => `${c}! We'll match your group.`,
+      h4here: w => `${w}<br>near you`, h4: (w, n) => `${w}<br>instead of ${n}`,
+      s4: "3 picks, closest first. Enjoy your trip!", count4: "Results",
+      anyone: "Doesn't matter", compAny: "Anyone",
+      go: "Find alternatives", restart: "Start over", foot: "30 alternative places",
+      from: n => `from ${n}`, mins: m => `~${m} min`,
+      modeLabel: "Getting there", car: "🚗 Car / taxi", bus: "🚌 Bus",
+      naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",
+      note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings."
+    }
+  };
+  const pickLang = () => {
+    const u = new URLSearchParams(location.search).get("lang");
+    if (u === "en" || u === "ko") return u;
+    try { const s = localStorage.getItem("planb-lang"); if (s === "en" || s === "ko") return s; } catch (e) {}
+    return /^ko/i.test(navigator.language || "ko") ? "ko" : "en";
+  };
+  let lang = pickLang();
+  const t = (k, ...a) => { const v = T[lang][k]; return typeof v === "function" ? v(...a) : v; };
+  const nm = o => o.isHere ? t("hereName") : (lang === "en" && EN.names[o.id] ? EN.names[o.id][0] : o.name);
+  const introOf = p => lang === "en" && EN.names[p.id] ? EN.names[p.id][1] : p.intro;
+  const rg = r => lang === "en" ? (EN.regions[r] || r) : r;
+  const tg = x => lang === "en" ? (EN.tags[x] || x) : x;
   const EXPAND = {
     "숲": ["숲", "자연", "산책"], "오름": ["오름", "풍경", "자연"], "산": ["산", "자연", "체험"],
     "정원": ["정원", "식물", "사진"], "식물": ["식물", "정원", "자연"]
@@ -234,6 +311,11 @@
     "바다": "바다 풍경", "풍경": "탁 트인 풍경", "사진": "사진 남기기", "산책": "천천히 걷는 시간",
     "자연": "제주의 자연", "감성": "감성적인 분위기", "카페": "카페에서 쉬는 시간", "아이": "아이와 즐기는 시간",
     "체험": "직접 해 보는 체험", "역사": "제주의 이야기", "정원": "정원 풍경", "식물": "꽃과 식물"
+  };
+  const PHRASE_EN = {
+    "바다": "the sea view", "풍경": "open scenery", "사진": "taking photos", "산책": "a slow walk",
+    "자연": "Jeju's nature", "감성": "a cozy mood", "카페": "café time", "아이": "time with the kids",
+    "체험": "hands-on fun", "역사": "Jeju's stories", "정원": "garden views", "식물": "flowers and plants"
   };
 
   // 권역별 색과 태그별 이모지
@@ -251,11 +333,18 @@
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const state = { origin: "", weather: "", companion: "", step: 1 };
+  let savedMode = "car";
+  try { savedMode = localStorage.getItem("planb-mode") === "bus" ? "bus" : "car"; } catch (e) {}
+  const state = { origin: "", weather: "", companion: "", step: 1, mode: savedMode };
   const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
   const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
   const wxOf = k => WEATHERS.find(x => x.key === k);
   const cmOf = k => COMPANIONS.find(x => x.key === k);
+  // 지금 언어에 맞는 날씨·동행 문구
+  const wxT = k => { const w = wxOf(k); return lang === "en" ? { ...w, ...w.en } : { ...w, name: w.key }; };
+  const cmT = k => { const c = cmOf(k); if (!c) return null; return lang === "en" ? { ...c, ...c.en } : { ...c, label: c.label || c.key }; };
+  // 버스는 차 시간 x2 + 기다리는 시간 10분 (어림값)
+  const tripMin = carMin => state.mode === "bus" ? Math.round((carMin * 2 + 10) / 5) * 5 : carMin;
 
   // ---------- 추천 로직 (규칙) ----------
   function minutes(a, b) {
@@ -283,7 +372,24 @@
     const top = pool.sort((a, b) => b.score - a.score).slice(0, 3);
     return { o, list: top.sort((a, b) => a.min - b.min) };
   }
+  function reasonEn(o, s, weather, companion) {
+    const w = wxT(weather).phrase;
+    const words = s.shared.map(x => PHRASE_EN[x]).filter(Boolean).slice(0, 2);
+    let first;
+    if (o.isHere) {
+      first = s.min <= 15 ? `Close to where you are now: a place to spend time ${w}.`
+                          : `A bit farther from where you are, but a good place to spend time ${w}.`;
+    } else if (words.length) {
+      first = `If you were looking forward to ${words.join(" and ")} at ${nm(o)}, this keeps a similar feel ${w}.`;
+    } else {
+      first = `Different from ${nm(o)}, but close by: a place to spend time ${w}.`;
+    }
+    let tail = introOf(s.p) + ".";
+    if (companion && s.boosted.length) tail += ` Also a good fit for ${cmT(companion).fit}.`;
+    return first + " " + tail;
+  }
   function reason(o, s, weather, companion) {
+    if (lang === "en") return reasonEn(o, s, weather, companion);
     const w = wxOf(weather).phrase;
     const words = s.shared.map(t => PHRASE[t]).filter(Boolean).slice(0, 2);
     let first;
@@ -303,10 +409,10 @@
 
   // ---------- 단계 이동 ----------
   const HEAD = {
-    1: () => [`원래 어디 가려고<br>하셨어요? ${em("🗺️")}`, "날씨 때문에 못 가게 된 곳을 골라 주세요."],
-    2: () => [`${esc(origin().name)},<br>지금 날씨는 어때요? ${em("🌦️")}`, "날씨에 맞는 곳만 쏙쏙 골라 드릴게요."],
-    3: () => [`누구랑<br>여행 중이에요? ${em("🙌")}`, `${wxOf(state.weather).cheer}! 동행에 딱 맞춰 골라 드릴게요.`],
-    4: () => [(state.origin === "here" ? `${wxOf(state.weather).title}<br>지금 계신 곳 근처 ` : `${wxOf(state.weather).title}<br>${esc(origin().name)} 대신 `) + em("✨"), "가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!"]
+    1: () => [`${t("h1")} ${em("🗺️")}`, t("s1")],
+    2: () => [`${t("h2", esc(nm(origin())))} ${em("🌦️")}`, t("s2")],
+    3: () => [`${t("h3")} ${em("🙌")}`, t("s3", wxT(state.weather).cheer)],
+    4: () => [(state.origin === "here" ? t("h4here", wxT(state.weather).title) : t("h4", wxT(state.weather).title, esc(nm(origin())))) + " " + em("✨"), t("s4")]
   };
   const origin = () => state.origin === "here" ? state.here : D.origins.find(x => x.id === state.origin);
 
@@ -314,20 +420,19 @@
   const inJeju = (lat, lng) => lat > 33.1 && lat < 33.6 && lng > 126.1 && lng < 127.0;
   $("here").onclick = () => {
     const msg = $("hereMsg"), btn = $("here");
-    if (!navigator.geolocation) { msg.textContent = "이 브라우저에서는 위치를 쓸 수 없어요. 아래에서 장소를 골라 주세요."; return; }
-    btn.disabled = true; btn.querySelector("b").textContent = "위치를 찾는 중…"; msg.textContent = "";
+    if (!navigator.geolocation) { msg.textContent = t("noGeo"); return; }
+    btn.disabled = true; btn.querySelector("b").textContent = t("finding"); msg.textContent = "";
     navigator.geolocation.getCurrentPosition(pos => {
-      btn.disabled = false; btn.querySelector("b").textContent = "지금 내 위치에서 찾기";
+      btn.disabled = false; btn.querySelector("b").textContent = t("hereB");
       const { latitude: lat, longitude: lng } = pos.coords;
-      if (!inJeju(lat, lng)) { msg.textContent = "지금 제주 밖에 계신 것 같아요. 아래에서 원래 가려던 곳을 골라 주세요."; return; }
+      if (!inJeju(lat, lng)) { msg.textContent = t("outJeju"); return; }
       const near = D.places.map(p => ({ p, m: minutes({ lat, lng }, p) })).sort((a, b) => a.m - b.m)[0].p;
       state.here = { isHere: true, name: "지금 계신 곳", lat, lng, region: near.region, tags: [] };
       state.origin = "here"; renderPlaces($("q").value);
       go(2);
     }, err => {
-      btn.disabled = false; btn.querySelector("b").textContent = "지금 내 위치에서 찾기";
-      msg.textContent = err.code === 1 ? "위치 사용이 허용되지 않았어요. 브라우저 설정에서 허용하거나, 아래에서 장소를 골라 주세요."
-                                       : "위치를 찾지 못했어요. 잠시 후 다시 시도하거나, 아래에서 장소를 골라 주세요.";
+      btn.disabled = false; btn.querySelector("b").textContent = t("hereB");
+      msg.textContent = err.code === 1 ? t("denied") : t("failGeo");
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   };
 
@@ -336,7 +441,7 @@
     document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("on", i + 1 === step));
     const [h, s] = HEAD[step]();
     $("headline").innerHTML = h; $("subline").textContent = s;
-    $("count").textContent = step <= 3 ? `${step} / 3` : "추천 결과";
+    $("count").textContent = step <= 3 ? `${step} / 3` : t("count4");
     $("prog").style.width = (step <= 3 ? (step - 1) / 3 * 100 + 15 : 100) + "%";
     $("back").hidden = step === 1;
     if (step === 1 && !state.weather) setWeather("");
@@ -347,15 +452,18 @@
 
   // 1단계: 장소 목록 (검색 가능)
   function renderPlaces(q = "") {
-    const k = q.trim();
+    const k = q.trim(), kl = k.toLowerCase();
+    // 한글 이름·태그와 영어 이름·태그 모두로 찾을 수 있어요
+    const hit = o => !k || o.name.includes(k) || (EN.names[o.id] ? EN.names[o.id][0] : "").toLowerCase().includes(kl)
+      || o.tags.some(x => x.includes(k) || (EN.tags[x] || "").toLowerCase().includes(kl));
     const html = D.regions.map(r => {
-      const items = D.origins.filter(o => o.region === r && (!k || o.name.includes(k) || o.tags.some(t => t.includes(k))));
+      const items = D.origins.filter(o => o.region === r && hit(o));
       if (!items.length) return "";
-      return `<div class="group-title" style="${rc(r)}">${esc(r)}</div><div class="places">` + items.map(o =>
-        `<button class="pl${o.id === state.origin ? " sel" : ""}" style="${rc(r)}" data-id="${o.id}"><span class="em" aria-hidden="true">${TAG_EMOJI[o.tags[0]] || "📍"}</span><b>${esc(o.name)}</b><small>${esc(o.tags.join(" · "))}</small></button>`
+      return `<div class="group-title" style="${rc(r)}">${esc(rg(r))}</div><div class="places">` + items.map(o =>
+        `<button class="pl${o.id === state.origin ? " sel" : ""}" style="${rc(r)}" data-id="${o.id}"><span class="em" aria-hidden="true">${TAG_EMOJI[o.tags[0]] || "📍"}</span><b>${esc(nm(o))}</b><small>${esc(o.tags.map(tg).join(" · "))}</small></button>`
       ).join("") + `</div>`;
     }).join("");
-    $("placeList").innerHTML = html || `<p class="empty">"${esc(k)}"에 맞는 장소가 없어요. 다른 이름으로 찾아 보세요.</p>`;
+    $("placeList").innerHTML = html || `<p class="empty">${esc(t("empty", k))}</p>`;
   }
   $("q").addEventListener("input", e => renderPlaces(e.target.value));
   $("placeList").addEventListener("click", e => {
@@ -365,8 +473,10 @@
   });
 
   // 2단계: 날씨 (고르면 화면 전체가 그 날씨로 바뀜)
-  $("wx").innerHTML = WEATHERS.map(w =>
-    `<button class="wt" data-k="${w.key}"><span class="ic">${w.icon}</span><b>${w.key}</b><small>${w.desc}</small></button>`).join("");
+  function renderWx() {
+    $("wx").innerHTML = WEATHERS.map(w => { const x = wxT(w.key);
+      return `<button class="wt${state.weather === w.key ? " sel" : ""}" data-k="${w.key}"><span class="ic">${w.icon}</span><b>${esc(x.name)}</b><small>${esc(x.desc)}</small></button>`; }).join("");
+  }
   $("wx").addEventListener("click", e => {
     const b = e.target.closest(".wt"); if (!b) return;
     setWeather(b.dataset.k);
@@ -382,12 +492,15 @@
   }
 
   // 3단계: 동행
-  $("cm").innerHTML = COMPANIONS.map(c =>
-    `<button class="ct" data-k="${c.key}"><span class="ic">${c.icon}</span><b>${esc(c.label || c.key)}</b><small>${esc(c.desc)}</small></button>`).join("")
-    + `<button class="ct wide" data-k=""><span class="ic">🙂</span><b>상관없어요</b></button>`;
+  let picked = false; // 동행을 한 번이라도 골랐는지 (상관없어요 표시용)
+  function renderCm() {
+    $("cm").innerHTML = COMPANIONS.map(c => { const x = cmT(c.key);
+      return `<button class="ct${picked && state.companion === c.key ? " sel" : ""}" data-k="${c.key}"><span class="ic">${c.icon}</span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></button>`; }).join("")
+      + `<button class="ct wide${picked && !state.companion ? " sel" : ""}" data-k=""><span class="ic">🙂</span><b>${esc(t("anyone"))}</b></button>`;
+  }
   $("cm").addEventListener("click", e => {
     const b = e.target.closest(".ct"); if (!b) return;
-    state.companion = b.dataset.k;
+    state.companion = b.dataset.k; picked = true;
     document.querySelectorAll(".ct").forEach(x => x.classList.toggle("sel", x === b));
   });
   $("go").onclick = e => { go(4); burst(e.currentTarget); };
@@ -410,28 +523,65 @@
   // 결과
   function renderResult() {
     const { o, list } = recommend(state.origin, state.weather, state.companion);
-    const c = cmOf(state.companion);
+    const c = cmT(state.companion), w = wxT(state.weather);
     $("summary").innerHTML =
-      `<button data-to="1">📍 ${o.isHere ? "내 위치" : esc(o.name)}</button><button data-to="2">${wxOf(state.weather).icon} ${state.weather}</button>` +
-      `<button data-to="3">${c ? c.icon + " " + esc(c.label || c.key) : "🙂 동행 상관없음"}</button>`;
+      `<button data-to="1">📍 ${o.isHere ? t("myLoc") : esc(nm(o))}</button><button data-to="2">${w.icon} ${esc(w.name)}</button>` +
+      `<button data-to="3">${c ? c.icon + " " + esc(c.label) : "🙂 " + esc(t("compAny"))}</button>`;
+    $("mode").innerHTML = `<span>${esc(t("modeLabel"))}</span>` + ["car", "bus"].map(m =>
+      `<button data-m="${m}" class="${state.mode === m ? "on" : ""}" aria-pressed="${state.mode === m}">${esc(t(m))}</button>`).join("");
     $("cards").innerHTML = list.map((s, i) => {
       const q = encodeURIComponent(s.p.name);
-      const tags = s.p.tags.map(t => `<span class="tag${s.shared.includes(t) || s.boosted.includes(t) ? " hit" : ""}">${TAG_EMOJI[t] || ""} ${esc(t)}</span>`).join("");
+      const gq = encodeURIComponent((EN.names[s.p.id] ? EN.names[s.p.id][0] : s.p.name) + ", Jeju");
+      const tags = s.p.tags.map(x => `<span class="tag${s.shared.includes(x) || s.boosted.includes(x) ? " hit" : ""}">${TAG_EMOJI[x] || ""} ${esc(tg(x))}</span>`).join("");
+      const maps = {
+        naver: `<a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">${t("naver")}</a>`,
+        kakao: `<a class="kakao" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">${t("kakao")}</a>`,
+        google: `<a class="google" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">${t("google")}</a>`
+      };
+      const order = lang === "en" ? ["google", "naver", "kakao"] : ["naver", "kakao", "google"];
       return `<article class="card" style="${rc(s.p.region)}">
-        <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(s.p.name)}</h3>
-        <p class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <span class="time">🚗 약 ${s.min}분</span></p></div></div>
+        <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(nm(s.p))}</h3>
+        <p class="meta">${esc(rg(s.p.region))} · ${esc(t("from", nm(o)))} <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span></p></div></div>
         <p class="why">${esc(reason(o, s, state.weather, state.companion))}</p>
         <div class="tags">${tags}</div>
-        <div class="btns">
-          <a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>
-          <a class="kakao" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a>
-        </div>
+        <div class="btns">${order.map(k => maps[k]).join("")}</div>
       </article>`;
     }).join("");
   }
+  $("mode").addEventListener("click", e => {
+    const b = e.target.closest("button[data-m]"); if (!b) return;
+    state.mode = b.dataset.m;
+    try { localStorage.setItem("planb-mode", state.mode); } catch (err) {}
+    renderResult();
+  });
+
+  // 언어 바꾸기: 지금 단계는 그대로 두고 글자만 바꿔요
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t("brand");
+    $("brandTxt").textContent = t("brand");
+    $("lang").textContent = t("langBtn"); $("lang").setAttribute("aria-label", t("langAria")); $("lang").lang = lang === "en" ? "ko" : "en";
+    $("back").setAttribute("aria-label", t("back"));
+    if (!$("here").disabled) $("here").querySelector("b").textContent = t("hereB");
+    $("here").querySelector("small").textContent = t("hereS");
+    $("hereMsg").textContent = "";
+    $("orTxt").textContent = t("or");
+    $("q").placeholder = t("searchPh"); $("q").setAttribute("aria-label", t("searchAria"));
+    $("go").textContent = t("go"); $("restart").textContent = t("restart");
+    $("note").innerHTML = t("note"); $("footTxt").textContent = t("foot");
+    renderPlaces($("q").value); renderWx(); renderCm();
+    const [h, s] = HEAD[state.step](); $("headline").innerHTML = h; $("subline").textContent = s;
+    $("count").textContent = state.step <= 3 ? `${state.step} / 3` : t("count4");
+    if (state.step === 4) renderResult();
+  }
+  $("lang").onclick = () => {
+    lang = lang === "en" ? "ko" : "en";
+    try { localStorage.setItem("planb-lang", lang); } catch (e) {}
+    applyLang();
+  };
   $("summary").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.to); });
   $("restart").onclick = () => {
-    Object.assign(state, { origin: "", weather: "", companion: "" });
+    Object.assign(state, { origin: "", weather: "", companion: "" }); picked = false;
     $("q").value = ""; renderPlaces();
     document.querySelectorAll(".wt, .ct").forEach(x => x.classList.remove("sel"));
     go(1);
@@ -504,7 +654,7 @@
     return { set(k) { mode = k; seed(); if (still) frame(); } };
   })();
 
-  renderPlaces();
+  applyLang();
   go(1);
 })();
 </script>

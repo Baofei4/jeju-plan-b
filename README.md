@@ -19,7 +19,7 @@ GitHub Pages로 공개한 문서입니다.
 
 | 문서 | 주소 |
 | --- | --- |
-| **서비스 (첫 버전)** | https://baofei4.github.io/jeju-plan-b/app/ |
+| **서비스 (첫 버전)** | https://baofei4.github.io/jeju-plan-b/app/ (영어: `?lang=en`) |
 | 설문 리포트 | https://baofei4.github.io/jeju-plan-b/report.html |
 | 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
@@ -32,6 +32,7 @@ GitHub Pages로 공개한 문서입니다.
 | --- | --- |
 | [docs/app/index.html](docs/app/index.html) | 서비스 화면: 원래 장소·날씨·동행을 고르면 대안 3곳 추천 |
 | [docs/app/places.js](docs/app/places.js) | 장소 데이터 (대안 30곳, 원래 일정 20곳) |
+| [docs/app/places_en.js](docs/app/places_en.js) | 영어 화면용 장소 이름·소개, 권역·태그 영어 |
 | [docs/장소후보.xlsx](docs/장소후보.xlsx) | 장소 데이터 Excel 정리본 (권역별 개수 포함) |
 | [docs/기획서.md](docs/기획서.md) | 프로젝트 기획서 (8장 구성, 설문 반영·최신화 표시 포함) |
 | [docs/설문지_날씨경험.md](docs/설문지_날씨경험.md) | 날씨 경험 설문지 (8문항) |
@@ -39,7 +40,8 @@ GitHub Pages로 공개한 문서입니다.
 | [docs/report.html](docs/report.html) | 설문 리포트: 문항별 그래프, 유형별 비교, 대표 그룹, 인사이트 |
 | [docs/report.docx](docs/report.docx) | 설문 리포트 Word 버전 (그래프 대신 표) |
 | [docs/report.xlsx](docs/report.xlsx) | 문항별 집계 Excel (표와 연결된 차트) |
-| [docs/flow.html](docs/flow.html) | 핵심 페르소나(윤서진)의 이용 흐름도 2가지 상황, 헤맬 만한 지점 표시 |
+| [docs/flow.html](docs/flow.html) | 이용 흐름도 3가지 상황(윤서진 2개, 외국인 여행자 1개), 헤맬 만한 지점 표시 |
+| [docs/화면목록.md](docs/화면목록.md) | 첫 버전 화면 5개: 목적, 꼭 들어갈 요소, 다음 화면 |
 | [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
 | [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
 | [docs/소개글.md](docs/소개글.md) | 서비스 소개글 |
