@@ -9,7 +9,7 @@
     --ink:#1a1f36; --sub:#62687e; --line:#e6e8f0; --bg:#0f1530;
     --sky1:#2196f3; --sky2:#6fd3ff; --accent:#ff7a1a; --accent2:#ffb800;
     --rain1:#3a47d5; --rain2:#00b4ff; --wind1:#00a88f; --wind2:#5ee7c0;
-    --fog1:#a18cd1; --fog2:#f5a3d8; --heat1:#ff4e50; --heat2:#ffb72b;
+    --fog1:#a18cd1; --fog2:#f5a3d8; --heat1:#ff4e50; --heat2:#ffb72b; --snow1:#4f74b0; --snow2:#9cc9ff; --dust1:#a87a30; --dust2:#dcbb6a;
     --red:#e11d48; --ok:#16a34a;
   }
   * { box-sizing:border-box; }
@@ -117,6 +117,10 @@
   .tl span { font-weight:900; color:var(--accent); font-size:15px; }
 
   .wxrow { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .wxrow.six { grid-template-columns:repeat(6,1fr); gap:12px; }
+  .wxrow.six .wx { padding:18px 14px; min-height:180px; }
+  .wxrow.six .wx p { font-size:.86em; }
+  .wxrow.six .wx b { word-break:keep-all; }
   .wx { border-radius:22px; color:#fff; padding:22px 20px; min-height:200px; }
   .wx .i { font-size:44px; } .wx b { display:block; font-size:26px; margin-top:10px; } .wx p { font-size:16px; margin-top:6px; color:rgba(255,255,255,.95); }
 
@@ -157,7 +161,7 @@
   <h1>제주 플랜B</h1>
   <p style="font-size:34px;font-weight:900;margin-top:16px">날씨는 바뀌어도, 분위기는 그대로</p>
   <p class="sub" style="font-size:22px">날씨 때문에 틀어진 제주 여행 일정을, 원래 계획의 분위기를 이어 가는 대안으로 바꿔 주는 웹 서비스</p>
-  <div style="margin-top:22px"><span class="pill">🌧 비</span><span class="pill">💨 강풍</span><span class="pill">🌫 안개</span><span class="pill">☀️ 폭염</span></div>
+  <div style="margin-top:22px"><span class="pill">🌧 비</span><span class="pill">💨 강풍</span><span class="pill">🌫 안개</span><span class="pill">☀️ 폭염</span><span class="pill">🌨️ 폭설</span><span class="pill">😷 황사·미세먼지</span></div>
   <div class="foot"><span>2026.12.16</span><span>baofei4.github.io/jeju-plan-b</span></div>
 </section>
 
@@ -361,7 +365,7 @@
   <h1>장소와 날씨만 고르면<br>대안 3곳이 나온다</h1>
   <div class="grid3" style="margin-top:36px;color:var(--ink)">
     <div class="card"><h3>① 원래 장소</h3><p>또는 📍 지금 내 위치</p></div>
-    <div class="card"><h3>② 지금 날씨</h3><p>비 · 강풍 · 안개 · 폭염</p></div>
+    <div class="card"><h3>② 지금 날씨</h3><p>비 · 강풍 · 안개 · 폭염 · 폭설 · 황사·미세먼지</p></div>
     <div class="card"><h3>③ 동행 → 결과</h3><p>3곳 + 이유 + 지도 버튼</p></div>
   </div>
   <p class="sub" style="margin-top:28px;font-size:22px">👉 baofei4.github.io/jeju-plan-b/app/</p>
@@ -386,7 +390,9 @@
           <div class="ph-tile" style="background:linear-gradient(150deg,#3a47d5,#00b4ff)">🌧<br>비</div>
           <div class="ph-tile" style="background:linear-gradient(150deg,#00a88f,#5ee7c0)">💨<br>강풍</div>
           <div class="ph-tile" style="background:linear-gradient(150deg,#a18cd1,#f5a3d8)">🌫<br>안개</div>
-          <div class="ph-tile" style="background:linear-gradient(150deg,#ff4e50,#ffb72b)">☀️<br>폭염</div></div></div></div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#ff4e50,#ffb72b)">☀️<br>폭염</div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#4f74b0,#9cc9ff)">🌨️<br>폭설</div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#a87a30,#dcbb6a)">😷<br>황사·미세먼지</div></div></div></div>
       <div class="ph-cap">S2 날씨 고르기</div>
     </div>
     <div>
@@ -413,11 +419,13 @@
 <section class="slide">
   <div class="kicker">디자인</div>
   <h2>날씨를 고르면 화면 전체가 그 날씨가 된다</h2>
-  <div class="wxrow">
+  <div class="wxrow six">
     <div class="wx" style="background:linear-gradient(150deg,var(--rain1),var(--rain2))"><div class="i">🌧</div><b>비</b><p>파랑·하늘색<br>빗줄기가 비스듬히 내림</p></div>
     <div class="wx" style="background:linear-gradient(150deg,var(--wind1),var(--wind2))"><div class="i">💨</div><b>강풍</b><p>민트·청록<br>바람 줄기가 옆으로 지나감</p></div>
     <div class="wx" style="background:linear-gradient(150deg,var(--fog1),var(--fog2))"><div class="i">🌫</div><b>안개</b><p>보라·분홍 파스텔<br>흐린 안개가 천천히 흘러감</p></div>
     <div class="wx" style="background:linear-gradient(150deg,var(--heat1),var(--heat2))"><div class="i">☀️</div><b>폭염</b><p>빨강·노랑<br>해가 빛나고 열기가 오름</p></div>
+    <div class="wx" style="background:linear-gradient(150deg,var(--snow1),var(--snow2))"><div class="i">🌨️</div><b>폭설</b><p>파랑·하늘색<br>눈송이가 흔들리며 내림</p></div>
+    <div class="wx" style="background:linear-gradient(150deg,var(--dust1),var(--dust2))"><div class="i">😷</div><b>황사·<wbr>미세먼지</b><p>누런 황토색<br>먼지 알갱이가 옆으로 흘러감</p></div>
   </div>
   <div class="grid3" style="margin-top:26px">
     <div class="card"><h3>권역별 색</h3><p class="small">7개 권역마다 색을 달리해 장소·결과 카드에 표시</p></div>
@@ -442,7 +450,7 @@
     <div class="card c-gr"><h3>지은 장소가 나오지 않는다</h3><p class="small">후보는 정리한 장소 데이터 안에서만 고른다. 다음 단계에서 AI를 붙여도 이 목록 안에서만 고르게 한다.</p></div>
     <div class="card c-or"><h3>추천 이유도 규칙으로</h3><p class="small">겹치는 태그로 문장을 만든다. "비자림에서 제주의 자연과 천천히 걷는 시간을 기대하셨다면…" AI 문구는 다음 단계.</p></div>
   </div>
-  <p class="tiny" style="margin-top:14px">확인: 원래 장소 20곳 × 날씨 4가지 = 80가지 조합 모두 3곳이 나오고, 대안 80곳 기준 가장 먼 곳도 25분 안쪽.</p>
+  <p class="tiny" style="margin-top:14px">확인: 원래 장소 20곳 × 날씨 6가지 = 120가지 조합 모두 3곳이 나온다. 가장 먼 곳은 비·강풍·안개·폭염 25분, 실내만 남는 폭설·황사 40분 안쪽. 폭설 때는 산간 도로 통제를 고려해 중산간 장소를 뺀다.</p>
   <div class="foot"><span>기획서 4.4 · index.html</span><span>17</span></div>
 </section>
 
@@ -464,7 +472,7 @@
     </table>
     <div>
       <div class="card"><h3>장소마다 넣은 것</h3><p class="small">이름 · 권역 · 좌표 · 분위기 태그 · 갈 수 있는 날씨 · 한 줄 소개 · (영어) 이름과 소개</p></div>
-      <div class="card c-bl" style="margin-top:16px"><h3>예: 만장굴</h3><p class="small">제주시 동부 · 자연 · 체험 · 산책 · 비·강풍·폭염 · "유네스코 세계자연유산 용암동굴, 여름에도 서늘함"</p></div>
+      <div class="card c-bl" style="margin-top:16px"><h3>예: 만장굴</h3><p class="small">제주시 동부 · 자연 · 체험 · 산책 · 비·강풍·안개·폭염·폭설·황사 · "유네스코 세계자연유산 용암동굴, 여름에도 서늘함"</p></div>
       <div class="card c-rd" style="margin-top:16px"><h3>주의</h3><p class="small">좌표는 대략값이고 공식 확인 전. 운영 시간 · 유모차 · 주차 정보는 아직 없음.</p></div>
     </div>
   </div>
@@ -566,7 +574,7 @@
   <table>
     <tr><th>#</th><th>화면</th><th>목적</th><th>꼭 들어갈 요소 (흐름도에서 온 것)</th><th>다음</th></tr>
     <tr><td><b>S1</b></td><td>출발점 고르기</td><td>대안을 찾을 기준</td><td>언어 전환, 내 위치와 원래 장소의 차이 한 줄, 위치 권한 안내</td><td>S2</td></tr>
-    <tr><td><b>S2</b></td><td>날씨 고르기</td><td>갈 수 있는 곳만 남김</td><td>4가지 날씨와 설명, (다음) 시간대별 예보</td><td>S3 (자동)</td></tr>
+    <tr><td><b>S2</b></td><td>날씨 고르기</td><td>갈 수 있는 곳만 남김</td><td>6가지 날씨와 설명, (다음) 시간대별 예보</td><td>S3 (자동)</td></tr>
     <tr><td><b>S3</b></td><td>동행 고르기</td><td>추천을 동행에 맞춤</td><td><b>[대안 찾기] 버튼을 화면 아래에 고정</b></td><td>S4</td></tr>
     <tr><td><b>S4</b></td><td>추천 결과</td><td>3곳을 보고 고름</td><td>이동 방법, 운영 시간, 일정에 담기, 3곳 더 보기, 지도 3개</td><td>S5 · 지도</td></tr>
     <tr class="key"><td><b>S5</b></td><td>오늘 일정 (새 화면)</td><td>오전 · 오후를 모아 공유</td><td>오전·오후 칸, 담은 곳은 다음 추천에서 빼기, 공유하기</td><td>S1 · 지도</td></tr>
