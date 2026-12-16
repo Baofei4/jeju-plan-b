@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 발표자료</title>
+<style>
+  :root {
+    --ink:#1a1f36; --sub:#62687e; --line:#e6e8f0; --bg:#0f1530;
+    --sky1:#2196f3; --sky2:#6fd3ff; --accent:#ff7a1a; --accent2:#ffb800;
+    --rain1:#3a47d5; --rain2:#00b4ff; --wind1:#00a88f; --wind2:#5ee7c0;
+    --fog1:#a18cd1; --fog2:#f5a3d8; --heat1:#ff4e50; --heat2:#ffb72b;
+    --red:#e11d48; --ok:#16a34a;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); overflow:hidden; }
+  body { font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; color:var(--ink); }
+
+  /* 1280x720 무대를 화면에 맞게 키우고 줄임 */
+  .deck { position:fixed; inset:0; overflow:hidden; }
+  .stage { width:1280px; height:720px; position:absolute; left:50%; top:50%; transform-origin:center center; transform:translate(-50%,-50%); }
+  .slide { position:absolute; inset:0; background:#fff; border-radius:18px; overflow:hidden; padding:64px 76px 56px;
+    display:flex; flex-direction:column; opacity:0; visibility:hidden; transform:translateX(40px); transition:opacity .35s, transform .35s, visibility 0s .35s; }
+  .slide.on { opacity:1; visibility:visible; transform:none; transition:opacity .35s, transform .35s; }
+  .slide.prev { transform:translateX(-40px); }
+
+  .kicker { font-size:16px; font-weight:900; letter-spacing:.5px; color:var(--accent); text-transform:uppercase; }
+  h1 { font-size:64px; line-height:1.15; margin:0; letter-spacing:-2px; font-weight:900; }
+  h2 { font-size:40px; line-height:1.25; margin:8px 0 26px; letter-spacing:-1px; font-weight:900; }
+  h3 { font-size:22px; margin:0 0 8px; letter-spacing:-.4px; }
+  p, li { font-size:21px; line-height:1.6; }
+  p { margin:0 0 12px; }
+  ul { margin:0; padding-left:26px; } li { margin:4px 0; }
+  .sub { color:var(--sub); }
+  .small { font-size:16px; } .tiny { font-size:13.5px; color:var(--sub); }
+  b.hl { color:var(--accent); }
+  .foot { position:absolute; left:76px; right:76px; bottom:22px; display:flex; justify-content:space-between; font-size:13px; color:#a0a6b8; font-weight:700; }
+  .src { position:absolute; left:76px; bottom:44px; font-size:13px; color:var(--sub); }
+
+  /* 색이 있는 장면 */
+  .hero { color:#fff; background:linear-gradient(150deg,var(--sky1),var(--sky2)); justify-content:center; }
+  .hero.rain { background:linear-gradient(150deg,var(--rain1),var(--rain2)); }
+  .hero.wind { background:linear-gradient(150deg,var(--wind1),var(--wind2)); }
+  .hero.fog  { background:linear-gradient(150deg,var(--fog1),var(--fog2)); }
+  .hero.heat { background:linear-gradient(150deg,var(--heat1),var(--heat2)); }
+  .hero.dark { background:linear-gradient(150deg,#1a1f36,#3a47d5); }
+  .hero .kicker { color:rgba(255,255,255,.85); }
+  .hero .sub { color:rgba(255,255,255,.88); }
+  .hero .foot { color:rgba(255,255,255,.6); }
+  .logo { display:inline-grid; place-items:center; width:84px; height:84px; border-radius:26px; background:#fff; font-size:50px; box-shadow:0 10px 30px rgba(0,0,0,.2); margin-bottom:26px; }
+  .pill { display:inline-block; font-size:17px; font-weight:800; padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.22); margin:0 8px 8px 0; }
+
+  /* 레이아웃 */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  .fill { flex:1; min-height:0; }
+  .card { background:#f6f7fb; border-radius:20px; padding:22px 24px; }
+  .card p, .card li { font-size:18px; }
+  .card.c-or { background:#fff3e3; } .card.c-bl { background:#eaf2ff; } .card.c-gr { background:#e8f8ee; } .card.c-rd { background:#fff0f3; } .card.c-pu { background:#f4ecff; }
+  .big { font-size:96px; font-weight:900; letter-spacing:-4px; line-height:1; color:var(--accent); }
+  .big small { font-size:40px; letter-spacing:-1px; }
+  .stat .big { font-size:72px; }
+  .stat .lbl { font-size:19px; font-weight:800; margin-top:10px; }
+  .stat .note { font-size:15px; color:var(--sub); margin-top:4px; }
+
+  /* 막대 */
+  .bars { display:flex; flex-direction:column; gap:13px; }
+  .bar { display:grid; grid-template-columns:210px 1fr 80px; gap:14px; align-items:center; font-size:18px; font-weight:700; }
+  .bar .tr { height:26px; background:#eef0f6; border-radius:8px; overflow:hidden; }
+  .bar .tr i { display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,var(--accent),var(--accent2)); width:0; transition:width .9s cubic-bezier(.3,1.2,.5,1) .2s; }
+  .slide.on .bar .tr i { width:var(--w); }
+  .bar .v { text-align:right; font-weight:900; }
+  .bar.dim .tr i { background:#c5cad8; }
+
+  /* 표 */
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:14px; color:var(--sub); background:#fafbfd; }
+  td b { font-weight:800; }
+  tr.key td { background:#fff6e8; }
+
+  /* 페르소나 */
+  .who { display:flex; gap:18px; align-items:center; margin-bottom:18px; }
+  .av { width:84px; height:84px; border-radius:26px; display:grid; place-items:center; font-size:46px; flex:none; }
+  .quote { font-size:26px; font-weight:800; line-height:1.45; border-left:6px solid var(--accent); padding-left:20px; margin:0 0 22px; }
+
+  /* 미니 휴대폰 화면 */
+  .phones { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .phone { border-radius:26px; overflow:hidden; box-shadow:0 14px 30px -14px rgba(0,0,0,.35); background:#fff; border:5px solid #1a1f36; height:400px; display:flex; flex-direction:column; }
+  .phone .ph-top { color:#fff; padding:14px 14px 16px; background:linear-gradient(150deg,var(--sky1),var(--sky2)); }
+  .phone.r .ph-top { background:linear-gradient(150deg,var(--rain1),var(--rain2)); }
+  .ph-top .s { font-size:11px; font-weight:800; opacity:.85; display:flex; justify-content:space-between; }
+  .ph-top .t { font-size:16px; font-weight:900; line-height:1.3; margin-top:8px; }
+  .ph-body { flex:1; padding:12px; display:flex; flex-direction:column; gap:7px; border-radius:16px 16px 0 0; margin-top:-8px; background:#fff; }
+  .ph-btn { border-radius:10px; padding:7px 9px; font-size:11.5px; font-weight:800; background:#f2f4f9; }
+  .ph-btn.main { color:#fff; background:linear-gradient(120deg,var(--accent),var(--accent2)); }
+  .ph-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .ph-tile { border-radius:12px; padding:10px 8px; color:#fff; font-size:12px; font-weight:900; min-height:66px; }
+  .ph-card { border-radius:12px; border:2px solid #e3e6ee; padding:7px 9px; font-size:11px; }
+  .ph-card b { font-size:12.5px; display:block; }
+  .ph-cap { text-align:center; font-size:15px; font-weight:800; margin-top:12px; }
+
+  /* 흐름 */
+  .flow { display:flex; align-items:stretch; gap:10px; }
+  .flow .st { flex:1; border-radius:16px; padding:14px 14px; background:#eaf2ff; border:2px solid #2d7ff9; font-size:16px; font-weight:700; position:relative; }
+  .flow .st.ch { background:#fff6e0; border-color:#f59e0b; }
+  .flow .st.pn { background:#fff0f3; border-color:var(--red); }
+  .flow .st.ok { background:#e8f8ee; border-color:var(--ok); }
+  .flow .st small { display:block; font-size:12.5px; color:var(--sub); font-weight:600; margin-top:4px; }
+  .flow .ar { align-self:center; font-size:22px; color:#a7aec0; }
+  .badge { display:inline-block; background:var(--red); color:#fff; font-size:13px; font-weight:900; border-radius:999px; padding:1px 9px; margin-right:6px; }
+  .badge.ok { background:var(--ok); }
+
+  .tl { display:flex; flex-direction:column; gap:10px; }
+  .tl div { display:grid; grid-template-columns:90px 1fr; gap:14px; font-size:17px; align-items:baseline; }
+  .tl span { font-weight:900; color:var(--accent); font-size:15px; }
+
+  .wxrow { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .wx { border-radius:22px; color:#fff; padding:22px 20px; min-height:200px; }
+  .wx .i { font-size:44px; } .wx b { display:block; font-size:26px; margin-top:10px; } .wx p { font-size:16px; margin-top:6px; color:rgba(255,255,255,.95); }
+
+  .formula { font-family:Consolas,"D2Coding",monospace; font-size:21px; background:#1a1f36; color:#fff; border-radius:16px; padding:18px 22px; margin:6px 0 18px; }
+  .formula em { color:#ffb800; font-style:normal; }
+
+  .links a { color:#fff; font-weight:800; }
+  .links div { font-size:19px; margin:6px 0; }
+
+  /* 조작 */
+  .ui { position:fixed; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.12); z-index:5; }
+  .ui i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s; }
+  .nav { position:fixed; right:16px; bottom:14px; display:flex; gap:8px; z-index:6; align-items:center; }
+  .nav button { font:inherit; font-weight:900; font-size:15px; border:0; border-radius:999px; width:40px; height:40px; background:rgba(255,255,255,.15); color:#fff; cursor:pointer; }
+  .nav button:hover { background:rgba(255,255,255,.3); }
+  .nav .num { color:rgba(255,255,255,.75); font-size:13px; font-weight:800; min-width:56px; text-align:center; }
+  .help { position:fixed; left:16px; bottom:14px; color:rgba(255,255,255,.45); font-size:12px; z-index:6; }
+
+  @media print {
+    @page { size:1280px 720px; margin:0; }
+    html, body { overflow:visible; background:#fff; height:auto; }
+    .deck { position:static; display:block; }
+    .stage { position:static; transform:none !important; width:auto; height:auto; }
+    .slide { position:relative; opacity:1; visibility:visible; transform:none; width:1280px; height:720px; border-radius:0; page-break-after:always; break-after:page; }
+    .bar .tr i { width:var(--w); transition:none; }
+    .ui, .nav, .help { display:none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slide, .bar .tr i { transition:none; } }
+</style>
+</head>
+<body>
+<div class="deck"><div class="stage" id="stage">
+
+<!-- 1 표지 -->
+<section class="slide hero">
+  <div class="logo">🍊</div>
+  <div class="kicker">제주 부트캠프 · 최종 발표</div>
+  <h1>제주 플랜B</h1>
+  <p style="font-size:34px;font-weight:900;margin-top:16px">날씨는 바뀌어도, 분위기는 그대로</p>
+  <p class="sub" style="font-size:22px">날씨 때문에 틀어진 제주 여행 일정을, 원래 계획의 분위기를 이어 가는 대안으로 바꿔 주는 웹 서비스</p>
+  <div style="margin-top:22px"><span class="pill">🌧 비</span><span class="pill">💨 강풍</span><span class="pill">🌫 안개</span><span class="pill">☀️ 폭염</span></div>
+  <div class="foot"><span>2026.12.16</span><span>baofei4.github.io/jeju-plan-b</span></div>
+</section>
+
+<!-- 2 목차 -->
+<section class="slide">
+  <div class="kicker">목차</div>
+  <h2>이틀 동안 한 일</h2>
+  <div class="grid3 fill">
+    <div class="card c-or"><h3>1. 문제</h3><p>제주 날씨와 여행자가 겪는 불편</p><p class="tiny">설문 8문항 · 가상 응답 50건</p></div>
+    <div class="card c-bl"><h3>2. 사람</h3><p>대표 그룹 4개, 페르소나 4명, 공동 타깃</p><p class="tiny">윤서진 · 오하린 · 한정우 · 김도윤</p></div>
+    <div class="card c-pu"><h3>3. 콘셉트</h3><p>"날씨는 바뀌어도, 분위기는 그대로"</p><p class="tiny">질문 7개로 정한 방향</p></div>
+    <div class="card c-gr"><h3>4. 서비스</h3><p>단계별 화면, 날씨 반응 배경, 규칙 추천</p><p class="tiny">장소 50곳 · 내 위치 · 영어 · 버스</p></div>
+    <div class="card"><h3>5. 검증</h3><p>이용 흐름도 3가지와 헤맬 만한 지점</p><p class="tiny">화면 목록 S1~S5</p></div>
+    <div class="card c-rd"><h3>6. 다음</h3><p>남은 과제와 기대 효과</p><p class="tiny">실제 설문 · AI 문구 · 데이터 보강</p></div>
+  </div>
+  <div class="foot"><span>제주 플랜B</span><span>2</span></div>
+</section>
+
+<!-- 3 섹션: 문제 -->
+<section class="slide hero rain">
+  <div class="kicker">1 · 문제</div>
+  <h1>"오늘 우도 배가<br>결항됐대요."</h1>
+  <p class="sub" style="font-size:24px;margin-top:20px">제주는 하루에도 날씨가 여러 번 바뀌고, 같은 시간에도 서쪽은 비, 동쪽은 맑을 수 있습니다.<br>그 순간 여행자는 차 안에서, 숙소 마당에서 다음 갈 곳을 급하게 찾습니다.</p>
+  <div class="foot"><span>제주 플랜B</span><span>3</span></div>
+</section>
+
+<!-- 4 설문 개요 -->
+<section class="slide">
+  <div class="kicker">문제 확인 설문</div>
+  <h2>질문 8개로 무엇을 확인했나</h2>
+  <div class="grid2 fill">
+    <table>
+      <tr><th>확인할 점</th><th>질문</th></tr>
+      <tr><td>날씨로 계획이 바뀐 경험이 흔한가</td><td>Q1 경험 · Q2 날씨</td></tr>
+      <tr><td>어떤 일정이 바뀌는가</td><td>Q3 바뀐 일정</td></tr>
+      <tr><td>대안을 어떻게, 얼마나 걸려 찾나</td><td>Q4 방법 · Q5 시간</td></tr>
+      <tr><td>무엇이 불편한가</td><td>Q6 불편 · Q7 만족도</td></tr>
+      <tr><td>어떤 도움이 필요한가</td><td>Q8 자유 응답</td></tr>
+    </table>
+    <div>
+      <div class="card c-or">
+        <h3>⚠ 숫자를 읽기 전에</h3>
+        <p>이 발표의 설문 숫자는 모두 <b>AI를 사용한 가상의 응답 50건</b>입니다.</p>
+        <p>실제 여행자 응답은 아직 받지 않았고, 받으면 같은 방식으로 다시 집계합니다.</p>
+      </div>
+      <p class="small sub" style="margin-top:18px">결과물: 설문 리포트(HTML · Word · Excel), 문항별 그래프, 유형별 비교, 대표 그룹, 인사이트</p>
+    </div>
+  </div>
+  <div class="foot"><span>설문지_날씨경험.md · report.html</span><span>4</span></div>
+</section>
+
+<!-- 5 결과 1 -->
+<section class="slide">
+  <div class="kicker">설문 결과 ①</div>
+  <h2>열 명 중 여덟 명이 날씨로 계획을 바꿨다</h2>
+  <div class="grid2 fill" style="grid-template-columns:.8fr 1.2fr;align-items:start">
+    <div class="stat"><div class="big">82<small>%</small></div><div class="lbl">날씨로 일정을 바꾼 경험 (Q1)</div><div class="note">50명 중 41명</div></div>
+    <div>
+      <h3>어떤 날씨였나 (Q2, 복수 선택)</h3>
+      <div class="bars" style="margin-top:12px">
+        <div class="bar"><span>🌧 비</span><div class="tr"><i style="--w:48.8%"></i></div><span class="v">48.8%</span></div>
+        <div class="bar"><span>💨 강풍</span><div class="tr"><i style="--w:46.3%"></i></div><span class="v">46.3%</span></div>
+        <div class="bar"><span>🌫 안개</span><div class="tr"><i style="--w:26.8%"></i></div><span class="v">26.8%</span></div>
+      </div>
+      <h3 style="margin-top:28px">무엇이 바뀌었나 (Q3)</h3>
+      <div class="bars" style="margin-top:12px">
+        <div class="bar"><span>야외 → 실내</span><div class="tr"><i style="--w:48.8%"></i></div><span class="v">48.8%</span></div>
+        <div class="bar dim"><span>해안·오름 취소</span><div class="tr"><i style="--w:26.8%"></i></div><span class="v">26.8%</span></div>
+        <div class="bar dim"><span>하루 통째로</span><div class="tr"><i style="--w:19.5%"></i></div><span class="v">19.5%</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="small sub">→ 비만 대비하면 안 된다. 강풍과 안개까지, 네 가지 날씨를 모두 다뤄야 한다.</p>
+  <div class="foot"><span>AI를 사용한 가상의 응답 50건 · Q2·Q3는 경험자 41명 기준</span><span>5</span></div>
+</section>
+
+<!-- 6 결과 2 -->
+<section class="slide">
+  <div class="kicker">설문 결과 ②</div>
+  <h2>고르는 데 오래 걸리고, 만족도는 낮다</h2>
+  <div class="grid3" style="margin-bottom:26px">
+    <div class="card stat"><div class="big">41.5<small>%</small></div><div class="lbl">대안 결정에 15분 이상 (Q5)</div></div>
+    <div class="card stat"><div class="big">2.98</div><div class="lbl">대체 일정 만족도 (Q7, 5점 만점)</div></div>
+    <div class="card stat"><div class="big">53.7<small>%</small></div><div class="lbl">결국 즉흥으로 이동 (Q4)</div></div>
+  </div>
+  <h3>가장 불편했던 점 (Q6)</h3>
+  <div class="bars" style="margin-top:10px">
+    <div class="bar"><span>정보 부족</span><div class="tr"><i style="--w:31.7%"></i></div><span class="v">31.7%</span></div>
+    <div class="bar"><span>후보가 너무 많음</span><div class="tr"><i style="--w:29.3%"></i></div><span class="v">29.3%</span></div>
+    <div class="bar dim"><span>이동 거리·시간</span><div class="tr"><i style="--w:26.8%"></i></div><span class="v">26.8%</span></div>
+    <div class="bar dim"><span>실내 장소 붐빔</span><div class="tr"><i style="--w:24.4%"></i></div><span class="v">24.4%</span></div>
+    <div class="bar dim"><span>분위기가 다른 곳뿐</span><div class="tr"><i style="--w:17.1%"></i></div><span class="v">17.1%</span></div>
+  </div>
+  <div class="foot"><span>AI를 사용한 가상의 응답 50건 · 경험자 41명 기준</span><span>6</span></div>
+</section>
+
+<!-- 7 인사이트 -->
+<section class="slide hero dark">
+  <div class="kicker">인사이트</div>
+  <h1 style="font-size:58px">정보가 없는 게 아니라,<br><span style="color:#ffb800">골라 주는 곳</span>이 없다.</h1>
+  <div class="grid3" style="margin-top:40px;color:var(--ink)">
+    <div class="card"><h3>정보 부족 31.7%</h3><p>내 상황에 맞는 정보를 못 찾음</p></div>
+    <div class="card"><h3>후보 과다 29.3%</h3><p>목록은 많은데 고를 기준이 없음</p></div>
+    <div class="card"><h3>분위기 불일치 17.1%</h3><p>가 보니 원래 계획과 다른 느낌</p></div>
+  </div>
+  <p class="sub" style="margin-top:26px">→ 긴 목록 대신 <b>2~3곳만</b>, <b>왜 여기인지</b>와 함께, <b>원래 계획과 이어서</b> 보여 준다.</p>
+  <div class="foot"><span>제주 플랜B</span><span>7</span></div>
+</section>
+
+<!-- 8 대표 그룹 -->
+<section class="slide">
+  <div class="kicker">2 · 사람</div>
+  <h2>대안을 찾는 방법으로 나눈 대표 그룹 4개</h2>
+  <table>
+    <tr><th>대표 그룹 (Q4 기준)</th><th>비율</th><th>페르소나</th><th>가장 큰 불편</th><th>가장 원하는 것</th></tr>
+    <tr class="key"><td><b>② 멀티채널 적극 탐색형</b></td><td><b>42%</b></td><td><b>윤서진</b> (35, 회사원)</td><td>이동 부담, 정보 부족</td><td>동행에 맞춘 즉시 대안, 혼잡도</td></tr>
+    <tr><td>① 현지 의존 탐색형</td><td>28%</td><td>한정우 (46, 중학교 교사)</td><td>후보가 너무 많음</td><td>지금 있는 곳에서 가까운 곳</td></tr>
+    <tr><td>④ 날씨 무경험형</td><td>18%</td><td>김도윤 (24, 대학생)</td><td>아직 겪은 적 없음</td><td>출발 전에 보는 날씨 대안</td></tr>
+    <tr class="key"><td><b>③ 온라인 검색 집중형</b></td><td><b>12%</b></td><td><b>오하린</b> (28, UX 디자이너)</td><td>정보 부족</td><td>분위기가 이어지는 감성 코스</td></tr>
+  </table>
+  <p class="small sub" style="margin-top:20px">이름·나이·직업은 설문에 없어서, 그룹의 응답 경향에 맞춰 지은 가상 설정입니다.<br>콘셉트에서 <b class="hl">윤서진 + 오하린</b>을 공동 타깃으로 정했습니다.</p>
+  <div class="foot"><span>페르소나.md</span><span>8</span></div>
+</section>
+
+<!-- 9 윤서진 -->
+<section class="slide">
+  <div class="kicker">1차 타깃 · 42%</div>
+  <div class="who"><div class="av" style="background:linear-gradient(140deg,#00a88f,#5ee7c0)">👩‍👦</div><div><h2 style="margin:0">윤서진, 35세 회사원</h2><p class="sub">남편 · 5살 아이 · 렌터카 · 제주 네 번째</p></div></div>
+  <p class="quote">"검색은 다 해 봤어요. 근데 가 보니 대기만 한 시간이었어요."</p>
+  <div class="grid3 fill">
+    <div class="card"><h3>불편한 순간</h3><p>강풍으로 우도행 배 결항. 블로그와 지도를 오가며 키즈카페를 찾아 30분을 달렸는데 대기 1시간.</p></div>
+    <div class="card c-or"><h3>바라는 것</h3><p>바로 보여 주는 대안. 아이 동반에 맞는 곳(유모차·주차), 덜 붐비는 곳 먼저.</p></div>
+    <div class="card c-bl"><h3>근거</h3><p class="small">날씨 변경 '여러 번' 52% · 평균 2.8개 채널 · 강풍 12명 · 불편 '이동 부담'·'정보 부족' 각 33%</p></div>
+  </div>
+  <div class="foot"><span>그룹 ② 21명 · AI를 사용한 가상의 응답 기준</span><span>9</span></div>
+</section>
+
+<!-- 10 오하린 -->
+<section class="slide">
+  <div class="kicker">공동 타깃 · 12%</div>
+  <div class="who"><div class="av" style="background:linear-gradient(140deg,#a18cd1,#f5a3d8)">📸</div><div><h2 style="margin:0">오하린, 28세 UX 디자이너</h2><p class="sub">연인과 2박 3일 · 애월·한림 카페와 바다 사진</p></div></div>
+  <p class="quote">"5분 만에 찾긴 했는데, 사진이랑 분위기가 너무 달랐어요."</p>
+  <div class="grid3 fill">
+    <div class="card"><h3>불편한 순간</h3><p>협재 노을을 보려던 오후에 비. 인스타그램에서 고른 카페는 광고 사진과 달리 좁고 시끄러웠다.</p></div>
+    <div class="card c-pu"><h3>바라는 것</h3><p>원래 가려던 곳과 분위기가 비슷한 실내 장소를, 왜 비슷한지와 함께.</p></div>
+    <div class="card c-bl"><h3>근거</h3><p class="small">5분 이내 결정 50% (가장 빠름) · 온라인만 1.2개 채널 · 주관식 2명 모두 '분위기 있는 코스' 요청 · 6명이라 참고용</p></div>
+  </div>
+  <div class="foot"><span>그룹 ③ 6명 · AI를 사용한 가상의 응답 기준</span><span>10</span></div>
+</section>
+
+<!-- 11 기존 서비스 -->
+<section class="slide">
+  <div class="kicker">기존 방법의 한계</div>
+  <h2>장소는 찾을 수 있다. 하지만 아무도<br><b class="hl">내가 원래 뭘 하려 했는지</b> 모른다.</h2>
+  <table>
+    <tr><th>방법</th><th>할 수 있는 것</th><th>한계</th></tr>
+    <tr><td><b>포털 검색 · 블로그</b></td><td>"비 오는 날 제주" 추천 글</td><td>광고성 글이 많고, 원래 계획과 연결되지 않음</td></tr>
+    <tr><td><b>여행 플랫폼 앱</b></td><td>장소 · 숙소 · 체험 예약</td><td>날씨에 따른 대안 추천이 중심이 아님</td></tr>
+    <tr><td><b>지도 앱</b></td><td>근처 장소 검색, 길찾기</td><td>어디가 원래 계획을 대신할 수 있는지는 모름</td></tr>
+    <tr class="key"><td><b>제주 플랜B</b></td><td>원래 장소 + 지금 날씨 → 대안 3곳</td><td>분위기가 이어지는 곳을 이유와 함께</td></tr>
+  </table>
+  <div class="foot"><span>기획서 2.4</span><span>11</span></div>
+</section>
+
+<!-- 12 콘셉트 -->
+<section class="slide hero fog">
+  <div class="kicker">3 · 콘셉트</div>
+  <h1 style="font-size:70px">날씨는 바뀌어도,<br>분위기는 그대로</h1>
+  <p class="sub" style="font-size:23px;margin-top:18px">날씨 때문에 못 가게 된 곳에서 기대한 <b>분위기를 이어 갈 수 있는 대안</b>을 골라 준다.</p>
+  <div class="grid4" style="margin-top:30px;color:var(--ink)">
+    <div class="card"><h3>약속</h3><p class="small">분위기를 이어 가는 대안</p></div>
+    <div class="card"><h3>말투</h3><p class="small">간결한 안내원</p></div>
+    <div class="card"><h3>보여 주는 법</h3><p class="small">"같은 분위기: 바다 · 사진" 태그</p></div>
+    <div class="card"><h3>화면</h3><p class="small">날씨 색은 두고 정돈</p></div>
+  </div>
+  <div class="foot"><span>콘셉트.md · 질문 7개로 정함</span><span>12</span></div>
+</section>
+
+<!-- 13 공동 타깃에게 -->
+<section class="slide">
+  <div class="kicker">콘셉트 적용</div>
+  <h2>한 카드가 두 사람의 바람을 함께 채운다</h2>
+  <table>
+    <tr><th></th><th>윤서진 (아이 동반)</th><th>오하린 (연인과 감성 여행)</th></tr>
+    <tr><td><b>원래 계획</b></td><td>우도에서 아이와 바다 · 체험</td><td>협재 해변에서 노을과 사진</td></tr>
+    <tr><td><b>기대한 분위기</b></td><td>바다 · 체험 · 아이</td><td>바다 · 사진 · 감성</td></tr>
+    <tr><td><b>지금 겪는 불편</b></td><td>결항 뒤 30분 달려가 대기 1시간</td><td>광고 사진과 다른 좁고 시끄러운 카페</td></tr>
+    <tr class="key"><td><b>앱이 주는 것</b></td><td>같은 분위기이면서 <b>가까운</b> 3곳</td><td>같은 분위기 <b>태그가 겹치는</b> 3곳</td></tr>
+    <tr><td><b>카드에서 먼저 보는 것</b></td><td>이동 시간, 아이 동반 표시</td><td>같은 분위기 태그</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card c-rd"><h3>하지 않는 것</h3><p class="small">분위기 점수(%) 표시 · 광고 사진 · 첫 버전의 오늘 일정과 실시간 혼잡도</p></div>
+    <div class="card c-gr"><h3>말투 예시</h3><p class="small">"비 오는 날, 협재 해변의 분위기 그대로" · "같은 분위기: 바다 · 풍경 / 실내 · 차로 5분"</p></div>
+  </div>
+  <div class="foot"><span>콘셉트.md</span><span>13</span></div>
+</section>
+
+<!-- 14 섹션: 서비스 -->
+<section class="slide hero">
+  <div class="kicker">4 · 서비스</div>
+  <h1>장소와 날씨만 고르면<br>대안 3곳이 나온다</h1>
+  <div class="grid3" style="margin-top:36px;color:var(--ink)">
+    <div class="card"><h3>① 원래 장소</h3><p>또는 📍 지금 내 위치</p></div>
+    <div class="card"><h3>② 지금 날씨</h3><p>비 · 강풍 · 안개 · 폭염</p></div>
+    <div class="card"><h3>③ 동행 → 결과</h3><p>3곳 + 이유 + 지도 버튼</p></div>
+  </div>
+  <p class="sub" style="margin-top:28px;font-size:22px">👉 baofei4.github.io/jeju-plan-b/app/</p>
+  <div class="foot"><span>docs/app/index.html</span><span>14</span></div>
+</section>
+
+<!-- 15 화면 -->
+<section class="slide">
+  <div class="kicker">화면 구성</div>
+  <h2>한 단계에 하나씩 고르는 화면 4개</h2>
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="ph-top"><div class="s"><span>🍊 제주 플랜B</span><span>1 / 3 · EN</span></div><div class="t">원래 어디 가려고<br>하셨어요? 🗺️</div></div>
+        <div class="ph-body"><div class="ph-btn main">📍 지금 내 위치에서 찾기</div><div class="ph-btn">🔍 장소 이름 검색</div>
+          <div class="tiny" style="color:#00b3a4;font-weight:900">● 제주시 동부</div>
+          <div class="ph-grid"><div class="ph-btn">🌲 비자림</div><div class="ph-btn">🌊 함덕 해변</div><div class="ph-btn">🌊 월정리</div><div class="ph-btn">⛰️ 다랑쉬오름</div></div></div></div>
+      <div class="ph-cap">S1 출발점 고르기</div>
+    </div>
+    <div>
+      <div class="phone"><div class="ph-top"><div class="s"><span>← 제주 플랜B</span><span>2 / 3</span></div><div class="t">비자림,<br>지금 날씨는 어때요? 🌦️</div></div>
+        <div class="ph-body"><div class="ph-grid">
+          <div class="ph-tile" style="background:linear-gradient(150deg,#3a47d5,#00b4ff)">🌧<br>비</div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#00a88f,#5ee7c0)">💨<br>강풍</div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#a18cd1,#f5a3d8)">🌫<br>안개</div>
+          <div class="ph-tile" style="background:linear-gradient(150deg,#ff4e50,#ffb72b)">☀️<br>폭염</div></div></div></div>
+      <div class="ph-cap">S2 날씨 고르기</div>
+    </div>
+    <div>
+      <div class="phone r"><div class="ph-top"><div class="s"><span>← 제주 플랜B</span><span>3 / 3</span></div><div class="t">누구랑<br>여행 중이에요? 🙌</div></div>
+        <div class="ph-body"><div class="ph-grid"><div class="ph-btn">🚶 혼자</div><div class="ph-btn">💑 커플</div><div class="ph-btn" style="background:#eceeff;outline:2px solid #4f5bff">🧒 아이 동반</div><div class="ph-btn">👵 부모님</div><div class="ph-btn">👥 단체</div><div class="ph-btn">🙂 상관없어요</div></div>
+          <div class="ph-btn main" style="text-align:center;margin-top:auto;background:linear-gradient(120deg,#4f5bff,#00c2ff)">대안 찾기</div></div></div>
+      <div class="ph-cap">S3 동행 고르기</div>
+    </div>
+    <div>
+      <div class="phone r"><div class="ph-top"><div class="s"><span>← 제주 플랜B</span><span>추천 결과</span></div><div class="t">비 오는 날<br>비자림 대신 ✨</div></div>
+        <div class="ph-body"><div class="tiny">🚗 차·택시 | 🚌 버스</div>
+          <div class="ph-card"><b>1 만장굴</b>🚗 약 10분 · 자연 · 산책</div>
+          <div class="ph-card"><b>2 제주해녀박물관</b>🚗 약 10분 · 역사 · 문화</div>
+          <div class="ph-card"><b>3 아쿠아플라넷 제주</b>🚗 약 25분 · 아이 · 체험</div>
+          <div class="ph-grid"><div class="ph-btn" style="background:#03c75a;color:#fff;text-align:center">네이버</div><div class="ph-btn" style="background:#fee500;text-align:center">카카오</div></div></div></div>
+      <div class="ph-cap">S4 추천 결과</div>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:14px">결과는 실제 앱에서 "비자림 + 비 + 아이 동반"으로 찾은 값입니다.</p>
+  <div class="foot"><span>기획서 4.3 · 화면목록.md</span><span>15</span></div>
+</section>
+
+<!-- 16 날씨 반응 -->
+<section class="slide">
+  <div class="kicker">디자인</div>
+  <h2>날씨를 고르면 화면 전체가 그 날씨가 된다</h2>
+  <div class="wxrow">
+    <div class="wx" style="background:linear-gradient(150deg,var(--rain1),var(--rain2))"><div class="i">🌧</div><b>비</b><p>파랑·하늘색<br>빗줄기가 비스듬히 내림</p></div>
+    <div class="wx" style="background:linear-gradient(150deg,var(--wind1),var(--wind2))"><div class="i">💨</div><b>강풍</b><p>민트·청록<br>바람 줄기가 옆으로 지나감</p></div>
+    <div class="wx" style="background:linear-gradient(150deg,var(--fog1),var(--fog2))"><div class="i">🌫</div><b>안개</b><p>보라·분홍 파스텔<br>흐린 안개가 천천히 흘러감</p></div>
+    <div class="wx" style="background:linear-gradient(150deg,var(--heat1),var(--heat2))"><div class="i">☀️</div><b>폭염</b><p>빨강·노랑<br>해가 빛나고 열기가 오름</p></div>
+  </div>
+  <div class="grid3" style="margin-top:26px">
+    <div class="card"><h3>권역별 색</h3><p class="small">7개 권역마다 색을 달리해 장소·결과 카드에 표시</p></div>
+    <div class="card"><h3>움직임</h3><p class="small">버튼은 통통 튀고, 결과가 나올 때 반짝이가 터짐</p></div>
+    <div class="card"><h3>배려</h3><p class="small">'움직임 줄이기'를 켠 기기에서는 모든 움직임이 멈춤</p></div>
+  </div>
+  <div class="foot"><span>차분한 첫 디자인 → 단계별·날씨 반응 → 활발한 디자인</span><span>16</span></div>
+</section>
+
+<!-- 17 추천 원리 -->
+<section class="slide">
+  <div class="kicker">추천 원리</div>
+  <h2>데이터가 후보를 고르고, 규칙이 순서를 정한다</h2>
+  <div class="flow" style="margin-bottom:22px">
+    <div class="st">① 날씨로 거르기<small>그 날씨에 갈 수 있는 대안만 (비 → 실내)</small></div><div class="ar">→</div>
+    <div class="st">② 이동 시간 계산<small>직선거리 × 1.3 ÷ 40km/h, 5분 단위</small></div><div class="ar">→</div>
+    <div class="st ch">③ 점수 매기기<small>분위기 · 동행 · 같은 권역 · 거리</small></div><div class="ar">→</div>
+    <div class="st ok">④ 3곳, 가까운 순<small>40분 안쪽을 먼저, 없으면 60분까지</small></div>
+  </div>
+  <div class="formula">점수 = <em>겹치는 분위기 태그</em> × 2 + <em>동행에 맞는 태그</em> × 1.5 + <em>같은 권역</em> × 1 − <em>이동 분</em> ÷ 6</div>
+  <div class="grid2">
+    <div class="card c-gr"><h3>지은 장소가 나오지 않는다</h3><p class="small">후보는 정리한 장소 데이터 안에서만 고른다. 다음 단계에서 AI를 붙여도 이 목록 안에서만 고르게 한다.</p></div>
+    <div class="card c-or"><h3>추천 이유도 규칙으로</h3><p class="small">겹치는 태그로 문장을 만든다. "비자림에서 제주의 자연과 천천히 걷는 시간을 기대하셨다면…" AI 문구는 다음 단계.</p></div>
+  </div>
+  <p class="tiny" style="margin-top:14px">확인: 원래 장소 20곳 × 날씨 4가지 = 80가지 조합 모두 3곳이 나오고, 가장 먼 곳도 40분 안쪽.</p>
+  <div class="foot"><span>기획서 4.4 · index.html</span><span>17</span></div>
+</section>
+
+<!-- 18 데이터 -->
+<section class="slide">
+  <div class="kicker">장소 데이터</div>
+  <h2>원래 일정 20곳, 대안 30곳, 권역 7개</h2>
+  <div class="grid2 fill">
+    <table>
+      <tr><th>권역</th><th>대안</th><th>원래 일정</th></tr>
+      <tr><td>제주시 서부</td><td>5</td><td>3</td></tr>
+      <tr><td>제주시내</td><td>6</td><td>1</td></tr>
+      <tr><td>제주시 동부</td><td>5</td><td>4</td></tr>
+      <tr><td>중산간</td><td>1</td><td>2</td></tr>
+      <tr><td>서귀포 서부</td><td>6</td><td>4</td></tr>
+      <tr><td>서귀포 시내</td><td>4</td><td>2</td></tr>
+      <tr><td>서귀포 동부</td><td>3</td><td>4</td></tr>
+      <tr class="key"><td><b>합계</b></td><td><b>30</b></td><td><b>20</b></td></tr>
+    </table>
+    <div>
+      <div class="card"><h3>장소마다 넣은 것</h3><p class="small">이름 · 권역 · 좌표 · 분위기 태그 · 갈 수 있는 날씨 · 한 줄 소개 · (영어) 이름과 소개</p></div>
+      <div class="card c-bl" style="margin-top:16px"><h3>예: 만장굴</h3><p class="small">제주시 동부 · 자연 · 체험 · 산책 · 비·강풍·폭염 · "유네스코 세계자연유산 용암동굴, 여름에도 서늘함"</p></div>
+      <div class="card c-rd" style="margin-top:16px"><h3>주의</h3><p class="small">좌표는 대략값이고 공식 확인 전. 운영 시간 · 유모차 · 주차 정보는 아직 없음.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>places.js · places_en.js · 장소후보.xlsx</span><span>18</span></div>
+</section>
+
+<!-- 19 추가 기능 -->
+<section class="slide">
+  <div class="kicker">더한 기능</div>
+  <h2>이동 중에, 버스로, 영어로도</h2>
+  <div class="grid2 fill">
+    <div class="card c-or"><h3>📍 내 위치 기준 추천</h3><p class="small">원래 장소 대신 지금 위치에서 가까운 순. 제주 밖이거나 위치를 막으면 장소 고르기로 안내.</p><p class="tiny">확인: 애월 근처 → 하이엔드 제주 5분 · 아르떼뮤지엄 15분 · 넥슨컴퓨터박물관 30분</p></div>
+    <div class="card c-bl"><h3>🌐 언어 전환 [EN / 한국어]</h3><p class="small">휴대폰 언어에 따라 자동 선택. 장소 50곳 영어 이름·소개, 영어 추천 문구, 영어로 검색.</p><p class="tiny">주소 끝에 ?lang=en</p></div>
+    <div class="card c-gr"><h3>🚌 이동 방법 [차·택시 / 버스]</h3><p class="small">버스는 차 시간 × 2 + 기다림 10분으로 어림. 운전하지 않는 여행자를 위해.</p></div>
+    <div class="card c-pu"><h3>🗺 지도 버튼 3개</h3><p class="small">네이버 지도 · 카카오맵 · 구글 지도. 영어 화면에서는 구글 지도가 맨 앞.</p></div>
+  </div>
+  <div class="foot"><span>기획서 4.1</span><span>19</span></div>
+</section>
+
+<!-- 20 섹션: 검증 -->
+<section class="slide hero wind">
+  <div class="kicker">5 · 검증</div>
+  <h1>실제 화면을 따라가며<br>헤맬 곳을 찾았다</h1>
+  <p class="sub" style="font-size:23px;margin-top:20px">핵심 페르소나가 서비스를 열고 원하는 일을 마칠 때까지, 화면 이동과 선택 지점을 그리고<br>헤맬 만한 지점을 빨간색으로 표시했습니다.</p>
+  <div style="margin-top:24px"><span class="pill">시나리오 1 · 둘째 날 아침, 비</span><span class="pill">시나리오 2 · 배 결항</span><span class="pill">시나리오 3 · 외국인 여행자</span></div>
+  <div class="foot"><span>flow.html</span><span>20</span></div>
+</section>
+
+<!-- 21 시나리오 1 -->
+<section class="slide">
+  <div class="kicker">이용 흐름 · 시나리오 1</div>
+  <h2>윤서진, 둘째 날 아침 8시 30분, 함덕 숙소에 비</h2>
+  <p class="small sub">계획: 오전 비자림 숲길, 오후 월정리 해변 → 목표: 숙소를 나서기 전에 오늘 하루 일정 정하기</p>
+  <div class="flow" style="margin:14px 0 22px">
+    <div class="st">열기</div><div class="ar">→</div>
+    <div class="st pn">장소<small>내 위치? 원래 장소?</small></div><div class="ar">→</div>
+    <div class="st">비</div><div class="ar">→</div>
+    <div class="st pn">아이 동반<small>버튼이 안 보임</small></div><div class="ar">→</div>
+    <div class="st">오전: 만장굴</div><div class="ar">→</div>
+    <div class="st pn">다시 찾기<small>오전 결과 사라짐</small></div><div class="ar">→</div>
+    <div class="st pn">오후<small>결과 2곳 겹침</small></div><div class="ar">→</div>
+    <div class="st ok">확정</div>
+  </div>
+  <table>
+    <tr><th>헤맬 만한 지점 (9곳 중 영향 높음)</th><th>개선 아이디어</th></tr>
+    <tr><td><span class="badge">⚠</span>장소를 하나만 고를 수 있어 하루 일정을 바꾸려면 두 번 써야 함</td><td>"하루 일정 바꾸기", 오늘 일정 화면(S5)</td></tr>
+    <tr><td><span class="badge">⚠</span>[대안 찾기] 버튼이 화면 아래에 숨어 있음 (734px 화면에서 762px 위치)</td><td>버튼을 화면 아래에 고정</td></tr>
+    <tr><td><span class="badge">⚠</span>여는 시간, 유모차 · 주차 정보가 없음</td><td>장소 데이터에 운영 시간과 아이 동반 정보</td></tr>
+    <tr><td><span class="badge">⚠</span>오후를 찾는 순간 오전 결과가 사라짐</td><td>카드에 [오전에 넣기] / [오후에 넣기]</td></tr>
+  </table>
+  <div class="foot"><span>flow.html · 헤맬 만한 지점은 화면을 보고 예상한 것 (사용자 테스트 전)</span><span>21</span></div>
+</section>
+
+<!-- 22 시나리오 2 -->
+<section class="slide">
+  <div class="kicker">이용 흐름 · 시나리오 2</div>
+  <h2>윤서진, 오전 10시 성산항 주차장, 배 결항</h2>
+  <div class="grid2 fill">
+    <div>
+      <div class="flow" style="flex-direction:column;gap:8px">
+        <div class="st">📩 결항 문자 → 서비스 열기</div>
+        <div class="st pn">📍 내 위치 → 위치 권한 팝업<small>왜 필요한지 안내 없음</small></div>
+        <div class="st">💨 강풍 → 🧒 아이 동반 → 대안 찾기</div>
+        <div class="st pn">결과: 소심한책방 5분 · 아쿠아플라넷 10분 · 해녀박물관 15분<small>아이 동반인데 1위가 작은 서점</small></div>
+        <div class="st pn">네이버 지도 → 검색 결과 목록<small>길찾기를 한 번 더 눌러야 함</small></div>
+        <div class="st ok">🚗 아쿠아플라넷 제주로 출발</div>
+      </div>
+    </div>
+    <div>
+      <div class="card c-rd"><h3>배운 것</h3>
+        <ul class="small"><li>가까운 순으로만 세우면 동행에 맞는 곳이 밀린다</li><li>위치를 묻기 전에 이유를 한 줄로</li><li>"다른 곳 3곳 더 보기"가 없다</li><li>지도는 검색이 아니라 길찾기로 바로</li></ul></div>
+      <div class="card c-gr" style="margin-top:16px"><h3>잘 된 것</h3><p class="small">강풍 타일의 "바람이 세거나 배가 결항" 설명 덕에 바로 고름. 날씨를 누르면 자동으로 다음 단계.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>flow.html · 위치는 성산항 근처(33.474, 126.934)로 넣어 확인</span><span>22</span></div>
+</section>
+
+<!-- 23 시나리오 3 -->
+<section class="slide">
+  <div class="kicker">이용 흐름 · 시나리오 3</div>
+  <h2>외국인 여행자 Emma가 막힌 5곳 → 메뉴로 해결</h2>
+  <p class="small sub">가상 페르소나 (29, 호주, 혼자, 버스 이용). 근거: 외국인 응답 2명, 만족도 2.0점으로 가장 낮고 2명 모두 영어 정보 요구</p>
+  <table style="margin-top:10px">
+    <tr><th>어디서</th><th>이전 버전에서 막힌 이유 (직접 확인)</th><th>추가한 메뉴</th></tr>
+    <tr><td><span class="badge ok">A</span>첫 화면</td><td>화면 글자의 81%가 한글, 언어 버튼 없음</td><td>[EN / 한국어], 자동 선택</td></tr>
+    <tr><td><span class="badge ok">B</span>검색</td><td>"Hyeopjae", "forest" 검색 결과 0곳</td><td>영어 장소 데이터와 영어 검색</td></tr>
+    <tr><td><span class="badge ok">C</span>결과</td><td>추천 이유 · 소개 · 태그가 한국어</td><td>영어 추천 문구</td></tr>
+    <tr><td><span class="badge ok">D</span>이동 시간</td><td>차 기준 시간만 있음</td><td>[🚗 차·택시 / 🚌 버스]</td></tr>
+    <tr><td><span class="badge ok">E</span>지도</td><td>네이버 · 카카오(한국어 앱)만</td><td>[구글 지도], 영어 화면에선 맨 앞</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px"><span class="badge">남은 5곳</span>[대안 찾기] 버튼 위치 · 시간이 원래 장소 기준 · 여는 시간과 영어 안내 여부 없음 · 영어 이름이 공식 표기와 다를 수 있음 · 버스 번호 없음</p>
+  <div class="foot"><span>flow.html</span><span>23</span></div>
+</section>
+
+<!-- 24 화면 목록 -->
+<section class="slide">
+  <div class="kicker">화면 목록</div>
+  <h2>흐름도에서 찾은 문제를 화면 5개에 반영</h2>
+  <table>
+    <tr><th>#</th><th>화면</th><th>목적</th><th>꼭 들어갈 요소 (흐름도에서 온 것)</th><th>다음</th></tr>
+    <tr><td><b>S1</b></td><td>출발점 고르기</td><td>대안을 찾을 기준</td><td>언어 전환, 내 위치와 원래 장소의 차이 한 줄, 위치 권한 안내</td><td>S2</td></tr>
+    <tr><td><b>S2</b></td><td>날씨 고르기</td><td>갈 수 있는 곳만 남김</td><td>4가지 날씨와 설명, (다음) 시간대별 예보</td><td>S3 (자동)</td></tr>
+    <tr><td><b>S3</b></td><td>동행 고르기</td><td>추천을 동행에 맞춤</td><td><b>[대안 찾기] 버튼을 화면 아래에 고정</b></td><td>S4</td></tr>
+    <tr><td><b>S4</b></td><td>추천 결과</td><td>3곳을 보고 고름</td><td>이동 방법, 운영 시간, 일정에 담기, 3곳 더 보기, 지도 3개</td><td>S5 · 지도</td></tr>
+    <tr class="key"><td><b>S5</b></td><td>오늘 일정 (새 화면)</td><td>오전 · 오후를 모아 공유</td><td>오전·오후 칸, 담은 곳은 다음 추천에서 빼기, 공유하기</td><td>S1 · 지도</td></tr>
+  </table>
+  <p class="small sub" style="margin-top:16px">콘셉트에서 첫 버전 범위는 <b>S1~S4 + 분위기 강화</b>로 정했고, S5는 다음 버전입니다.</p>
+  <div class="foot"><span>화면목록.md</span><span>24</span></div>
+</section>
+
+<!-- 25 진행 -->
+<section class="slide">
+  <div class="kicker">진행 현황</div>
+  <h2>이틀 동안 만든 것</h2>
+  <div class="grid2 fill" style="grid-template-columns:1.1fr .9fr">
+    <div class="tl">
+      <div><span>12.15</span>기획서 초안, 기능 정리, 소개글, 설문지</div>
+      <div><span>12.16 오전</span>설문 리포트(HTML · Word · Excel), 인사이트, 대표 그룹</div>
+      <div><span></span>페르소나 4명, 기획서에 설문 반영, 발표 대본</div>
+      <div><span>12.16 오후</span>서비스 첫 버전, 장소 데이터 50곳, 장소후보.xlsx</div>
+      <div><span></span>단계별 화면, 날씨 반응 배경, 내 위치 추천, 활발한 디자인</div>
+      <div><span></span>이용 흐름도 3가지, 외국인·버스 메뉴, 화면 목록, 콘셉트</div>
+    </div>
+    <div>
+      <div class="card"><h3>문서</h3><p class="small">기획서 · 설문 리포트 · 페르소나 · 콘셉트 · 화면 목록 · 이용 흐름도 · 발표 대본</p></div>
+      <div class="card c-or" style="margin-top:14px"><h3>서비스</h3><p class="small">index.html · places.js · places_en.js — 설치 없이 GitHub Pages에서 바로 열림</p></div>
+      <div class="card c-bl" style="margin-top:14px"><h3>관리</h3><p class="small">GitHub 저장소에 작업마다 커밋, 기획서에 [설문 반영] · [최신화] 표시로 바뀐 곳 추적</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>25</span></div>
+</section>
+
+<!-- 26 남은 과제 -->
+<section class="slide">
+  <div class="kicker">6 · 다음</div>
+  <h2>남은 과제</h2>
+  <div class="grid3 fill">
+    <div class="card c-rd"><h3>근거 다지기</h3><ul class="small"><li>실제 여행자 설문 받기 (지금은 가상 응답 50건)</li><li>기상청 강수일수 · 강풍특보 수치 넣기</li><li>지인 사용 테스트로 헤맬 지점 확인</li></ul></div>
+    <div class="card c-or"><h3>화면 고치기</h3><ul class="small"><li>[대안 찾기] 버튼 고정</li><li>카드 맨 위 "같은 분위기" 태그</li><li>동행에 맞는 곳을 먼저</li><li>다른 3곳 더 보기</li></ul></div>
+    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>Claude API로 추천 문구</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
+  </div>
+  <div class="foot"><span>기획서 8장 · 화면목록.md</span><span>26</span></div>
+</section>
+
+<!-- 27 기대 효과 -->
+<section class="slide hero heat">
+  <div class="kicker">기대 효과</div>
+  <h1 style="font-size:58px">날씨 때문에 망친 하루를,<br>다르게 즐긴 하루로</h1>
+  <div class="grid3" style="margin-top:36px;color:var(--ink)">
+    <div class="card"><h3>여행자</h3><p class="small">15분 넘던 고민을 30초로 줄이는 것이 목표. 원래 기대한 분위기는 그대로.</p></div>
+    <div class="card"><h3>지역</h3><p class="small">유명 실내 명소에 몰리던 방문이 덜 알려진 곳으로 나뉨.</p></div>
+    <div class="card"><h3>확장</h3><p class="small">실시간 날씨, 다국어를 붙여 외국인 관광객 서비스로.</p></div>
+  </div>
+  <div class="foot"><span>기획서 6.1</span><span>27</span></div>
+</section>
+
+<!-- 28 마무리 -->
+<section class="slide hero dark">
+  <div class="logo">🍊</div>
+  <h1>감사합니다</h1>
+  <p style="font-size:28px;font-weight:900;margin-top:10px">날씨는 바뀌어도, 분위기는 그대로</p>
+  <div class="links" style="margin-top:30px">
+    <div>🍊 서비스 · <a href="app/">baofei4.github.io/jeju-plan-b/app/</a></div>
+    <div>🧭 이용 흐름도 · <a href="flow.html">flow.html</a> &nbsp; 📋 기획서 · <a href="기획서.html">기획서.html</a></div>
+    <div>📊 설문 리포트 · <a href="report.html">report.html</a> &nbsp; 👥 페르소나 · <a href="페르소나.html">페르소나.html</a></div>
+  </div>
+  <p class="sub small" style="margin-top:26px">설문 숫자는 AI를 사용한 가상의 응답 50건 기준입니다. 장소 좌표와 영어 이름은 공식 확인 전입니다.</p>
+  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>28</span></div>
+</section>
+
+</div></div>
+
+<div class="ui"><i id="prog"></i></div>
+<div class="help">← → 넘기기 · F 전체 화면 · P 인쇄(PDF)</div>
+<div class="nav"><button id="prev" aria-label="이전 슬라이드">‹</button><span class="num" id="num"></span><button id="next" aria-label="다음 슬라이드">›</button></div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const stage = document.getElementById("stage");
+  let i = Math.min(Math.max(parseInt(location.hash.slice(1), 10) - 1 || 0, 0), slides.length - 1);
+  function fit() {
+    const s = Math.min(innerWidth / 1280, (innerHeight - 8) / 720);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((el, k) => { el.classList.toggle("on", k === i); el.classList.toggle("prev", k < i); });
+    document.getElementById("num").textContent = `${i + 1} / ${slides.length}`;
+    document.getElementById("prog").style.width = ((i + 1) / slides.length * 100) + "%";
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+  addEventListener("resize", fit);
+  addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "f" || e.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === "p" || e.key === "P") print();
+  });
+  document.getElementById("prev").onclick = () => show(i - 1);
+  document.getElementById("next").onclick = () => show(i + 1);
+  // 화면 왼쪽·오른쪽 클릭으로 넘기기 (링크는 제외)
+  document.querySelector(".deck").addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    show(e.clientX < innerWidth / 3 ? i - 1 : i + 1);
+  });
+  // 휴대폰 밀어 넘기기
+  let x0 = null;
+  addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1); x0 = null; });
+  fit(); show(i);
+})();
+</script>
+</body>
+</html>

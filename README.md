@@ -25,6 +25,7 @@ GitHub Pages로 공개한 문서입니다.
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
 | 발표대본 | https://baofei4.github.io/jeju-plan-b/발표대본.html |
 | 이용 흐름도 | https://baofei4.github.io/jeju-plan-b/flow.html |
+| **발표자료 (HTML)** | https://baofei4.github.io/jeju-plan-b/발표.html |
 
 ## 파일
 
@@ -43,6 +44,7 @@ GitHub Pages로 공개한 문서입니다.
 | [docs/flow.html](docs/flow.html) | 이용 흐름도 3가지 상황(윤서진 2개, 외국인 여행자 1개), 헤맬 만한 지점 표시 |
 | [docs/화면목록.md](docs/화면목록.md) | 첫 버전 화면 5개: 목적, 꼭 들어갈 요소, 다음 화면 |
 | [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
+| [docs/발표.html](docs/발표.html) | 지금까지 한 작업 전체를 담은 HTML 발표자료 (28장, ← → 키로 넘기기) |
 | [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
 | [docs/소개글.md](docs/소개글.md) | 서비스 소개글 |
 | 제주 플랜B 발표자료.pptx | 발표자료 (6장) |
