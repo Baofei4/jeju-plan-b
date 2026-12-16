@@ -173,8 +173,8 @@
     <div class="card c-or"><h3>1. 문제</h3><p>제주 날씨와 여행자가 겪는 불편</p><p class="tiny">설문 8문항 · 가상 응답 50건</p></div>
     <div class="card c-bl"><h3>2. 사람</h3><p>대표 그룹 4개, 페르소나 4명, 공동 타깃</p><p class="tiny">윤서진 · 오하린 · 한정우 · 김도윤</p></div>
     <div class="card c-pu"><h3>3. 콘셉트</h3><p>"날씨는 바뀌어도, 분위기는 그대로"</p><p class="tiny">질문 7개로 정한 방향</p></div>
-    <div class="card c-gr"><h3>4. 서비스</h3><p>단계별 화면, 날씨 반응 배경, 규칙 추천</p><p class="tiny">장소 50곳 · 내 위치 · 영어 · 버스</p></div>
-    <div class="card"><h3>5. 검증</h3><p>이용 흐름도 3가지와 헤맬 만한 지점</p><p class="tiny">화면 목록 S1~S5</p></div>
+    <div class="card c-gr"><h3>4. 서비스</h3><p>단계별 화면, 날씨 반응 배경, 규칙 추천</p><p class="tiny">장소 80곳 · 내 위치 · 영어 · 버스 · 휴대폰 버전</p></div>
+    <div class="card"><h3>5. 검증</h3><p>이용 흐름도 3가지와 헤맬 만한 지점</p><p class="tiny">화면 목록 S1~S5 · 페르소나·UI 점검</p></div>
     <div class="card c-rd"><h3>6. 다음</h3><p>남은 과제와 기대 효과</p><p class="tiny">실제 설문 · AI 문구 · 데이터 보강</p></div>
   </div>
   <div class="foot"><span>제주 플랜B</span><span>2</span></div>
@@ -368,7 +368,7 @@
     <div class="card"><h3>② 지금 날씨</h3><p>비 · 강풍 · 안개 · 폭염 · 폭설 · 황사·미세먼지</p></div>
     <div class="card"><h3>③ 동행 → 결과</h3><p>3곳 + 이유 + 지도 버튼</p></div>
   </div>
-  <p class="sub" style="margin-top:28px;font-size:22px">👉 baofei4.github.io/jeju-plan-b/app/</p>
+  <p class="sub" style="margin-top:28px;font-size:22px">👉 baofei4.github.io/jeju-plan-b/app/ &nbsp;·&nbsp; 📱 휴대폰 버전 /app/mobile.html</p>
   <div class="foot"><span>docs/app/index.html</span><span>14</span></div>
 </section>
 
@@ -485,7 +485,7 @@
   <h2>이동 중에, 버스로, 영어로도</h2>
   <div class="grid2 fill">
     <div class="card c-or"><h3>📍 내 위치 기준 추천</h3><p class="small">원래 장소 대신 지금 위치에서 가까운 순. 제주 밖이거나 위치를 막으면 장소 고르기로 안내.</p><p class="tiny">확인: 애월 근처 → 하이엔드 제주 5분 · 아르떼뮤지엄 15분 · 넥슨컴퓨터박물관 30분</p></div>
-    <div class="card c-bl"><h3>🌐 언어 전환 [EN / 한국어]</h3><p class="small">휴대폰 언어에 따라 자동 선택. 장소 50곳 영어 이름·소개, 영어 추천 문구, 영어로 검색.</p><p class="tiny">주소 끝에 ?lang=en</p></div>
+    <div class="card c-bl"><h3>🌐 언어 전환 [EN / 한국어]</h3><p class="small">휴대폰 언어에 따라 자동 선택. 장소 100곳(대안 80 · 원래 일정 20) 영어 이름·소개, 영어 추천 문구, 영어로 검색.</p><p class="tiny">주소 끝에 ?lang=en</p></div>
     <div class="card c-gr"><h3>🚌 이동 방법 [차·택시 / 버스]</h3><p class="small">버스는 차 시간 × 2 + 기다림 10분으로 어림. 운전하지 않는 여행자를 위해.</p></div>
     <div class="card c-pu"><h3>🗺 지도 버튼 3개</h3><p class="small">네이버 지도 · 카카오맵 · 구글 지도. 영어 화면에서는 구글 지도가 맨 앞.</p></div>
   </div>
@@ -519,7 +519,7 @@
   <table>
     <tr><th>헤맬 만한 지점 (9곳 중 영향 높음)</th><th>개선 아이디어</th></tr>
     <tr><td><span class="badge">⚠</span>장소를 하나만 고를 수 있어 하루 일정을 바꾸려면 두 번 써야 함</td><td>"하루 일정 바꾸기", 오늘 일정 화면(S5)</td></tr>
-    <tr><td><span class="badge">⚠</span>[대안 찾기] 버튼이 화면 아래에 숨어 있음 (734px 화면에서 762px 위치)</td><td>버튼을 화면 아래에 고정</td></tr>
+    <tr><td><span class="badge">⚠</span>[대안 찾기] 버튼이 화면 아래에 숨어 있음 (734px 화면에서 762px 위치)</td><td>버튼을 화면 아래에 고정 <b>(휴대폰 버전에서 해결)</b></td></tr>
     <tr><td><span class="badge">⚠</span>여는 시간, 유모차 · 주차 정보가 없음</td><td>장소 데이터에 운영 시간과 아이 동반 정보</td></tr>
     <tr><td><span class="badge">⚠</span>오후를 찾는 순간 오전 결과가 사라짐</td><td>카드에 [오전에 넣기] / [오후에 넣기]</td></tr>
   </table>
@@ -583,7 +583,22 @@
   <div class="foot"><span>화면목록.md</span><span>24</span></div>
 </section>
 
-<!-- 25 진행 -->
+<!-- 25 점검 -->
+<section class="slide">
+  <div class="kicker">검증 · 휴대폰 버전</div>
+  <h2>직접 써 보고, 휴대폰 버전에서 고쳤다</h2>
+  <div class="grid2 fill">
+    <div class="card c-rd"><h3>페르소나 점검 · 윤서진</h3>
+      <p class="small">비자림(오전) → 월정리(오후), 비, 아이 동반으로 하루 일정 찾기</p>
+      <ul class="small"><li>아이 동반인데 오후 결과 3곳 중 2곳이 카페</li><li>오후를 찾으면 오전 결과가 사라짐</li><li>오전에 고른 만장굴이 오후 1위로 또 나옴</li><li>여는 시간 · 유모차 · 주차 정보 없음</li></ul>
+      <p class="tiny">→ 데이터 보강과 오늘 일정(S5)이 필요. 다음 과제로</p></div>
+    <div class="card c-gr"><h3>UI 점검 → 휴대폰 버전에 반영</h3>
+      <ul class="small"><li>결과 카드 태그 대비 2.6:1 → <b>4.9:1 이상</b></li><li>44px보다 작은 버튼 5종류 → <b>모두 44px 이상</b></li><li>가장 작은 글자 11.5px → <b>13px</b></li><li>첫 화면에 1위 카드만 → <b>2위 이름까지</b></li><li>데이터 실패 화면 없음 → <b>[다시 시도] 화면</b></li><li>맞는 곳이 부족해도 말없음 → <b>"3곳 중 2곳만 맞아요"</b></li><li>카드 맨 위 <b>"비자림과 같은 분위기: 자연 · 산책"</b>, 첫 화면 슬로건</li></ul></div>
+  </div>
+  <div class="foot"><span>app/mobile.html · 사용자 테스트 전, 직접 써 보며 예상한 결과</span><span>25</span></div>
+</section>
+
+<!-- 26 진행 -->
 <section class="slide">
   <div class="kicker">진행 현황</div>
   <h2>이틀 동안 만든 것</h2>
@@ -592,17 +607,19 @@
       <div><span>12.15</span>기획서 초안, 기능 정리, 소개글, 설문지</div>
       <div><span>12.16 오전</span>설문 리포트(HTML · Word · Excel), 인사이트, 대표 그룹</div>
       <div><span></span>페르소나 4명, 기획서에 설문 반영, 발표 대본</div>
-      <div><span>12.16 오후</span>서비스 첫 버전, 장소 데이터 50곳, 장소후보.xlsx</div>
+      <div><span>12.16 오후</span>서비스 첫 버전, 장소 데이터 50곳 → 80곳, 장소후보.xlsx</div>
       <div><span></span>단계별 화면, 날씨 반응 배경, 내 위치 추천, 활발한 디자인</div>
       <div><span></span>이용 흐름도 3가지, 외국인·버스 메뉴, 화면 목록, 콘셉트</div>
+      <div><span>12.16 저녁</span>날씨 6가지(폭설·황사), 콘셉트 보드, 휴대폰 버전</div>
+      <div><span></span>페르소나 점검 · UI 점검 → 휴대폰 버전에 반영</div>
     </div>
     <div>
       <div class="card"><h3>문서</h3><p class="small">기획서 · 설문 리포트 · 페르소나 · 콘셉트 · 화면 목록 · 이용 흐름도 · 발표 대본</p></div>
-      <div class="card c-or" style="margin-top:14px"><h3>서비스</h3><p class="small">index.html · places.js · places_en.js — 설치 없이 GitHub Pages에서 바로 열림</p></div>
+      <div class="card c-or" style="margin-top:14px"><h3>서비스</h3><p class="small">index.html · mobile.html(휴대폰 버전) · places.js · places_en.js — 설치 없이 GitHub Pages에서 바로 열림</p></div>
       <div class="card c-bl" style="margin-top:14px"><h3>관리</h3><p class="small">GitHub 저장소에 작업마다 커밋, 기획서에 [설문 반영] · [최신화] 표시로 바뀐 곳 추적</p></div>
     </div>
   </div>
-  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>25</span></div>
+  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>26</span></div>
 </section>
 
 <!-- 26 남은 과제 -->
@@ -611,10 +628,10 @@
   <h2>남은 과제</h2>
   <div class="grid3 fill">
     <div class="card c-rd"><h3>근거 다지기</h3><ul class="small"><li>실제 여행자 설문 받기 (지금은 가상 응답 50건)</li><li>기상청 강수일수 · 강풍특보 수치 넣기</li><li>지인 사용 테스트로 헤맬 지점 확인</li></ul></div>
-    <div class="card c-or"><h3>화면 고치기</h3><ul class="small"><li>[대안 찾기] 버튼 고정</li><li>카드 맨 위 "같은 분위기" 태그</li><li>동행에 맞는 곳을 먼저</li><li>다른 3곳 더 보기</li></ul></div>
-    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>Claude API로 추천 문구</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
+    <div class="card c-or"><h3>화면 고치기</h3><ul class="small"><li>동행에 맞는 곳을 먼저</li><li>오전에 고른 곳은 오후 추천에서 빼기</li><li>다른 3곳 더 보기</li><li>세 화면(첫 버전 · 휴대폰 · app2) 하나로 정리</li></ul><p class="tiny">휴대폰 버전에서 해결: [대안 찾기] 고정 · "같은 분위기" 줄</p></div>
+    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>권역마다 아이와 갈 실내 장소 보강</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>Claude API로 추천 문구</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
   </div>
-  <div class="foot"><span>기획서 8장 · 화면목록.md</span><span>26</span></div>
+  <div class="foot"><span>기획서 8장 · 화면목록.md</span><span>27</span></div>
 </section>
 
 <!-- 27 기대 효과 -->
@@ -626,7 +643,7 @@
     <div class="card"><h3>지역</h3><p class="small">유명 실내 명소에 몰리던 방문이 덜 알려진 곳으로 나뉨.</p></div>
     <div class="card"><h3>확장</h3><p class="small">실시간 날씨, 다국어를 붙여 외국인 관광객 서비스로.</p></div>
   </div>
-  <div class="foot"><span>기획서 6.1</span><span>27</span></div>
+  <div class="foot"><span>기획서 6.1</span><span>28</span></div>
 </section>
 
 <!-- 28 마무리 -->
@@ -635,13 +652,13 @@
   <h1>감사합니다</h1>
   <p style="font-size:28px;font-weight:900;margin-top:10px">날씨는 바뀌어도, 분위기는 그대로</p>
   <div class="links" style="margin-top:30px">
-    <div>🍊 서비스 · <a href="app/">baofei4.github.io/jeju-plan-b/app/</a></div>
+    <div>🍊 서비스 · <a href="app/">baofei4.github.io/jeju-plan-b/app/</a> &nbsp; 📱 휴대폰 버전 · <a href="app/mobile.html">app/mobile.html</a></div>
     <div>🧭 이용 흐름도 · <a href="flow.html">flow.html</a> &nbsp; 📋 기획서 · <a href="기획서.html">기획서.html</a></div>
     <div>📊 설문 리포트 · <a href="report.html">report.html</a> &nbsp; 👥 페르소나 · <a href="페르소나.html">페르소나.html</a></div>
     <div>🧩 콘셉트 · <a href="콘셉트.html">콘셉트.html</a> &nbsp; 📱 화면 목록 · <a href="화면목록.html">화면목록.html</a></div>
   </div>
   <p class="sub small" style="margin-top:26px">설문 숫자는 AI를 사용한 가상의 응답 50건 기준입니다. 장소 좌표와 영어 이름은 공식 확인 전입니다.</p>
-  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>28</span></div>
+  <div class="foot"><span>github.com/Baofei4/jeju-plan-b</span><span>29</span></div>
 </section>
 
 </div></div>
