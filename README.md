@@ -8,7 +8,8 @@
 | 구분 | 상태 |
 | --- | --- |
 | 기획서, 설문 분석, 페르소나, 발표 자료 | 완료 |
-| 웹서비스 (화면, 장소 데이터, AI 추천) | 개발 전 |
+| 웹서비스 첫 버전 (화면, 장소 데이터 50곳, 규칙 추천, 지도 링크) | 완료 |
+| AI 추천 문구 (Claude API), Vercel 배포 | 개발 전 |
 
 설문 응답은 AI를 사용한 가상의 응답 50건이며, 실제 응답은 아직 받지 않았습니다.
 
@@ -18,6 +19,7 @@ GitHub Pages로 공개한 문서입니다.
 
 | 문서 | 주소 |
 | --- | --- |
+| **서비스 (첫 버전)** | https://baofei4.github.io/jeju-plan-b/app/ |
 | 설문 리포트 | https://baofei4.github.io/jeju-plan-b/report.html |
 | 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
@@ -27,6 +29,9 @@ GitHub Pages로 공개한 문서입니다.
 
 | 파일 | 내용 |
 | --- | --- |
+| [docs/app/index.html](docs/app/index.html) | 서비스 화면: 원래 장소·날씨·동행을 고르면 대안 3곳 추천 |
+| [docs/app/places.js](docs/app/places.js) | 장소 데이터 (대안 30곳, 원래 일정 20곳) |
+| [docs/장소후보.xlsx](docs/장소후보.xlsx) | 장소 데이터 Excel 정리본 (권역별 개수 포함) |
 | [docs/기획서.md](docs/기획서.md) | 프로젝트 기획서 (8장 구성, 설문 반영·최신화 표시 포함) |
 | [docs/설문지_날씨경험.md](docs/설문지_날씨경험.md) | 날씨 경험 설문지 (8문항) |
 | [docs/설문결과.xlsx](docs/설문결과.xlsx) | 설문 응답 데이터 (가상 응답 50건) |

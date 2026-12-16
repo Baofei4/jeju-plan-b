@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B</title>
+<style>
+  :root {
+    --navy:#0b3a5b; --accent:#0f6fa8; --sea:#e6f2f8; --ink:#1f2937; --sub:#6b7280;
+    --line:#e5e7eb; --bg:#f3f6f9; --chip:#ffffff; --on:#0f6fa8; --warm:#ffd166;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.6; }
+  .wrap { max-width:480px; margin:0 auto; min-height:100vh; background:#fff; box-shadow:0 0 24px rgba(0,0,0,.05); }
+  header { background:linear-gradient(160deg,#0b3a5b 0%,#0f6fa8 100%); color:#fff; padding:28px 22px 24px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:-.5px; }
+  header p { margin:6px 0 0; font-size:14px; opacity:.88; }
+  main { padding:22px; }
+  .step { margin-bottom:22px; }
+  .step label, .step .lbl { display:block; font-weight:700; font-size:15px; margin-bottom:8px; }
+  .step .opt { font-weight:400; color:var(--sub); font-size:13px; margin-left:4px; }
+  select { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);
+    background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px; background-repeat:no-repeat; }
+  select:focus { outline:none; border-color:var(--accent); }
+  .origin-intro { margin:8px 2px 0; font-size:13px; color:var(--sub); min-height:20px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { font:inherit; font-size:15px; padding:9px 16px; border:1.5px solid var(--line); border-radius:999px; background:var(--chip); color:var(--ink); cursor:pointer; }
+  .chip:hover { border-color:#9ca3af; }
+  .chip[aria-pressed="true"] { background:var(--on); border-color:var(--on); color:#fff; font-weight:700; }
+  .go { width:100%; font:inherit; font-size:17px; font-weight:700; padding:15px; border:0; border-radius:14px; background:var(--navy); color:#fff; cursor:pointer; margin-top:4px; }
+  .go:disabled { background:#cbd5e1; cursor:not-allowed; }
+  .msg { font-size:13px; color:#b45309; margin-top:8px; min-height:18px; }
+
+  #result { display:none; }
+  .rhead { padding:4px 0 14px; }
+  .rhead .eyebrow { font-size:13px; color:var(--accent); font-weight:700; }
+  .rhead h2 { margin:2px 0 0; font-size:21px; letter-spacing:-.3px; }
+  .card { border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; margin-bottom:14px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+  .card .top { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .card .rank { font-size:12px; font-weight:800; color:#fff; background:var(--accent); border-radius:6px; padding:1px 7px; }
+  .card h3 { margin:0; font-size:18px; }
+  .card .meta { font-size:13px; color:var(--sub); margin-top:3px; }
+  .card .meta b { color:var(--ink); }
+  .card .why { margin:10px 0 10px; font-size:15px; background:var(--sea); border-radius:10px; padding:10px 12px; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+  .card .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:#f3f4f6; color:#374151; }
+  .card .tag.hit { background:#fff4d6; color:#8a5a00; font-weight:700; }
+  .card .btns { display:flex; gap:8px; }
+  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:700; padding:10px 0; border-radius:10px; }
+  .naver { background:#03c75a; color:#fff; }
+  .kakao { background:#fee500; color:#191919; }
+  .again { width:100%; font:inherit; font-size:15px; padding:12px; border:1.5px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; margin-top:4px; }
+  .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
+  footer { padding:0 22px 26px; font-size:12px; color:var(--sub); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>제주 플랜B</h1>
+    <p>날씨 때문에 일정이 틀어졌나요? 비슷한 느낌의 대안을 찾아 드려요.</p>
+  </header>
+
+  <main>
+    <section id="form">
+      <div class="step">
+        <label for="origin">원래 가려던 곳</label>
+        <select id="origin"></select>
+        <p class="origin-intro" id="originIntro"></p>
+      </div>
+
+      <div class="step">
+        <span class="lbl">지금 날씨</span>
+        <div class="chips" id="weather" role="group" aria-label="지금 날씨"></div>
+      </div>
+
+      <div class="step">
+        <span class="lbl">누구와 여행 중인가요? <span class="opt">(선택)</span></span>
+        <div class="chips" id="companion" role="group" aria-label="동행"></div>
+      </div>
+
+      <button class="go" id="go" disabled>대안 찾기</button>
+      <p class="msg" id="msg"></p>
+    </section>
+
+    <section id="result" aria-live="polite">
+      <div class="rhead">
+        <div class="eyebrow" id="rEyebrow"></div>
+        <h2 id="rTitle"></h2>
+      </div>
+      <div id="cards"></div>
+      <button class="again" id="again">조건 바꿔서 다시 찾기</button>
+      <p class="note">
+        이동 시간은 직선거리로 계산한 대략값이에요. 운영 시간과 휴관일은 방문 전에 지도 앱에서 확인해 주세요.<br>
+        지금 추천 문구는 규칙으로 만든 문구이며, AI 추천 문구는 다음 단계에서 연결할 예정이에요.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    장소 30곳 · 원래 일정 20곳 기준 · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a>
+  </footer>
+</div>
+
+<script src="places.js"></script>
+<script>
+(() => {
+  const D = window.PLACES;
+  const WEATHERS = [
+    { key: "비",   icon: "🌧", phrase: "비를 맞지 않고" },
+    { key: "강풍", icon: "💨", phrase: "바람 걱정 없이" },
+    { key: "안개", icon: "🌫", phrase: "안개로 시야가 흐려도" },
+    { key: "폭염", icon: "☀", phrase: "더위를 피해 시원하게" }
+  ];
+  const COMPANIONS = [
+    { key: "혼자",   boost: ["조용함", "책", "예술", "카페"] },
+    { key: "커플",   boost: ["감성", "카페", "사진", "예술", "바다"] },
+    { key: "아이",   label: "아이 동반",   boost: ["아이", "체험"] },
+    { key: "부모님", label: "부모님 동반", boost: ["조용함", "역사", "맛집", "식물"] },
+    { key: "단체",   boost: ["체험", "맛집", "시장"] }
+  ];
+  // 원래 장소 태그를 비슷한 태그로 넓혀서 비교합니다 (예: 숲 → 자연·산책)
+  const EXPAND = {
+    "숲": ["숲", "자연", "산책"], "오름": ["오름", "풍경", "자연"], "산": ["산", "자연", "체험"],
+    "정원": ["정원", "식물", "사진"], "식물": ["식물", "정원", "자연"]
+  };
+  const PHRASE = {
+    "바다": "바다 풍경", "풍경": "탁 트인 풍경", "사진": "사진 남기기", "산책": "천천히 걷는 시간",
+    "자연": "제주의 자연", "감성": "감성적인 분위기", "카페": "카페에서 쉬는 시간", "아이": "아이와 즐기는 시간",
+    "체험": "직접 해 보는 체험", "역사": "제주의 이야기", "정원": "정원 풍경", "식물": "꽃과 식물"
+  };
+
+  const $ = id => document.getElementById(id);
+  const state = { origin: "", weather: "", companion: "" };
+
+  // 받침 여부로 조사 고르기
+  const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+  const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
+
+  // 직선거리(km) → 차로 걸리는 대략 시간(분)
+  function minutes(a, b) {
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    const km = 2 * R * Math.asin(Math.sqrt(h));
+    return Math.max(5, Math.round(km * 1.3 / 40 * 60 / 5) * 5); // 도로 굴곡 1.3배, 평균 40km/h, 5분 단위
+  }
+
+  function recommend(originId, weather, companion) {
+    const o = D.origins.find(x => x.id === originId);
+    const want = new Set(o.tags.flatMap(t => EXPAND[t] || [t]));
+    const boost = (COMPANIONS.find(c => c.key === companion) || { boost: [] }).boost;
+    const scored = D.places
+      .filter(p => p.weather.includes(weather))
+      .map(p => {
+        const min = minutes(o, p);
+        const shared = p.tags.filter(t => want.has(t));
+        const boosted = p.tags.filter(t => boost.includes(t));
+        // 분위기가 겹칠수록 +, 동행에 맞을수록 +, 같은 권역이면 +, 멀수록 - (설문 1위 요구: 가까운 대안)
+        const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
+        return { p, min, shared, boosted, score };
+      });
+    // 40분 안쪽을 우선, 부족하면 1시간, 그래도 부족하면 전체에서
+    let pool = scored.filter(s => s.min <= 40);
+    if (pool.length < 3) pool = scored.filter(s => s.min <= 60);
+    if (pool.length < 3) pool = scored;
+    const top = pool.sort((a, b) => b.score - a.score).slice(0, 3);
+    return { o, list: top.sort((a, b) => a.min - b.min) };
+  }
+
+  function reason(o, s, weather, companion) {
+    const w = WEATHERS.find(x => x.key === weather).phrase;
+    const words = s.shared.map(t => PHRASE[t]).filter(Boolean).slice(0, 2);
+    let first;
+    if (words.length) {
+      const joined = words.length === 2 ? josa(words[0], "과", "와") + " " + words[1] : words[0];
+      first = `${josa(o.name, "에서", "에서")} ${josa(joined, "을", "를")} 기대하셨다면, ${w} 비슷한 느낌을 이어 갈 수 있는 곳이에요.`;
+    } else {
+      first = `${josa(o.name, "과는", "와는")} 분위기가 다르지만, 가까운 곳에서 ${w} 시간을 보낼 수 있어요.`;
+    }
+    let tail = s.p.intro + ".";
+    if (companion && s.boosted.length) {
+      const c = COMPANIONS.find(x => x.key === companion);
+      tail += ` ${c.label || c.key + " 여행"}에도 잘 맞아요.`;
+    }
+    return first + " " + tail;
+  }
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function render() {
+    const { o, list } = recommend(state.origin, state.weather, state.companion);
+    const wx = WEATHERS.find(x => x.key === state.weather);
+    $("rEyebrow").textContent = `${wx.icon} ${state.weather}${state.companion ? " · " + (COMPANIONS.find(c => c.key === state.companion).label || state.companion) : ""}`;
+    $("rTitle").textContent = `${state.weather} 오는 날 ${o.name} 대신`.replace("강풍 오는", "바람 부는").replace("안개 오는", "안개 낀").replace("폭염 오는", "무더운");
+    $("cards").innerHTML = list.map((s, i) => {
+      const q = encodeURIComponent(s.p.name);
+      const tags = s.p.tags.map(t => `<span class="tag${s.shared.includes(t) || s.boosted.includes(t) ? " hit" : ""}">${esc(t)}</span>`).join("");
+      return `<article class="card">
+        <div class="top"><span class="rank">${i + 1}</span><h3>${esc(s.p.name)}</h3></div>
+        <div class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <b>차로 약 ${s.min}분</b></div>
+        <p class="why">${esc(reason(o, s, state.weather, state.companion))}</p>
+        <div class="tags">${tags}</div>
+        <div class="btns">
+          <a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>
+          <a class="kakao" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a>
+        </div>
+      </article>`;
+    }).join("");
+    $("form").style.display = "none";
+    $("result").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // 화면 채우기
+  const sel = $("origin");
+  sel.innerHTML = `<option value="">장소를 골라 주세요</option>` + D.regions.map(r => {
+    const items = D.origins.filter(o => o.region === r);
+    return items.length ? `<optgroup label="${esc(r)}">${items.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+
+  function chipGroup(el, items, key, toggle) {
+    el.innerHTML = items.map(it => `<button type="button" class="chip" data-k="${esc(it.key)}" aria-pressed="false">${it.icon ? it.icon + " " : ""}${esc(it.label || it.key)}</button>`).join("");
+    el.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      const v = b.dataset.k;
+      state[key] = toggle && state[key] === v ? "" : v;
+      el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.k === state[key])));
+      update();
+    });
+  }
+  chipGroup($("weather"), WEATHERS, "weather", false);
+  chipGroup($("companion"), COMPANIONS, "companion", true);
+
+  function update() {
+    const o = D.origins.find(x => x.id === state.origin);
+    $("originIntro").textContent = o ? `${o.region} · ${o.intro}` : "";
+    $("go").disabled = !(state.origin && state.weather);
+    $("msg").textContent = "";
+  }
+  sel.addEventListener("change", () => { state.origin = sel.value; update(); });
+  $("go").addEventListener("click", () => {
+    if (!state.origin || !state.weather) { $("msg").textContent = "장소와 날씨를 골라 주세요."; return; }
+    render();
+  });
+  $("again").addEventListener("click", () => {
+    $("result").style.display = "none"; $("form").style.display = "block"; window.scrollTo({ top: 0 });
+  });
+})();
+</script>
+</body>
+</html>
