@@ -11,119 +11,110 @@
   header { background:var(--navy); color:#fff; padding:36px 20px 30px; }
   .wrap { max-width:900px; margin:0 auto; }
   header h1 { margin:0 0 12px; font-size:26px; }
-  header blockquote { margin:0; padding:0 0 0 14px; border-left:3px solid #7fb3d9; color:#d6e7f4; font-size:14px; }
-  header blockquote p { margin:3px 0; }
-  header code { background:rgba(255,255,255,.15); padding:1px 5px; border-radius:4px; font-size:13px; }
+  header ul { margin:0; padding-left:18px; color:#d6e7f4; font-size:14px; }
+  header a { color:#fff; }
   main { max-width:900px; margin:0 auto; padding:8px 20px 60px; }
-  section { background:var(--card); border-radius:14px; padding:22px 24px; margin-top:18px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
-  h2 { margin:0 0 14px; font-size:18px; color:var(--navy); }
-  h2 .no { display:inline-flex; width:28px; height:28px; border-radius:50%; background:var(--main); color:#fff; font-size:14px; align-items:center; justify-content:center; margin-right:8px; vertical-align:2px; }
+  section { background:var(--card); border-radius:14px; padding:22px 24px; margin-top:18px; box-shadow:0 1px 4px rgba(0,0,0,.06); border-top:5px solid var(--c, var(--navy)); }
+  h2 { margin:0 0 6px; font-size:18px; color:var(--navy); }
+  h2 small { font-size:13px; color:var(--sub); font-weight:400; margin-left:6px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; color:#fff; background:var(--c); border-radius:999px; padding:1px 9px; margin-left:6px; vertical-align:2px; }
+  .quote { margin:4px 0 14px; color:#374151; font-style:italic; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
   thead th { background:var(--navy); color:#fff; font-weight:600; }
-  tbody tr:nth-child(even) td { background:#f8fafc; }
-  .kv td:first-child { width:150px; font-weight:700; color:#374151; background:#f1f5f9; }
-  .todo { color:#b45309; background:#fef3c7; padding:1px 6px; border-radius:4px; font-size:13px; }
+  .kv td:first-child { width:160px; font-weight:700; color:#374151; background:#f1f5f9; }
+  .kv tr.ev td { background:#f0f7ff; }
+  .kv tr.ev td:first-child { background:#e0edff; color:#1e3a8a; }
   .note { margin:12px 0 0; font-size:13.5px; color:var(--sub); }
-  ul.check { list-style:none; padding:0; margin:0; }
-  ul.check li { padding:6px 0 6px 28px; position:relative; font-size:14px; }
-  ul.check li::before { content:""; position:absolute; left:2px; top:9px; width:14px; height:14px; border:2px solid #94a3b8; border-radius:3px; }
+  .est { color:#b45309; font-size:12.5px; font-weight:700; }
+  ul.plain { margin:0; padding-left:20px; font-size:14px; }
   @media (max-width:640px){ .kv td:first-child{width:100px;} th,td{font-size:13px;padding:6px;} }
+  @media print { body{background:#fff;} section{box-shadow:none;border:1px solid var(--line);break-inside:avoid;} }
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1>제주 플랜B 페르소나</h1>
-  <blockquote>
-    <p>설문(<code>docs/설문지_날씨경험.md</code>)의 Q2 "누구와 여행했나요?" 보기 5개를 대표 그룹으로 삼아, 그룹마다 가상 인물 한 명을 만들었습니다.</p>
-    <p>이름과 인물 설정은 가상이며, 상황과 불편은 기획서 2.2 문제점을 그룹별로 구체화한 가설입니다.</p>
-    <p><b>숫자는 설문 응답을 받은 뒤 채웁니다.</b> 응답이 없는 상태에서 수치를 만들어 넣지 않았습니다.</p>
-  </blockquote>
+  <ul>
+    <li><a href="report.html">설문 리포트</a>의 응답자 대표 그룹 4개마다 한 명씩 만든 페르소나입니다. 그룹은 "대체 장소를 어떻게 찾았나요?"(Q4) 답변으로 나눴습니다.</li>
+    <li>근거 숫자는 AI를 사용한 가상의 응답 50건에서 나왔습니다. 그룹 비율은 전체 50명 기준, 그룹 안의 수치는 그 그룹 인원 기준입니다.</li>
+    <li>설문에 이름·나이·직업·동행·이동 수단 문항이 없어, 이 부분은 그룹의 응답 경향에 맞춰 지은 가상 설정입니다.</li>
+  </ul>
 </div></header>
 
 <main>
 <section>
-  <h2>그룹 한눈에 보기</h2>
+  <h2>한눈에 보기</h2>
   <table>
-    <thead><tr><th>그룹 (설문 Q2)</th><th>페르소나</th><th>응답 수</th><th>비율</th><th>가장 많이 겪은 날씨 (Q2)</th><th>가장 큰 불편 (Q6)</th></tr></thead>
+    <thead><tr><th>대표 그룹</th><th>비율</th><th>페르소나</th><th>가장 큰 불편</th><th>가장 원하는 것</th></tr></thead>
     <tbody>
-      <tr><td>혼자</td><td>김서연 (27, 프리랜서 디자이너)</td><td>N명</td><td>○%</td><td><span class="todo">작성 필요</span></td><td><span class="todo">작성 필요</span></td></tr>
-      <tr><td>친구</td><td>박지훈 (24, 대학생)</td><td>N명</td><td>○%</td><td><span class="todo">작성 필요</span></td><td><span class="todo">작성 필요</span></td></tr>
-      <tr><td>연인·부부</td><td>이도현 (33, 직장인)</td><td>N명</td><td>○%</td><td><span class="todo">작성 필요</span></td><td><span class="todo">작성 필요</span></td></tr>
-      <tr><td>아이 동반 가족</td><td>최민지 (38, 초등학생 부모)</td><td>N명</td><td>○%</td><td><span class="todo">작성 필요</span></td><td><span class="todo">작성 필요</span></td></tr>
-      <tr><td>부모님 동반 가족</td><td>정하늘 (41, 중견기업 팀장)</td><td>N명</td><td>○%</td><td><span class="todo">작성 필요</span></td><td><span class="todo">작성 필요</span></td></tr>
+      <tr><td>① 현지 의존 탐색형</td><td>28% (14명)</td><td>한정우 (46, 중학교 교사)</td><td>후보가 너무 많아 고르기 어려움</td><td>지금 있는 곳에서 가까운 대체 장소</td></tr>
+      <tr><td>② 멀티채널 적극 탐색형</td><td>42% (21명)</td><td>윤서진 (35, 회사원)</td><td>이동 부담, 정보 부족</td><td>실시간 혼잡도, 동행에 맞춘 즉시 대안</td></tr>
+      <tr><td>③ 온라인 검색 집중형</td><td>12% (6명)</td><td>오하린 (28, UX 디자이너)</td><td>정보 부족</td><td>분위기가 이어지는 감성 코스</td></tr>
+      <tr><td>④ 날씨 무경험형</td><td>18% (9명)</td><td>김도윤 (24, 대학생)</td><td>아직 겪은 적 없음</td><td>출발 전에 미리 보는 날씨 대안 <span class="est">(추정)</span></td></tr>
     </tbody>
   </table>
-  <p class="note">기획서 3.2의 페르소나(30대 직장인, 렌터카, 협재 해변)는 "연인·부부" 그룹의 이도현에 해당합니다.</p>
+  <p class="note">1차 타깃은 가장 큰 그룹인 ② 윤서진입니다.</p>
 </section>
 
-<section>
-  <h2><span class="no">1</span>김서연, 혼자 여행하는 프리랜서</h2>
+<section style="--c:#0d9488">
+  <h2>1. 한정우 <small>현지 의존 탐색형</small></h2>
+  <p class="quote">"사장님이 여기저기 알려 주셨는데, 어디가 가까운지 모르겠더라고요."</p>
   <table class="kv"><tbody>
-    <tr><td>나이·직업</td><td>27세, 프리랜서 디자이너</td></tr>
-    <tr><td>여행 상황</td><td>3박 4일 혼자 여행, 뚜벅이로 버스와 택시를 이용, 사진 찍기가 여행의 목적</td></tr>
-    <tr><td>가장 불편한 순간</td><td>오름에서 일출을 찍으려던 아침에 안개가 짙어 아무것도 보이지 않았는데, 버스 시간 때문에 다른 곳을 고를 시간이 거의 없었다</td></tr>
-    <tr><td>이 앱에 바라는 것</td><td>원래 가려던 곳과 비슷한 "풍경" 분위기의 대안, 그리고 대중교통으로 갈 수 있는지</td></tr>
-    <tr><td>앱을 쓰는 순간</td><td>아침 7시, 숙소 침대에서 창밖 안개를 확인한 직후</td></tr>
-    <tr><td>근거</td><td>설문 Q2 "혼자" 응답 N명 (○%), Q3 야외 관광지 일정 변경 ○%</td></tr>
+    <tr><td>이름·나이·직업</td><td>한정우, 46세, 중학교 교사</td></tr>
+    <tr><td>여행 상황</td><td>여름방학에 70대 부모님을 모시고 3박 4일, 렌터카. 서귀포 펜션에 묵으며 숙소 사장님 추천과 그때그때 즉흥으로 일정을 정한다. 인스타그램이나 블로그 검색은 거의 하지 않는다</td></tr>
+    <tr><td>가장 불편한 순간</td><td>둘째 날 아침 비가 와서 쇠소깍 일정을 접었다. 사장님이 실내 장소를 다섯 군데나 알려 줬지만 어디가 가깝고 부모님이 걷기 편한지 몰라 마당에서 20분 넘게 고민했고, 결국 멀리 간 곳은 계단이 많았다</td></tr>
+    <tr><td>이 앱에 바라는 것</td><td>지금 있는 곳에서 가까운 대체 장소 2~3곳만, 이동 시간과 함께 보여 주는 것. 고를 필요 없이 "여기로 가세요"에 가까운 추천</td></tr>
+    <tr><td>앱을 쓰는 순간</td><td>오전 9시, 펜션 마당에서 빗소리를 들으며 부모님 준비를 기다리는 동안</td></tr>
+    <tr class="ev"><td>근거<br>그룹 ① · 14명 · 28%</td><td>결정에 15분 이상 걸린 비율 64%(9/14명)로 4그룹 중 가장 높음 · 가장 큰 불편 '후보 과다' 43%(6명) · 주관식 12명 중 5명이 '이동 거리가 짧은 대체 장소' 요청 · 만족도 평균 2.86점 · 주관식에 아이·어르신 동반 단서</td></tr>
+  </tbody></table>
+</section>
+
+<section style="--c:#2563eb">
+  <h2>2. 윤서진 <small>멀티채널 적극 탐색형</small><span class="badge">1차 타깃</span></h2>
+  <p class="quote">"검색은 다 해 봤어요. 근데 가 보니 대기만 한 시간이었어요."</p>
+  <table class="kv"><tbody>
+    <tr><td>이름·나이·직업</td><td>윤서진, 35세, 회사원 (마케팅팀)</td></tr>
+    <tr><td>여행 상황</td><td>남편, 5살 아이와 2박 3일, 렌터카. 제주는 네 번째라 날씨로 일정을 바꾼 적이 여러 번 있다. 인스타그램, 지도 앱, 숙소 안내를 모두 찾아보는 편</td></tr>
+    <tr><td>가장 불편한 순간</td><td>강풍으로 우도행 배가 결항됐다. 블로그와 지도 앱을 오가며 키즈카페를 찾아 30분을 달려갔더니 같은 처지의 가족들로 대기가 한 시간이었고, 아이는 차에서 지쳐 버렸다</td></tr>
+    <tr><td>이 앱에 바라는 것</td><td>날씨가 바뀌면 바로 대안을 보여 주되, 아이 동반에 맞는 곳(유모차·주차 가능)과 지금 덜 붐비는 곳을 먼저 알려 주는 것</td></tr>
+    <tr><td>앱을 쓰는 순간</td><td>오전 10시, 성산항 주차장 차 안에서 결항 안내 문자를 받은 직후</td></tr>
+    <tr class="ev"><td>근거<br>그룹 ② · 21명 · 42%</td><td>가장 큰 그룹 · 날씨 변경을 '여러 번' 겪은 비율 52%(11/21명) · 평균 2.8개 채널로 탐색 · 강풍 12명, 비 10명 · 가장 큰 불편 '이동 부담'·'정보 부족' 각 33%(7명) · 주관식에서 실시간 웨이팅, 즉시 대안, 아이·유모차 동반 요청 · 렌터카 이용이 확인된 8명 중 5명</td></tr>
+  </tbody></table>
+</section>
+
+<section style="--c:#f59e0b">
+  <h2>3. 오하린 <small>온라인 검색 집중형</small></h2>
+  <p class="quote">"5분 만에 찾긴 했는데, 사진이랑 분위기가 너무 달랐어요."</p>
+  <table class="kv"><tbody>
+    <tr><td>이름·나이·직업</td><td>오하린, 28세, UX 디자이너</td></tr>
+    <tr><td>여행 상황</td><td>연인과 2박 3일, 애월·한림 카페와 바다 사진 위주로 일정을 짰다. 장소는 거의 인스타그램과 지도 앱으로만 찾는다</td></tr>
+    <tr><td>가장 불편한 순간</td><td>협재 해변에서 노을을 보려던 오후에 비가 왔다. 인스타그램에서 '비 오는 날 감성 카페'를 검색해 5분 만에 정했지만, 가 보니 광고 사진과 달리 좁고 시끄러워 원래 계획한 분위기와 전혀 달랐다</td></tr>
+    <tr><td>이 앱에 바라는 것</td><td>원래 가려던 곳과 분위기가 비슷한 실내 장소를, 왜 비슷한지 이유와 함께 알려 주는 것. 광고가 아닌 믿을 수 있는 정보</td></tr>
+    <tr><td>앱을 쓰는 순간</td><td>오후 2시, 애월 해안도로 카페에서 창밖 비를 보며 다음 장소를 고를 때</td></tr>
+    <tr class="ev"><td>근거<br>그룹 ③ · 6명 · 12%</td><td>5분 이내에 결정한 비율 50%(3/6명)로 가장 빠름 · 평균 1.2개 채널(온라인만) · 가장 큰 불편 '정보 부족' 33%(2명) · 주관식 2명 모두 '분위기 있는 데이트·감성 카페 코스' 요청 · 만족도 평균 3.0점 · 그룹 인원이 6명이라 참고용</td></tr>
+  </tbody></table>
+</section>
+
+<section style="--c:#94a3b8">
+  <h2>4. 김도윤 <small>날씨 무경험형</small></h2>
+  <p class="quote">"아직 운이 좋았던 것 같아요. 이번엔 비 오면 어떡하죠?"</p>
+  <table class="kv"><tbody>
+    <tr><td>이름·나이·직업</td><td>김도윤, 24세, 대학생</td></tr>
+    <tr><td>여행 상황</td><td>지난 제주 여행은 날씨가 좋았다. 이번 겨울 친구 3명과 2박 3일 여행을 앞두고 일정표를 짜고 있으며, 렌터카 한 대를 같이 빌릴 예정</td></tr>
+    <tr><td>가장 불편한 순간</td><td>아직 날씨 때문에 일정을 바꾼 적은 없다. 다만 일기예보에 비 소식이 보이자 "그날 일정이 무너지면 넷이서 어디로 가지?" 하는 걱정이 생겼다 <span class="est">(추정)</span></td></tr>
+    <tr><td>이 앱에 바라는 것</td><td>출발 전에 일정별로 '비 오면 갈 곳'을 미리 봐 두고, 여행 중 날씨가 바뀌면 알려 주는 것 <span class="est">(추정)</span></td></tr>
+    <tr><td>앱을 쓰는 순간</td><td>출발 3일 전 밤, 기숙사 방에서 친구들과 단체 대화방으로 일정을 정리할 때</td></tr>
+    <tr class="ev"><td>근거<br>그룹 ④ · 9명 · 18%</td><td>Q1에서 '없다'를 선택해 이후 문항 응답이 없음 · 불편과 원하는 기능은 설문 근거가 없어 추정이며, 현재 기능보다 '예방 알림' 같은 확장 기능의 대상</td></tr>
   </tbody></table>
 </section>
 
 <section>
-  <h2><span class="no">2</span>박지훈, 친구들과 떠난 대학생</h2>
-  <table class="kv"><tbody>
-    <tr><td>나이·직업</td><td>24세, 대학생</td></tr>
-    <tr><td>여행 상황</td><td>친구 4명과 2박 3일, 렌터카 한 대, 예산이 빠듯하고 단체 사진이 중요</td></tr>
-    <tr><td>가장 불편한 순간</td><td>강풍으로 우도행 배가 결항돼 하루 일정이 통째로 비었고, 친구들끼리 의견이 갈려 30분 넘게 정하지 못했다</td></tr>
-    <tr><td>이 앱에 바라는 것</td><td>여러 명이 같이 보고 바로 결정할 수 있는 2~3곳의 후보와 이유</td></tr>
-    <tr><td>앱을 쓰는 순간</td><td>오전 9시, 선착장 주차장에서 결항 안내를 받은 직후</td></tr>
-    <tr><td>근거</td><td>설문 Q2 "친구" 응답 N명 (○%), Q3 이동 계획 변경 ○%, Q5 30분 이상 ○%</td></tr>
-  </tbody></table>
-</section>
-
-<section>
-  <h2><span class="no">3</span>이도현, 연인과 온 직장인</h2>
-  <table class="kv"><tbody>
-    <tr><td>나이·직업</td><td>33세, 직장인</td></tr>
-    <tr><td>여행 상황</td><td>연인과 2박 3일, 렌터카, 둘째 날 오후에 협재 해변에서 바다를 보려는 계획</td></tr>
-    <tr><td>가장 불편한 순간</td><td>비와 강풍으로 해변에 갈 수 없었는데, 검색 결과가 광고성 글 위주라 믿고 갈 곳을 찾기 어려웠다</td></tr>
-    <tr><td>이 앱에 바라는 것</td><td>바다 분위기를 느낄 수 있는 근처 실내 장소와 왜 추천하는지 설명</td></tr>
-    <tr><td>앱을 쓰는 순간</td><td>오후 1시, 숙소 근처 카페에서 비 오는 창밖을 보며</td></tr>
-    <tr><td>근거</td><td>설문 Q2 "연인·부부" 응답 N명 (○%), Q6 "후보가 많아 고르기 어렵다" ○%</td></tr>
-  </tbody></table>
-</section>
-
-<section>
-  <h2><span class="no">4</span>최민지, 아이와 함께 온 부모</h2>
-  <table class="kv"><tbody>
-    <tr><td>나이·직업</td><td>38세, 초등학생 자녀 둘을 둔 부모 (회사원)</td></tr>
-    <tr><td>여행 상황</td><td>가족 4명, 3박 4일, 아이들이 야외 체험(승마, 해변 놀이)을 기대하고 온 여행</td></tr>
-    <tr><td>가장 불편한 순간</td><td>폭염 특보로 야외 체험이 어려워졌는데, 실내 장소는 사람이 몰려 대기가 길었고 아이가 지루해했다</td></tr>
-    <tr><td>이 앱에 바라는 것</td><td>아이가 즐길 수 있는 실내 체험 후보, 이동 시간이 짧은 곳</td></tr>
-    <tr><td>앱을 쓰는 순간</td><td>오전 10시, 숙소에서 아이들 준비를 시키며</td></tr>
-    <tr><td>근거</td><td>설문 Q2 "아이 동반 가족" 응답 N명 (○%), Q6 "실내 장소가 붐볐다" ○%</td></tr>
-  </tbody></table>
-</section>
-
-<section>
-  <h2><span class="no">5</span>정하늘, 부모님을 모시고 온 팀장</h2>
-  <table class="kv"><tbody>
-    <tr><td>나이·직업</td><td>41세, 중견기업 팀장</td></tr>
-    <tr><td>여행 상황</td><td>부모님과 2박 3일, 렌터카, 부모님이 오래 걷기 힘들어 이동과 계단을 가려서 일정을 짬</td></tr>
-    <tr><td>가장 불편한 순간</td><td>비 때문에 야외 일정을 접었는데, 대체 장소가 계단이 많거나 멀어서 부모님을 모시기 부담스러웠다</td></tr>
-    <tr><td>이 앱에 바라는 것</td><td>이동 거리가 짧고 편하게 앉아서 즐길 수 있는 대안</td></tr>
-    <tr><td>앱을 쓰는 순간</td><td>낮 12시, 식당에서 식사를 기다리며</td></tr>
-    <tr><td>근거</td><td>설문 Q2 "부모님 동반 가족" 응답 N명 (○%), Q6 "이동 거리·시간 부담" ○%</td></tr>
-  </tbody></table>
-</section>
-
-<section>
-  <h2>채우는 방법</h2>
-  <ul class="check">
-    <li>설문 응답을 모은 뒤 구글 폼 응답 시트에서 Q2 값별로 필터를 걸어 "응답 수"와 "비율"을 채운다</li>
-    <li>그룹마다 Q2(날씨), Q6(불편), Q5(소요 시간)에서 가장 많은 답을 찾아 표와 각 "근거" 줄의 ○%를 바꾼다</li>
-    <li>응답이 5명 미만인 그룹은 "참고용"으로 표시하거나 페르소나에서 제외한다</li>
-    <li>설문 결과가 가설과 다르면 "가장 불편한 순간"을 결과에 맞게 고친다</li>
+  <h2>쓸 때 주의할 점</h2>
+  <ul class="plain">
+    <li>모든 숫자는 가상 응답 50건 기준입니다. 실제 설문 응답을 받으면 그룹을 다시 나누고 숫자를 바꿉니다.</li>
+    <li>③ 온라인 검색 집중형(6명)은 인원이 적어 참고용입니다. ④ 날씨 무경험형은 응답 근거가 없어 불편과 바람을 추정으로 적었습니다.</li>
+    <li>동행·연령·이동 수단을 근거로 쓰려면 다음 설문에 해당 문항을 추가해야 합니다.</li>
   </ul>
 </section>
 </main>
