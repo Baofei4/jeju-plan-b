@@ -23,8 +23,11 @@ GitHub Pages로 공개한 문서입니다.
 | 설문 리포트 | https://baofei4.github.io/jeju-plan-b/report.html |
 | 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
+| 콘셉트 | https://baofei4.github.io/jeju-plan-b/콘셉트.html |
 | 발표대본 | https://baofei4.github.io/jeju-plan-b/발표대본.html |
 | 이용 흐름도 | https://baofei4.github.io/jeju-plan-b/flow.html |
+| 화면 목록 | https://baofei4.github.io/jeju-plan-b/화면목록.html |
+| 콘셉트 | https://baofei4.github.io/jeju-plan-b/콘셉트.html |
 | **발표자료 (HTML)** | https://baofei4.github.io/jeju-plan-b/발표.html |
 
 ## 파일
@@ -43,6 +46,7 @@ GitHub Pages로 공개한 문서입니다.
 | [docs/report.xlsx](docs/report.xlsx) | 문항별 집계 Excel (표와 연결된 차트) |
 | [docs/flow.html](docs/flow.html) | 이용 흐름도 3가지 상황(윤서진 2개, 외국인 여행자 1개), 헤맬 만한 지점 표시 |
 | [docs/화면목록.md](docs/화면목록.md) | 첫 버전 화면 5개: 목적, 꼭 들어갈 요소, 다음 화면 |
+| [docs/콘셉트.md](docs/콘셉트.md) | 서비스 콘셉트: 슬로건, 공동 타깃, 말투·화면 느낌, 첫 버전 범위 |
 | [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
 | [docs/발표.html](docs/발표.html) | 지금까지 한 작업 전체를 담은 HTML 발표자료 (28장, ← → 키로 넘기기) |
 | [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
