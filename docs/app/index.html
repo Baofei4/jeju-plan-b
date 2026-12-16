@@ -7,120 +7,156 @@
 <title>제주 플랜B</title>
 <style>
   :root {
-    --sky1:#2f80b7; --sky2:#9fd3ea; --hdr:#ffffff; --hdr-sub:rgba(255,255,255,.85);
-    --accent:#f28c28; --accent-ink:#ffffff; --soft:#fff4e8;
-    --ink:#1b2430; --sub:#6b7280; --line:#e6e8ec; --sheet:rgba(255,255,255,.97);
+    --sky1:#2196f3; --sky2:#6fd3ff; --hdr:#ffffff; --hdr-sub:rgba(255,255,255,.92);
+    --accent:#ff7a1a; --accent2:#ffb800; --accent-ink:#ffffff; --soft:#fff3e3;
+    --ink:#1a1f36; --sub:#6b7185; --line:#eceef4; --sheet:#ffffff;
   }
-  body[data-weather="비"]   { --sky1:#18222f; --sky2:#41576c; --accent:#4f8fd6; --soft:#eaf2fb; }
-  body[data-weather="강풍"] { --sky1:#1f4249; --sky2:#6f9b9c; --accent:#2a9d8f; --soft:#e7f5f3; }
-  body[data-weather="안개"] { --sky1:#8a96a3; --sky2:#d5dbe1; --accent:#5b6b7c; --soft:#eef1f4; --hdr:#1f2a36; --hdr-sub:rgba(31,42,54,.75); }
-  body[data-weather="폭염"] { --sky1:#e8692c; --sky2:#f7c948; --accent:#e8692c; --soft:#fff0e6; }
+  body[data-weather="비"]   { --sky1:#3a47d5; --sky2:#00b4ff; --accent:#4f5bff; --accent2:#00c2ff; --soft:#eceeff; }
+  body[data-weather="강풍"] { --sky1:#00a88f; --sky2:#7cf2c9; --accent:#00a88f; --accent2:#2fd8a7; --soft:#e2fbf3; }
+  body[data-weather="안개"] { --sky1:#a18cd1; --sky2:#fbc2eb; --accent:#8e5cf7; --accent2:#e86ac5; --soft:#f4ecff; }
+  body[data-weather="폭염"] { --sky1:#ff4e50; --sky2:#ffc837; --accent:#ff4e50; --accent2:#ff9f1c; --soft:#fff0e6; }
 
-  * { box-sizing:border-box; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; min-height:100%; }
   body {
     font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; color:var(--ink); line-height:1.55;
-    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 100%) fixed; transition:background .8s ease;
-    min-height:100vh;
+    background:linear-gradient(160deg,var(--sky1) 0%,var(--sky2) 100%) fixed; min-height:100vh;
   }
   #sky { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
   .app { position:relative; z-index:1; max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
 
   /* 상단 */
-  .top { padding:22px 22px 18px; color:var(--hdr); transition:color .6s; }
-  .bar { display:flex; align-items:center; gap:10px; min-height:36px; }
-  .back { width:36px; height:36px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:var(--hdr); font-size:18px; cursor:pointer; display:grid; place-items:center; }
-  body[data-weather="안개"] .back { background:rgba(31,42,54,.1); }
+  .top { padding:20px 22px 22px; color:var(--hdr); }
+  .bar { display:flex; align-items:center; gap:10px; min-height:38px; }
+  .back { width:38px; height:38px; border-radius:50%; border:0; background:rgba(255,255,255,.28); color:#fff; font-size:19px; font-weight:800; cursor:pointer; display:grid; place-items:center; transition:transform .15s; }
+  .back:hover { transform:translateX(-3px); }
   .back[hidden] { display:none; }
-  .brand { font-weight:800; font-size:17px; letter-spacing:-.3px; }
-  .count { margin-left:auto; font-size:13px; font-weight:700; color:var(--hdr-sub); }
-  .headline { margin:18px 0 0; font-size:25px; line-height:1.35; letter-spacing:-.6px; font-weight:800; }
-  .subline { margin:6px 0 0; font-size:14px; color:var(--hdr-sub); }
-  .progress { height:4px; border-radius:4px; background:rgba(255,255,255,.25); margin-top:16px; overflow:hidden; }
-  body[data-weather="안개"] .progress { background:rgba(31,42,54,.12); }
-  .progress span { display:block; height:100%; width:0; background:var(--hdr); border-radius:4px; transition:width .45s ease; }
+  .brand { font-weight:900; font-size:18px; letter-spacing:-.4px; display:flex; align-items:center; gap:6px; }
+  .brand .logo { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#fff; font-size:18px; box-shadow:0 4px 10px rgba(0,0,0,.15); animation:wobble 3s ease-in-out infinite; }
+  @keyframes wobble { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(8deg); } }
+  .count { margin-left:auto; font-size:13px; font-weight:800; background:rgba(255,255,255,.28); padding:5px 12px; border-radius:999px; }
+  .headline { margin:18px 0 0; font-size:29px; line-height:1.3; letter-spacing:-.8px; font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,.12); }
+  .headline .em { display:inline-block; animation:bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-5px) rotate(6deg); } }
+  .subline { margin:8px 0 0; font-size:14.5px; color:var(--hdr-sub); font-weight:600; }
+  .progress { height:8px; border-radius:8px; background:rgba(255,255,255,.3); margin-top:18px; overflow:hidden; }
+  .progress span { display:block; height:100%; width:0; border-radius:8px; transition:width .5s cubic-bezier(.34,1.56,.64,1);
+    background:repeating-linear-gradient(45deg,#fff 0 10px,rgba(255,255,255,.75) 10px 20px); background-size:28px 28px; animation:stripe 1s linear infinite; }
+  @keyframes stripe { to { background-position:28px 0; } }
 
   /* 시트 */
-  .sheet { flex:1; background:var(--sheet); border-radius:26px 26px 0 0; padding:24px 20px 32px; box-shadow:0 -8px 30px rgba(0,0,0,.12); }
-  .step { display:none; animation:rise .35s ease; }
-  .step.on { display:block; }
-  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  .sheet { flex:1; background:var(--sheet); border-radius:30px 30px 0 0; padding:24px 18px 34px; box-shadow:0 -10px 40px rgba(0,0,0,.15); position:relative; }
+  .step { display:none; }
+  .step.on { display:block; animation:pop .45s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from { opacity:0; transform:translateY(18px) scale(.97); } to { opacity:1; transform:none; } }
+
+  /* 내 위치 버튼 */
+  .here { width:100%; display:flex; align-items:center; gap:14px; text-align:left; font:inherit; border:0; border-radius:20px; padding:16px 18px; margin-bottom:14px; cursor:pointer;
+    background:linear-gradient(120deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 8px 20px -6px var(--accent); transition:transform .15s, box-shadow .15s; }
+  .here:hover { transform:translateY(-2px); box-shadow:0 12px 24px -6px var(--accent); }
+  .here:active { transform:scale(.97); }
+  .here .ic { font-size:28px; width:46px; height:46px; display:grid; place-items:center; background:rgba(255,255,255,.25); border-radius:14px; animation:bob 1.8s ease-in-out infinite; }
+  .here b { display:block; font-size:17px; }
+  .here small { display:block; font-size:12.5px; opacity:.92; }
+  .here:disabled { opacity:.7; cursor:progress; }
+  .here-msg { font-size:13px; font-weight:600; color:#c2410c; background:#fff1e6; border-radius:12px; padding:9px 12px; margin:-4px 0 12px; }
+  .here-msg:empty { display:none; }
+  .or { display:flex; align-items:center; gap:10px; color:var(--sub); font-size:12.5px; font-weight:700; margin:4px 0 12px; }
+  .or::before, .or::after { content:""; flex:1; height:2px; border-radius:2px; background:var(--line); }
 
   /* 1단계: 장소 */
-  .search { width:100%; font:inherit; font-size:16px; padding:13px 16px 13px 42px; border:1.5px solid var(--line); border-radius:14px; outline:none;
-    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 15px 50%; }
-  .search:focus { border-color:var(--accent); }
-  .group-title { font-size:12.5px; font-weight:800; color:var(--sub); margin:18px 2px 8px; letter-spacing:.2px; }
-  .places { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .pl { text-align:left; font:inherit; border:1.5px solid var(--line); background:#fff; border-radius:14px; padding:11px 12px; cursor:pointer; transition:border-color .15s, transform .1s; }
-  .pl:hover { border-color:#c7cbd1; }
-  .pl:active { transform:scale(.98); }
-  .pl b { display:block; font-size:15px; }
-  .pl small { display:block; font-size:12px; color:var(--sub); margin-top:2px; }
-  .pl.sel { border-color:var(--accent); background:var(--soft); }
-  .empty { color:var(--sub); font-size:14px; padding:20px 4px; }
-  .here { width:100%; display:flex; align-items:center; gap:12px; text-align:left; font:inherit; border:0; border-radius:16px; padding:14px 16px; margin-bottom:14px; cursor:pointer;
-    background:var(--soft); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--accent); transition:background .6s; }
-  .here .ic { font-size:26px; }
-  .here b { display:block; font-size:16px; }
-  .here small { display:block; font-size:12.5px; color:var(--sub); }
-  .here:disabled { opacity:.6; cursor:progress; }
-  .here-msg { font-size:13px; color:#b45309; margin:-6px 2px 12px; }
-  .here-msg:empty { display:none; }
-  .or { display:flex; align-items:center; gap:10px; color:var(--sub); font-size:12.5px; margin:2px 0 12px; }
-  .or::before, .or::after { content:""; flex:1; height:1px; background:var(--line); }
+  .search { width:100%; font:inherit; font-size:16px; padding:14px 16px 14px 44px; border:2px solid var(--line); border-radius:16px; outline:none; background:#f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239ca3af' stroke-width='2.4'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 16px 50%; transition:border-color .2s, background-color .2s; }
+  .search:focus { border-color:var(--accent); background-color:#fff; }
+  .group-title { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:900; margin:20px 2px 9px; color:var(--rc); }
+  .group-title::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--rc); box-shadow:0 0 0 4px color-mix(in srgb, var(--rc) 20%, transparent); }
+  .places { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+  .pl { position:relative; text-align:left; font:inherit; border:2px solid transparent; border-radius:18px; padding:12px 12px 11px; cursor:pointer;
+    background:color-mix(in srgb, var(--rc) 9%, #fff); transition:transform .15s cubic-bezier(.34,1.56,.64,1), border-color .15s, box-shadow .15s; }
+  .pl:hover { transform:translateY(-3px) rotate(-.6deg); box-shadow:0 8px 16px -8px var(--rc); border-color:color-mix(in srgb, var(--rc) 45%, transparent); }
+  .pl:active { transform:scale(.96); }
+  .pl .em { font-size:22px; display:block; line-height:1; margin-bottom:6px; }
+  .pl b { display:block; font-size:15px; font-weight:800; }
+  .pl small { display:block; font-size:11.5px; color:var(--sub); margin-top:2px; }
+  .pl.sel { border-color:var(--rc); background:color-mix(in srgb, var(--rc) 18%, #fff); }
+  .empty { color:var(--sub); font-size:14px; padding:24px 4px; text-align:center; }
 
   /* 2단계: 날씨 */
   .wx { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .wt { position:relative; overflow:hidden; font:inherit; text-align:left; border:0; border-radius:20px; padding:18px 16px 16px; min-height:128px; cursor:pointer; color:#fff; transition:transform .12s, box-shadow .2s; }
-  .wt:active { transform:scale(.98); }
-  .wt .ic { font-size:34px; line-height:1; }
-  .wt b { display:block; font-size:19px; margin-top:12px; }
-  .wt small { display:block; font-size:12.5px; opacity:.9; margin-top:2px; }
-  .wt[data-k="비"]   { background:linear-gradient(160deg,#22303f,#4a6680); }
-  .wt[data-k="강풍"] { background:linear-gradient(160deg,#1f4249,#5f9293); }
-  .wt[data-k="안개"] { background:linear-gradient(160deg,#7d8995,#b9c2cb); }
-  .wt[data-k="폭염"] { background:linear-gradient(160deg,#e8692c,#f5b43c); }
-  .wt.sel { box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--accent); }
+  .wt { position:relative; overflow:hidden; font:inherit; text-align:left; border:0; border-radius:24px; padding:18px 16px 16px; min-height:140px; cursor:pointer; color:#fff;
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s; box-shadow:0 10px 20px -10px rgba(0,0,0,.4); }
+  .wt:hover { transform:translateY(-4px) scale(1.02); }
+  .wt:active { transform:scale(.95); }
+  .wt .ic { font-size:40px; line-height:1; display:inline-block; animation:bob 2s ease-in-out infinite; }
+  .wt:nth-child(2) .ic { animation-delay:.3s; } .wt:nth-child(3) .ic { animation-delay:.6s; } .wt:nth-child(4) .ic { animation-delay:.9s; }
+  .wt b { display:block; font-size:21px; font-weight:900; margin-top:12px; }
+  .wt small { display:block; font-size:12.5px; opacity:.95; font-weight:600; margin-top:2px; }
+  .wt::after { content:""; position:absolute; right:-24px; bottom:-24px; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,.18); }
+  .wt[data-k="비"]   { background:linear-gradient(150deg,#3a47d5,#00b4ff); }
+  .wt[data-k="강풍"] { background:linear-gradient(150deg,#00a88f,#5ee7c0); }
+  .wt[data-k="안개"] { background:linear-gradient(150deg,#a18cd1,#f5a3d8); }
+  .wt[data-k="폭염"] { background:linear-gradient(150deg,#ff4e50,#ffb72b); }
+  .wt.sel { animation:jelly .5s; box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--accent); }
+  @keyframes jelly { 0% { transform:scale(1); } 30% { transform:scale(1.08,.92); } 50% { transform:scale(.95,1.05); } 70% { transform:scale(1.03,.97); } 100% { transform:scale(1); } }
 
   /* 3단계: 동행 */
   .cm { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .ct { font:inherit; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:14px; cursor:pointer; }
-  .ct .ic { font-size:24px; }
-  .ct b { display:block; font-size:16px; margin-top:6px; }
+  .ct { font:inherit; text-align:left; border:2px solid var(--line); background:#fff; border-radius:20px; padding:14px; cursor:pointer; transition:transform .15s cubic-bezier(.34,1.56,.64,1), border-color .15s, background .15s; }
+  .ct:hover { transform:translateY(-3px); border-color:var(--accent2); }
+  .ct:active { transform:scale(.95); }
+  .ct .ic { font-size:30px; display:inline-block; }
+  .ct b { display:block; font-size:16px; font-weight:800; margin-top:6px; }
   .ct small { display:block; font-size:12px; color:var(--sub); }
-  .ct.sel { border-color:var(--accent); background:var(--soft); }
+  .ct.sel { border-color:var(--accent); background:var(--soft); animation:jelly .5s; }
+  .ct.sel .ic { animation:bob 1.2s ease-in-out infinite; }
   .ct.wide { grid-column:1 / -1; display:flex; align-items:center; gap:10px; }
   .ct.wide b { margin:0; }
 
-  .cta { width:100%; font:inherit; font-size:17px; font-weight:800; padding:16px; border:0; border-radius:16px; background:var(--accent); color:var(--accent-ink); cursor:pointer; margin-top:20px; transition:background .6s, opacity .2s; }
-  .cta:disabled { opacity:.35; cursor:not-allowed; }
+  .cta { width:100%; font:inherit; font-size:18px; font-weight:900; padding:17px; border:0; border-radius:20px; color:#fff; cursor:pointer; margin-top:20px;
+    background:linear-gradient(120deg,var(--accent),var(--accent2)); box-shadow:0 10px 22px -8px var(--accent); transition:transform .15s, box-shadow .15s; position:relative; overflow:hidden; }
+  .cta::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); animation:shine 2.4s ease-in-out infinite; }
+  @keyframes shine { 0% { left:-60%; } 60%,100% { left:130%; } }
+  .cta:hover { transform:translateY(-2px); }
+  .cta:active { transform:scale(.97); }
 
   /* 결과 */
-  .summary { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-  .summary button { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); background:#fff; cursor:pointer; }
-  .summary button::after { content:" ✎"; color:var(--sub); }
-  .card { border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:14px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.04); animation:rise .4s ease both; }
-  .card:nth-child(2) { animation-delay:.08s; } .card:nth-child(3) { animation-delay:.16s; }
-  .card .top2 { display:flex; align-items:center; gap:10px; }
-  .card .rank { width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:14px; display:grid; place-items:center; flex:none; transition:background .6s; }
-  .card h3 { margin:0; font-size:18px; letter-spacing:-.3px; }
-  .card .meta { font-size:13px; color:var(--sub); margin:6px 0 0; }
-  .card .meta b { color:var(--ink); }
-  .card .why { margin:12px 0; font-size:15px; background:var(--soft); border-radius:12px; padding:11px 13px; transition:background .6s; }
-  .card .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
-  .card .tag { font-size:12px; padding:2px 9px; border-radius:999px; background:#f3f4f6; color:#4b5563; }
-  .card .tag.hit { background:var(--accent); color:#fff; }
+  .summary { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px; }
+  .summary button { font:inherit; font-size:13px; font-weight:700; padding:7px 13px; border-radius:999px; border:0; background:var(--soft); color:var(--ink); cursor:pointer; transition:transform .15s; }
+  .summary button:hover { transform:translateY(-2px); }
+  .summary button::after { content:" ✎"; color:var(--accent); }
+  .card { position:relative; border-radius:24px; padding:18px 16px 16px; margin-bottom:16px; background:#fff; overflow:hidden;
+    box-shadow:0 10px 30px -12px rgba(26,31,54,.25); border:2px solid color-mix(in srgb, var(--rc) 25%, transparent);
+    animation:cardin .6s cubic-bezier(.34,1.56,.64,1) both; }
+  .card::before { content:""; position:absolute; left:0; top:0; right:0; height:6px; background:linear-gradient(90deg,var(--rc),color-mix(in srgb, var(--rc) 40%, #fff)); }
+  .card:nth-child(2) { animation-delay:.12s; } .card:nth-child(3) { animation-delay:.24s; }
+  @keyframes cardin { from { opacity:0; transform:translateY(30px) scale(.92); } to { opacity:1; transform:none; } }
+  .card .top2 { display:flex; align-items:center; gap:12px; }
+  .card .rank { width:40px; height:40px; border-radius:14px; background:var(--rc); color:#fff; font-weight:900; font-size:19px; display:grid; place-items:center; flex:none; transform:rotate(-6deg); box-shadow:0 6px 12px -6px var(--rc); }
+  .card h3 { margin:0; font-size:19px; font-weight:900; letter-spacing:-.4px; }
+  .card .meta { font-size:13px; color:var(--sub); margin:2px 0 0; }
+  .card .meta .time { display:inline-block; font-weight:800; color:#fff; background:var(--ink); border-radius:999px; padding:1px 9px; margin-left:2px; }
+  .card .why { margin:13px 0 12px; font-size:15px; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:16px; padding:12px 14px; position:relative; }
+  .card .why::before { content:"💬"; position:absolute; top:-12px; right:12px; font-size:18px; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px; }
+  .card .tag { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f2f3f7; color:#4b5168; }
+  .card .tag.hit { background:var(--rc); color:#fff; }
   .card .btns { display:flex; gap:8px; }
-  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:700; padding:11px 0; border-radius:12px; }
+  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:800; padding:12px 0; border-radius:14px; transition:transform .15s; }
+  .card .btns a:hover { transform:translateY(-2px); }
   .naver { background:#03c75a; color:#fff; }
   .kakao { background:#fee500; color:#191919; }
-  .ghost { width:100%; font:inherit; font-size:15px; font-weight:700; padding:13px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; margin-top:6px; }
+  .ghost { width:100%; font:inherit; font-size:15px; font-weight:800; padding:14px; border:2px dashed var(--accent); border-radius:18px; background:#fff; color:var(--accent); cursor:pointer; margin-top:6px; transition:background .2s; }
+  .ghost:hover { background:var(--soft); }
   .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
-  .foot { text-align:center; font-size:12px; color:var(--sub); margin-top:22px; }
+  .foot { text-align:center; font-size:12px; color:var(--sub); margin-top:24px; }
   .foot a { color:var(--sub); }
 
-  @media (prefers-reduced-motion: reduce) { .step, .card { animation:none; } body, .cta, .rank, .why { transition:none; } }
+  /* 결과가 나올 때 터지는 반짝이 */
+  .burst { position:fixed; pointer-events:none; z-index:5; font-size:22px; animation:fly 1.1s ease-out forwards; }
+  @keyframes fly { from { opacity:1; transform:translate(0,0) scale(.6) rotate(0); } to { opacity:0; transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r)); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body data-weather="">
@@ -129,7 +165,7 @@
   <header class="top">
     <div class="bar">
       <button class="back" id="back" aria-label="이전 단계" hidden>←</button>
-      <span class="brand">제주 플랜B</span>
+      <span class="brand"><span class="logo" aria-hidden="true">🍊</span>제주 플랜B</span>
       <span class="count" id="count">1 / 3</span>
     </div>
     <h1 class="headline" id="headline">원래 어디 가려고<br>하셨어요?</h1>
@@ -200,6 +236,19 @@
     "체험": "직접 해 보는 체험", "역사": "제주의 이야기", "정원": "정원 풍경", "식물": "꽃과 식물"
   };
 
+  // 권역별 색과 태그별 이모지
+  const REGION_COLOR = {
+    "제주시 서부": "#ff6b35", "제주시내": "#7c5cff", "제주시 동부": "#00b3a4", "중산간": "#34c759",
+    "서귀포 서부": "#ff3d7f", "서귀포 시내": "#f5a300", "서귀포 동부": "#1e90ff"
+  };
+  const TAG_EMOJI = {
+    "바다": "🌊", "풍경": "🏞️", "사진": "📸", "산책": "🚶", "오름": "⛰️", "숲": "🌲", "자연": "🌿", "감성": "💛",
+    "카페": "☕", "아이": "🧸", "체험": "🎯", "역사": "🏛️", "정원": "🌷", "식물": "🌱", "산": "🏔️", "예술": "🎨",
+    "조용함": "🤫", "건축": "🏢", "맛집": "🍜", "시장": "🛍️", "책": "📚", "문화": "🎎", "과학": "🚀"
+  };
+  const em = e => `<span class="em" aria-hidden="true">${e}</span>`;
+  const rc = r => `--rc:${REGION_COLOR[r] || "#ff7a1a"}`;
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const state = { origin: "", weather: "", companion: "", step: 1 };
@@ -254,10 +303,10 @@
 
   // ---------- 단계 이동 ----------
   const HEAD = {
-    1: () => ["원래 어디 가려고<br>하셨어요?", "날씨 때문에 못 가게 된 곳을 골라 주세요."],
-    2: () => [`${esc(origin().name)},<br>지금 날씨는 어때요?`, "날씨에 맞는 곳만 골라 드릴게요."],
-    3: () => ["누구와<br>여행 중인가요?", `${wxOf(state.weather).cheer}. 동행에 맞춰 골라 드릴게요.`],
-    4: () => [state.origin === "here" ? `${wxOf(state.weather).title}<br>지금 계신 곳 근처` : `${wxOf(state.weather).title}<br>${esc(origin().name)} 대신`, "가까운 순서로 3곳을 골랐어요."]
+    1: () => [`원래 어디 가려고<br>하셨어요? ${em("🗺️")}`, "날씨 때문에 못 가게 된 곳을 골라 주세요."],
+    2: () => [`${esc(origin().name)},<br>지금 날씨는 어때요? ${em("🌦️")}`, "날씨에 맞는 곳만 쏙쏙 골라 드릴게요."],
+    3: () => [`누구랑<br>여행 중이에요? ${em("🙌")}`, `${wxOf(state.weather).cheer}! 동행에 딱 맞춰 골라 드릴게요.`],
+    4: () => [(state.origin === "here" ? `${wxOf(state.weather).title}<br>지금 계신 곳 근처 ` : `${wxOf(state.weather).title}<br>${esc(origin().name)} 대신 `) + em("✨"), "가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!"]
   };
   const origin = () => state.origin === "here" ? state.here : D.origins.find(x => x.id === state.origin);
 
@@ -302,8 +351,8 @@
     const html = D.regions.map(r => {
       const items = D.origins.filter(o => o.region === r && (!k || o.name.includes(k) || o.tags.some(t => t.includes(k))));
       if (!items.length) return "";
-      return `<div class="group-title">${esc(r)}</div><div class="places">` + items.map(o =>
-        `<button class="pl${o.id === state.origin ? " sel" : ""}" data-id="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.tags.join(" · "))}</small></button>`
+      return `<div class="group-title" style="${rc(r)}">${esc(r)}</div><div class="places">` + items.map(o =>
+        `<button class="pl${o.id === state.origin ? " sel" : ""}" style="${rc(r)}" data-id="${o.id}"><span class="em" aria-hidden="true">${TAG_EMOJI[o.tags[0]] || "📍"}</span><b>${esc(o.name)}</b><small>${esc(o.tags.join(" · "))}</small></button>`
       ).join("") + `</div>`;
     }).join("");
     $("placeList").innerHTML = html || `<p class="empty">"${esc(k)}"에 맞는 장소가 없어요. 다른 이름으로 찾아 보세요.</p>`;
@@ -341,7 +390,22 @@
     state.companion = b.dataset.k;
     document.querySelectorAll(".ct").forEach(x => x.classList.toggle("sel", x === b));
   });
-  $("go").onclick = () => go(4);
+  $("go").onclick = e => { go(4); burst(e.currentTarget); };
+
+  // 결과가 나올 때 버튼에서 반짝이가 터짐
+  function burst(el) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const icons = ["✨", "🍊", "⭐", wxOf(state.weather).icon, "🎉"];
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span"); s.className = "burst"; s.textContent = icons[i % icons.length];
+      const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 120;
+      s.style.left = cx + "px"; s.style.top = cy + "px";
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d - 60 + "px");
+      s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+      document.body.appendChild(s); setTimeout(() => s.remove(), 1200);
+    }
+  }
 
   // 결과
   function renderResult() {
@@ -352,10 +416,10 @@
       `<button data-to="3">${c ? c.icon + " " + esc(c.label || c.key) : "🙂 동행 상관없음"}</button>`;
     $("cards").innerHTML = list.map((s, i) => {
       const q = encodeURIComponent(s.p.name);
-      const tags = s.p.tags.map(t => `<span class="tag${s.shared.includes(t) || s.boosted.includes(t) ? " hit" : ""}">${esc(t)}</span>`).join("");
-      return `<article class="card">
-        <div class="top2"><span class="rank">${i + 1}</span><h3>${esc(s.p.name)}</h3></div>
-        <p class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <b>차로 약 ${s.min}분</b></p>
+      const tags = s.p.tags.map(t => `<span class="tag${s.shared.includes(t) || s.boosted.includes(t) ? " hit" : ""}">${TAG_EMOJI[t] || ""} ${esc(t)}</span>`).join("");
+      return `<article class="card" style="${rc(s.p.region)}">
+        <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(s.p.name)}</h3>
+        <p class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <span class="time">🚗 약 ${s.min}분</span></p></div></div>
         <p class="why">${esc(reason(o, s, state.weather, state.companion))}</p>
         <div class="tags">${tags}</div>
         <div class="btns">

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 이용 흐름도 · 핵심 페르소나 윤서진</title>
+<style>
+  :root {
+    --ink:#1a1f36; --sub:#62687e; --line:#e3e6ee; --bg:#f4f6fb;
+    --screen:#2d7ff9; --screen-bg:#eaf2ff; --choice:#f59e0b; --choice-bg:#fff6e0;
+    --act:#475069; --ext:#8a90a6; --ok:#16a34a; --ok-bg:#e8f8ee;
+    --red:#e11d48; --red-bg:#fff0f3; --red-line:#fb7185;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.6; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { margin:0; font-size:28px; letter-spacing:-.6px; }
+  .lead { color:var(--sub); margin:6px 0 0; }
+  h2 { font-size:19px; margin:36px 0 12px; }
+
+  /* 상황 카드 */
+  .scene { display:grid; grid-template-columns:auto 1fr; gap:18px; background:#fff; border-radius:20px; padding:20px; margin-top:20px; box-shadow:0 4px 18px -10px rgba(0,0,0,.2); }
+  .avatar { width:72px; height:72px; border-radius:22px; background:linear-gradient(140deg,#00a88f,#5ee7c0); display:grid; place-items:center; font-size:38px; }
+  .scene h3 { margin:0; font-size:18px; }
+  .scene h3 small { font-weight:600; color:var(--sub); font-size:13px; margin-left:6px; }
+  .scene dl { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:10px 0 0; font-size:14.5px; }
+  .scene dt { font-weight:800; color:var(--sub); }
+  .scene dd { margin:0; }
+  .stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .stat { background:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 2px 10px -6px rgba(0,0,0,.2); font-size:13px; color:var(--sub); }
+  .stat b { display:block; font-size:20px; color:var(--ink); }
+  .stat.red b { color:var(--red); }
+
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .tabs a { text-decoration:none; font-size:14px; font-weight:800; padding:8px 16px; border-radius:999px; background:#fff; color:var(--ink); box-shadow:0 2px 10px -6px rgba(0,0,0,.25); }
+  .tabs a.on { background:var(--ink); color:#fff; }
+  .scenario { scroll-margin-top:16px; }
+  .scenario + .scenario { margin-top:56px; padding-top:28px; border-top:3px dashed #d5d9e4; }
+  .sc-title { font-size:23px; margin:30px 0 0; letter-spacing:-.4px; }
+  .sc-title span { display:inline-block; font-size:12.5px; font-weight:900; color:#fff; background:var(--screen); border-radius:999px; padding:2px 10px; margin-right:8px; vertical-align:middle; }
+  #s2 .sc-title span { background:#00a88f; }  /* 범례 */
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--sub); margin:14px 0 0; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .sw { width:22px; height:14px; border-radius:4px; border:2px solid; }
+
+  /* 흐름 */
+  .flow { position:relative; background:#fff; border-radius:24px; padding:22px 20px 26px; box-shadow:0 4px 18px -10px rgba(0,0,0,.2); }
+  .row { display:grid; grid-template-columns:62px minmax(0,1fr) minmax(0,.92fr); gap:0 18px; align-items:start; }
+  .time { font-size:12px; font-weight:800; color:var(--sub); padding-top:12px; text-align:right; }
+  .main { position:relative; }
+  .side { padding-top:4px; }
+
+  .node { position:relative; border-radius:16px; padding:11px 14px; border:2px solid; background:#fff; font-size:14.5px; }
+  .node .k { display:block; font-size:11.5px; font-weight:800; letter-spacing:.2px; margin-bottom:2px; }
+  .node b { font-size:15.5px; }
+  .node p { margin:4px 0 0; font-size:13.5px; color:var(--sub); }
+  .start, .end { border-radius:999px; background:var(--ink); border-color:var(--ink); color:#fff; text-align:center; }
+  .start .k, .end .k { color:#c9cede; }
+  .screen { border-color:var(--screen); background:var(--screen-bg); }
+  .screen .k { color:var(--screen); }
+  .choice { border-color:var(--choice); background:var(--choice-bg); border-style:solid; border-radius:6px 22px 6px 22px; }
+  .choice .k { color:#b45309; }
+  .act { border-color:var(--act); }
+  .act .k { color:var(--act); }
+  .ext { border-color:var(--ext); border-style:dashed; background:#fafbfd; }
+  .ext .k { color:var(--ext); }
+  .sys { border-color:#cbd0dc; background:#f7f8fb; }
+  .sys .k { color:var(--sub); }
+  .opts { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .opt { font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 10px; background:#fff; border:1.5px solid #e5c487; color:#92400e; }
+  .opt.pick { background:var(--choice); border-color:var(--choice); color:#fff; }
+  .opt.pick::before { content:"✓ "; }
+
+  /* 헤맬 만한 지점 */
+  .pain { border-color:var(--red) !important; background:var(--red-bg) !important; box-shadow:0 0 0 4px rgba(225,29,72,.12); }
+  .badge { position:absolute; top:-11px; right:12px; background:var(--red); color:#fff; font-size:12px; font-weight:900; padding:2px 9px; border-radius:999px; box-shadow:0 3px 8px -3px rgba(225,29,72,.6); }
+  .why { margin-top:7px; font-size:13px; color:#9f1239; font-weight:600; }
+  .why::before { content:"헤맬 수 있음 · "; font-weight:900; }
+  .good { margin-top:7px; font-size:13px; color:var(--ok); font-weight:700; }
+  .good::before { content:"✓ "; }
+
+  /* 화살표 */
+  .arrow { position:relative; height:38px; margin-left:28px; }
+  .arrow::before { content:""; position:absolute; left:0; top:0; bottom:8px; width:2.5px; background:#b9c0d0; border-radius:2px; }
+  .arrow::after { content:""; position:absolute; left:-5px; bottom:0; border:6px solid transparent; border-top:9px solid #b9c0d0; border-bottom:0; }
+  .arrow span { position:absolute; left:14px; top:9px; font-size:12px; font-weight:800; color:#92400e; background:var(--choice-bg); border-radius:999px; padding:1px 9px; }
+  .arrow.red::before { background:var(--red-line); } .arrow.red::after { border-top-color:var(--red-line); }
+
+  /* 갈림길(오른쪽) */
+  .branch { position:relative; border-radius:14px; padding:10px 12px; font-size:13.5px; background:#fff; border:1.5px dashed #c9cfdc; }
+  .branch::before { content:""; position:absolute; left:-20px; top:22px; width:18px; border-top:2px dashed #c9cfdc; }
+  .branch .k { display:block; font-size:11.5px; font-weight:800; color:#b45309; }
+  .branch.pain { border-style:solid; }
+  .branch.pain::before { border-top-color:var(--red-line); }
+  .branch + .branch { margin-top:10px; }
+  .branch .back { display:block; margin-top:5px; font-size:12px; font-weight:800; color:var(--screen); }
+  .branch .back::before { content:"↩ "; }
+
+  /* 화면 미리보기 */
+  .mini { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .mini i { font-style:normal; font-size:12px; font-weight:700; background:#fff; border:1px solid #c9dcff; color:#1e4fb5; border-radius:8px; padding:2px 8px; }
+
+  /* 요약 표 */
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 4px 18px -10px rgba(0,0,0,.2); font-size:14px; }
+  th, td { padding:11px 12px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+  th { background:#fbfcfe; font-size:12.5px; color:var(--sub); }
+  td.n { font-weight:900; color:var(--red); white-space:nowrap; }
+  .lv { display:inline-block; font-size:12px; font-weight:800; border-radius:999px; padding:1px 9px; white-space:nowrap; }
+  .lv.h { background:var(--red); color:#fff; } .lv.m { background:#ffe4e9; color:#9f1239; } .lv.l { background:#f1f2f6; color:var(--sub); }
+  .note { font-size:12.5px; color:var(--sub); margin-top:14px; }
+  .foot { margin-top:28px; font-size:13px; color:var(--sub); }
+  .foot a { color:var(--screen); }
+
+  @media (max-width:760px) {
+    .row { grid-template-columns:44px minmax(0,1fr); }
+    .side { grid-column:2; padding:6px 0 0 18px; }
+    .branch::before { display:none; }
+    .scene { grid-template-columns:1fr; }
+  }
+  @media print { body { background:#fff; } .flow, .scene, table { box-shadow:none; } .row { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>제주 플랜B 이용 흐름도</h1>
+  <p class="lead">핵심 페르소나 <b>윤서진</b>(1차 타깃)이 서비스를 열고 원하는 일을 마칠 때까지, 화면 이동과 선택 지점, <b style="color:var(--red)">헤맬 만한 지점</b>을 상황별로 정리했습니다.</p>
+
+  <nav class="tabs">
+    <a href="#s1" class="on">시나리오 1 · 둘째 날 아침, 비</a>
+    <a href="#s2">시나리오 2 · 배 결항</a>
+  </nav>
+
+  <div class="legend">
+    <span><i class="sw" style="border-color:var(--screen);background:var(--screen-bg)"></i>서비스 화면</span>
+    <span><i class="sw" style="border-color:var(--choice);background:var(--choice-bg);border-radius:2px 8px 2px 8px"></i>선택 지점</span>
+    <span><i class="sw" style="border-color:var(--act)"></i>사용자 행동</span>
+    <span><i class="sw" style="border-color:#cbd0dc;background:#f7f8fb"></i>시스템 반응</span>
+    <span><i class="sw" style="border-color:var(--ext);border-style:dashed"></i>외부 앱</span>
+    <span><i class="sw" style="border-color:var(--red);background:var(--red-bg)"></i><b style="color:var(--red)">헤맬 만한 지점</b></span>
+  </div>
+
+  <!-- ================= 시나리오 1 ================= -->
+  <section id="s1" class="scenario">
+  <h2 class="sc-title"><span>시나리오 1</span>여행 둘째 날 아침, 비가 오는 상황</h2>
+
+  <section class="scene">
+    <div class="avatar" style="background:linear-gradient(140deg,#3a47d5,#00b4ff)" aria-hidden="true">👩‍👦</div>
+    <div>
+      <h3>윤서진 (35, 회사원) <small>멀티채널 적극 탐색형 · 응답자의 42% · 1차 타깃</small></h3>
+      <dl>
+        <dt>상황</dt><dd>2박 3일 여행의 <b>둘째 날 아침 8시 30분, 함덕 근처 숙소</b>. 남편과 5살 아이와 함께 아침을 먹는데 <b>창밖에 비가 온다</b>. 오늘 계획은 <b>오전 비자림 숲길, 오후 월정리 해변</b>이었다.</dd>
+        <dt>목표</dt><dd>비를 피해 아이와 보낼 <b>오늘 하루 일정(오전·오후)</b>을 숙소를 나서기 전에 정하는 것</dd>
+        <dt>바라는 것</dt><dd>아이 동반에 맞고 덜 붐비는 곳, 아침부터 갈 수 있는 곳</dd>
+      </dl>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b>4개</b>서비스 화면 (오후 일정 때문에 한 번 더 반복)</div>
+    <div class="stat"><b>7곳</b>선택 지점</div>
+    <div class="stat"><b>약 9번</b>누르기 + 스크롤 2번 + 메모</div>
+    <div class="stat red"><b>9곳</b>헤맬 만한 지점</div>
+  </div>
+
+  <h2>흐름</h2>
+  <div class="flow">
+
+    <div class="row">
+      <div class="time">08:30</div>
+      <div class="main"><div class="node start"><span class="k">시작</span><b>🌧 숙소 창밖에 비, "오늘 비자림이랑 월정리는 어떡하지?"</b></div></div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:32</div>
+      <div class="main">
+        <div class="node act pain"><span class="badge">⚠ 1</span><span class="k">사용자 행동</span><b>휴대폰 브라우저로 제주 플랜B를 연다</b>
+          <p class="why">설치하는 앱이 아니라 웹 주소라서, 저장해 두지 않았다면 다시 찾아 들어가야 한다. 홈 화면에 추가하라는 안내가 없다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node screen"><span class="k">화면 1 · 1단계 (1/3)</span><b>"원래 어디 가려고 하셨어요?"</b>
+          <div class="mini"><i>📍 지금 내 위치에서 찾기 (맨 위, 가장 큰 버튼)</i><i>장소 검색</i><i>권역별 장소 20곳</i></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 2</span><span class="k">선택 지점 ①</span><b>내 위치로 찾을까, 원래 장소를 고를까?</b>
+          <div class="opts"><span class="opt">지금 내 위치에서 찾기</span><span class="opt pick">원래 장소 고르기</span></div>
+          <p class="why">가장 크고 눈에 띄는 버튼이 '내 위치'라 먼저 누르기 쉽다. 하지만 지금 위치는 숙소라서, 숙소 근처 기준 결과가 나와 오늘 동선과 어긋난다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch pain"><span class="k">'내 위치'를 누르면</span>숙소(함덕) 근처 기준: 카페 델문도 5분, 만장굴 20분, 제주민속자연사박물관 25분. 아이 동반을 골라도 1위가 카페다.
+          <span class="back">다시 1단계로 돌아와 원래 장소를 고름</span></div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>원래 장소</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 3</span><span class="k">선택 지점 ②</span><b>오늘 일정 두 곳 중 무엇을 고를까?</b>
+          <div class="opts"><span class="opt pick">비자림 (오전)</span><span class="opt">월정리 해변 (오후)</span></div>
+          <p class="why">장소를 하나만 고를 수 있어서, 하루 일정을 바꾸려면 서비스를 두 번 써야 한다는 걸 시작할 때는 알 수 없다. (설문: 하루 일정을 통째로 바꾼 사람 19.5%)</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">찾는 방법</span>제주시 동부 목록에서 7번째에 있어 조금만 내리면 보인다. 검색창에 "비자"를 쳐도 된다.</div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>비자림</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:33</div>
+      <div class="main">
+        <div class="node screen"><span class="k">화면 2 · 2단계 (2/3)</span><b>"비자림, 지금 날씨는 어때요?"</b>
+          <div class="mini"><i>🌧 비</i><i>💨 강풍</i><i>🌫 안개</i><i>☀️ 폭염</i></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 4</span><span class="k">선택 지점 ③</span><b>날씨 고르기</b>
+          <div class="opts"><span class="opt pick">비</span><span class="opt">강풍</span><span class="opt">안개</span><span class="opt">폭염</span></div>
+          <p class="why">지금 비가 오는 건 알지만, <b>오후에 그칠지</b>는 앱이 알려 주지 않는다. 오후 일정까지 바꿔야 할지 판단하려면 날씨 앱을 따로 열어 예보를 봐야 한다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">날씨 앱을 켜면</span>예보 확인 후 다시 돌아옴 (앱 밖으로 나갔다 오는 이동이 한 번 생김)</div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>비</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node sys"><span class="k">시스템 반응</span><b>화면이 파란 비 배경으로 바뀌고 빗줄기가 내림, 0.65초 뒤 자동으로 다음 단계</b></div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node screen pain"><span class="badge">⚠ 5</span><span class="k">화면 3 · 3단계 (3/3) · 선택 지점 ④</span><b>"누구랑 여행 중이에요?"</b>
+          <div class="opts"><span class="opt">혼자</span><span class="opt">커플</span><span class="opt pick">아이 동반</span><span class="opt">부모님 동반</span><span class="opt">단체</span><span class="opt">상관없어요</span></div>
+          <p class="why">앞 단계들은 누르면 바로 넘어갔는데, 여기서는 아무 일도 일어나지 않는다. [대안 찾기] 버튼이 화면 아래에 있어 스크롤해야 보인다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow red"><span>스크롤 → 대안 찾기</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:34</div>
+      <div class="main">
+        <div class="node screen pain"><span class="badge">⚠ 6</span><span class="k">화면 4 · 추천 결과 (오전)</span><b>"비 오는 날 비자림 대신" · 3곳</b>
+          <div class="mini"><i>1 만장굴 · 10분</i><i>2 제주해녀박물관 · 10분</i><i>3 아쿠아플라넷 제주 · 25분</i></div>
+          <p class="why">아침에 바로 출발하려는데 <b>몇 시에 여는지</b>가 없다. 유모차·주차 정보도 없어 결국 지도 앱에서 하나씩 확인하게 된다.</p>
+          <p class="good">만장굴은 "제주의 자연과 천천히 걷는 시간"이라는 이유가 붙어, 숲길 대신이라는 연결이 잘 보인다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice"><span class="k">선택 지점 ⑤</span><b>오전에 어디로 갈까?</b>
+          <div class="opts"><span class="opt pick">만장굴</span><span class="opt">제주해녀박물관</span><span class="opt">아쿠아플라넷 제주</span></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>만장굴로 결정</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node act pain"><span class="badge">⚠ 7</span><span class="k">사용자 행동</span><b>오후 일정을 찾으려고 위쪽 📍 조건 버튼을 눌러 1단계로 돌아간다</b>
+          <p class="why">오전 결과를 저장하거나 찜할 방법이 없어, 다시 찾는 순간 오전 결과가 화면에서 사라진다. 잊지 않으려면 따로 메모해야 한다. '오후 일정도 찾기' 같은 안내도 없다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">다른 길</span>[처음부터 다시]를 눌러도 됨 → 이 경우 동행 선택까지 다시 해야 함</div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:36</div>
+      <div class="main">
+        <div class="node screen"><span class="k">화면 1 → 2 → 3 (두 번째)</span><b>월정리 해변 → 비 → (아이 동반은 그대로) → 대안 찾기</b>
+          <p>날씨는 다시 눌러야 다음으로 넘어가고, [대안 찾기]는 다시 스크롤해서 눌러야 한다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:37</div>
+      <div class="main">
+        <div class="node screen pain"><span class="badge">⚠ 8</span><span class="k">화면 4 · 추천 결과 (오후)</span><b>"비 오는 날 월정리 해변 대신" · 3곳</b>
+          <div class="mini"><i>1 만장굴 · 5분</i><i>2 제주해녀박물관 · 15분</i><i>3 카페 델문도 · 25분</i></div>
+          <p class="why">오전 결과와 <b>두 곳이 겹친다</b>(만장굴, 제주해녀박물관). 오전에 고른 곳을 빼 주지 않아 오후 후보가 사실상 두 곳뿐이고, 다른 후보를 더 볼 방법도 없다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice"><span class="k">선택 지점 ⑥</span><b>오후에 어디로 갈까?</b>
+          <div class="opts"><span class="opt">만장굴 (오전과 같음)</span><span class="opt pick">제주해녀박물관</span><span class="opt">카페 델문도</span></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>제주해녀박물관</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 9</span><span class="k">선택 지점 ⑦ · 사용자 행동</span><b>정한 일정을 남편에게 알린다</b>
+          <div class="opts"><span class="opt pick">화면 캡처해서 메신저로 보내기</span><span class="opt">말로 설명하기</span></div>
+          <p class="why">공유 버튼이 없어서 오전·오후 결과를 각각 캡처해야 한다. 오전 결과는 이미 화면에서 사라졌다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time">08:40</div>
+      <div class="main"><div class="node end"><span class="k">완료</span><b>📝 오늘 일정 확정: 오전 만장굴 → 오후 제주해녀박물관</b></div></div>
+      <div class="side"></div>
+    </div>
+  </div>
+
+  <h2>헤맬 만한 지점과 개선 아이디어</h2>
+  <table>
+    <thead><tr><th>#</th><th>어디서</th><th>왜 헤매나</th><th>개선 아이디어</th><th>영향</th></tr></thead>
+    <tbody>
+      <tr><td class="n">⚠ 1</td><td>서비스 열기</td><td>웹 주소라 다시 여는 방법을 모름</td><td>첫 방문 때 "홈 화면에 추가" 안내</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 2</td><td>1단계 선택 ①</td><td>가장 큰 버튼이 '내 위치'라 숙소 기준 결과가 나옴</td><td>"지금 근처" / "원래 계획한 곳 대신"을 같은 크기의 두 버튼으로 나란히 두기</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 3</td><td>1단계 선택 ②</td><td>장소를 하나만 고를 수 있어 하루 일정을 한 번에 못 바꿈</td><td>오늘 일정 여러 곳을 골라 한 번에 바꾸는 "하루 일정 바꾸기"</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 4</td><td>2단계 날씨</td><td>오후 예보를 몰라 날씨 앱을 따로 봐야 함</td><td>오늘 시간대별 예보를 함께 보여 주고 날씨를 미리 골라 두기</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 5</td><td>3단계 동행</td><td>[대안 찾기] 버튼이 화면 아래에 숨어 있음</td><td>버튼을 화면 아래에 고정하거나, 동행을 고르면 바로 결과로</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 6</td><td>추천 결과</td><td>여는 시간, 유모차·주차 정보가 없음</td><td>장소 데이터에 운영 시간과 아이 동반 정보를 넣어 카드에 표시</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 7</td><td>오후 일정 다시 찾기</td><td>오전 결과를 저장할 수 없음</td><td>카드에 [오전에 넣기] / [오후에 넣기] 버튼, 오늘 일정 칸 만들기</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 8</td><td>오후 추천 결과</td><td>오전 결과와 장소가 겹침</td><td>이미 고른 장소는 빼고 다음 후보를 보여 주기</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 9</td><td>일정 공유</td><td>공유 버튼이 없어 캡처해야 함</td><td>정한 일정을 링크나 메시지로 보내는 [공유하기]</td><td><span class="lv l">낮음</span></td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    확인 방법: 2026-12-16에 서비스 첫 버전(<code>docs/app/index.html</code>)을 브라우저에서 직접 따라가며 확인했습니다. 결과 장소와 이동 시간은 비자림·월정리 해변 + 비 + 아이 동반으로 찾았을 때 화면에 나온 값이고, '내 위치' 결과는 함덕 근처(위도 33.540, 경도 126.665) 기준입니다.
+    헤맬 만한 지점은 실제 사용자 테스트가 아니라 화면을 보고 예상한 것이라, 지인 사용 테스트(기획서 6.3)로 확인이 필요합니다.
+  </p>
+  </section>
+
+  <!-- ================= 시나리오 2 ================= -->
+  <section id="s2" class="scenario">
+  <h2 class="sc-title"><span>시나리오 2</span>성산항에서 배가 결항된 상황</h2>
+  <section class="scene">
+    <div class="avatar" aria-hidden="true">👩‍👦</div>
+    <div>
+      <h3>윤서진 (35, 회사원) <small>멀티채널 적극 탐색형 · 응답자의 42% · 1차 타깃</small></h3>
+      <dl>
+        <dt>상황</dt><dd>오전 10시, <b>성산항 주차장 차 안</b>. 남편, 5살 아이와 우도에 가려던 참에 <b>강풍으로 배가 결항됐다는 문자</b>를 받았다. 아이는 뒷좌석에서 벌써 지루해한다.</dd>
+        <dt>목표</dt><dd>바람을 피할 수 있고 <b>아이와 갈 만한 실내 장소</b>를 정해서 <b>길찾기를 시작</b>하는 것</dd>
+        <dt>바라는 것</dt><dd>지금 덜 붐비는 곳, 유모차·주차가 편한 곳을 먼저 (지난번 키즈카페 대기 1시간의 기억)</dd>
+      </dl>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b>4개</b>서비스 화면 (+ 외부 지도 앱)</div>
+    <div class="stat"><b>6곳</b>선택 지점</div>
+    <div class="stat"><b>약 9번</b>누르기 + 스크롤 1번</div>
+    <div class="stat red"><b>8곳</b>헤맬 만한 지점</div>
+  </div>
+
+
+
+  <h2>흐름</h2>
+  <div class="flow">
+
+    <!-- 시작 -->
+    <div class="row">
+      <div class="time">10:02</div>
+      <div class="main"><div class="node start"><span class="k">시작</span><b>📩 "우도행 여객선 결항" 문자를 받음</b></div></div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 열기 -->
+    <div class="row">
+      <div class="time">10:03</div>
+      <div class="main">
+        <div class="node act pain"><span class="badge">⚠ 1</span><span class="k">사용자 행동</span><b>휴대폰 브라우저로 제주 플랜B를 연다</b>
+          <p class="why">설치하는 앱이 아니라 웹 주소라서, 주소를 저장해 두지 않았다면 어떻게 다시 여는지 모른다. 홈 화면에 추가하라는 안내도 없다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">주소를 모르면</span>검색창에 "제주 플랜B" 검색 → 결과에서 찾아 들어감 (시간이 더 걸림)</div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 1단계 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node screen"><span class="k">화면 1 · 1단계 (1/3)</span><b>"원래 어디 가려고 하셨어요?"</b>
+          <div class="mini"><i>📍 지금 내 위치에서 찾기</i><i>장소 검색</i><i>권역별 장소 20곳</i></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 선택 1 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 2</span><span class="k">선택 지점 ①</span><b>내 위치로 찾을까, 원래 장소(우도)를 고를까?</b>
+          <div class="opts"><span class="opt pick">지금 내 위치에서 찾기</span><span class="opt">우도 고르기</span></div>
+          <p class="why">지금 우도 바로 앞(성산항)이라 둘 다 맞아 보인다. 고르는 방법에 따라 결과가 달라지는데(내 위치는 분위기를 비교하지 않음) 화면에서는 차이를 알 수 없다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch pain"><span class="k">우도를 고르면 · ⚠ 3</span>목록 <b>20곳 중 18번째</b>(서귀포 동부)에 있어 한참 내려야 한다. 검색창에 "우도"를 쳐야 바로 나온다.<br>결과: 아쿠아플라넷 제주, 유민미술관, 제주해녀박물관 (각 약 15분)
+          <span class="back">2단계 날씨로 합류</span></div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>내 위치</span></div><div></div></div>
+
+    <!-- 위치 권한 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node sys pain"><span class="badge">⚠ 4</span><span class="k">시스템 반응 · 선택 지점 ②</span><b>브라우저가 "위치 정보를 사용하도록 허용할까요?"를 묻는다</b>
+          <div class="opts"><span class="opt pick">허용</span><span class="opt">차단</span></div>
+          <p class="why">왜 위치가 필요한지 미리 알려 주지 않아 머뭇거리기 쉽다. 한 번 차단하면 다시 허용하는 방법(브라우저 설정)이 어렵다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">차단하면</span>"위치 사용이 허용되지 않았어요…" 안내가 나온다 → 아래 목록에서 우도를 고른다 (⚠ 3과 같은 길)
+          <span class="back">1단계 목록으로</span></div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>허용</span></div><div></div></div>
+
+    <!-- 2단계 -->
+    <div class="row">
+      <div class="time">10:04</div>
+      <div class="main">
+        <div class="node screen"><span class="k">화면 2 · 2단계 (2/3)</span><b>"지금 계신 곳, 지금 날씨는 어때요?"</b>
+          <div class="mini"><i>🌧 비</i><i>💨 강풍</i><i>🌫 안개</i><i>☀️ 폭염</i></div>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice"><span class="k">선택 지점 ③</span><b>날씨 고르기</b>
+          <div class="opts"><span class="opt">비</span><span class="opt pick">강풍</span><span class="opt">안개</span><span class="opt">폭염</span></div>
+          <p class="good">강풍 타일에 "바람이 세거나 배가 결항"이라고 적혀 있어 바로 고를 수 있다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>강풍</span></div><div></div></div>
+
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node sys"><span class="k">시스템 반응</span><b>화면이 민트·청록 바람 배경으로 바뀌고, 0.65초 뒤 자동으로 다음 단계</b></div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 3단계 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node screen pain"><span class="badge">⚠ 5</span><span class="k">화면 3 · 3단계 (3/3) · 선택 지점 ④</span><b>"누구랑 여행 중이에요?"</b>
+          <div class="opts"><span class="opt">혼자</span><span class="opt">커플</span><span class="opt pick">아이 동반</span><span class="opt">부모님 동반</span><span class="opt">단체</span><span class="opt">상관없어요</span></div>
+          <p class="why">아이 동반을 눌러도 아무 일이 일어나지 않는다. 다음으로 가는 [대안 찾기] 버튼이 화면 아래(스크롤해야 보이는 위치)에 있어, 앞 단계처럼 자동으로 넘어갈 줄 알고 기다리게 된다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch"><span class="k">참고</span>확인한 화면(높이 734px)에서 [대안 찾기] 버튼은 762px 위치에서 시작해 보이지 않았다.</div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow red"><span>스크롤 → 대안 찾기</span></div><div></div></div>
+
+    <!-- 결과 -->
+    <div class="row">
+      <div class="time">10:05</div>
+      <div class="main">
+        <div class="node screen pain"><span class="badge">⚠ 6</span><span class="k">화면 4 · 추천 결과</span><b>"바람 부는 날 지금 계신 곳 근처" · 가까운 순 3곳</b>
+          <div class="mini"><i>1 소심한책방 · 5분</i><i>2 아쿠아플라넷 제주 · 10분</i><i>3 제주해녀박물관 · 15분</i></div>
+          <p class="why">아이 동반을 골랐는데 1위가 작은 독립서점이다. 가까운 순으로만 줄을 세워서, 아이에게 가장 맞는 아쿠아플라넷이 2위로 밀렸다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 선택: 어디로 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice pain"><span class="badge">⚠ 7</span><span class="k">선택 지점 ⑤</span><b>세 곳 중 어디로 갈까?</b>
+          <div class="opts"><span class="opt">소심한책방</span><span class="opt pick">아쿠아플라넷 제주</span><span class="opt">제주해녀박물관</span></div>
+          <p class="why">서진이 가장 알고 싶은 "지금 붐비는지(대기)", 유모차·주차 정보가 카드에 없다. 결국 블로그와 지도 앱을 다시 켜서 확인하게 되고, 지난번처럼 대기 1시간을 겪을 수 있다.</p>
+        </div>
+      </div>
+      <div class="side">
+        <div class="branch pain"><span class="k">마음에 드는 곳이 없으면 · ⚠ 8</span>같은 조건에서 다른 후보를 더 볼 방법이 없다. 위쪽 조건 버튼(📍·💨·🧒)으로 조건을 바꾸거나 [처음부터 다시]를 눌러야 한다.
+          <span class="back">조건을 바꿔 1~3단계로</span></div>
+      </div>
+    </div>
+    <div class="row"><div></div><div class="arrow"><span>아쿠아플라넷 제주</span></div><div></div></div>
+
+    <!-- 지도 선택 -->
+    <div class="row">
+      <div class="time"></div>
+      <div class="main">
+        <div class="node choice"><span class="k">선택 지점 ⑥</span><b>어느 지도 앱으로 열까?</b>
+          <div class="opts"><span class="opt pick">네이버 지도</span><span class="opt">카카오맵</span></div>
+          <p class="good">평소 쓰는 지도 앱을 고를 수 있다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow"></div><div></div></div>
+
+    <!-- 외부 지도 -->
+    <div class="row">
+      <div class="time">10:06</div>
+      <div class="main">
+        <div class="node ext pain"><span class="badge">⚠ 9</span><span class="k">외부 앱 · 지도</span><b>"아쿠아플라넷 제주" 검색 결과 목록이 열린다</b>
+          <p class="why">길찾기가 바로 열리지 않고 검색 결과가 뜬다. 맞는 장소를 다시 고른 뒤 [길찾기]를 한 번 더 눌러야 한다. 지도 앱이 없으면 웹 지도로 열린다.</p>
+        </div>
+      </div>
+      <div class="side"></div>
+    </div>
+    <div class="row"><div></div><div class="arrow red"><span>장소 선택 → 길찾기</span></div><div></div></div>
+
+    <!-- 끝 -->
+    <div class="row">
+      <div class="time">10:07</div>
+      <div class="main"><div class="node end"><span class="k">완료</span><b>🚗 아쿠아플라넷 제주로 출발 (차로 약 10분)</b></div></div>
+      <div class="side"></div>
+    </div>
+  </div>
+
+  <h2>헤맬 만한 지점과 개선 아이디어</h2>
+  <table>
+    <thead><tr><th>#</th><th>어디서</th><th>왜 헤매나</th><th>개선 아이디어</th><th>영향</th></tr></thead>
+    <tbody>
+      <tr><td class="n">⚠ 1</td><td>서비스 열기</td><td>웹 주소라 다시 여는 방법을 모름</td><td>첫 방문 때 "홈 화면에 추가" 안내, 짧은 주소나 QR 제공</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 2</td><td>1단계 선택 ①</td><td>내 위치와 원래 장소의 차이가 안 보임</td><td>버튼 아래에 "가까운 곳 위주" / "분위기가 비슷한 곳 위주"처럼 결과 차이를 적기</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 3</td><td>1단계 목록</td><td>우도가 20곳 중 18번째</td><td>내 위치에서 가까운 원래 장소를 목록 맨 위에 보여 주기</td><td><span class="lv l">낮음</span></td></tr>
+      <tr><td class="n">⚠ 4</td><td>위치 권한</td><td>왜 필요한지 몰라 머뭇거리고, 차단하면 되돌리기 어려움</td><td>버튼을 누르기 전에 "가까운 곳을 찾으려고 위치를 써요" 한 줄 안내</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 5</td><td>3단계 동행</td><td>[대안 찾기] 버튼이 화면 아래에 숨어 있음</td><td>버튼을 화면 아래에 고정하거나, 동행을 고르면 바로 결과로 넘어가기</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 6</td><td>추천 결과 순서</td><td>아이 동반인데 1위가 작은 서점</td><td>동행에 맞는 곳을 먼저 보여 주고, 거리는 순서가 아니라 표시로만 쓰기</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 7</td><td>장소 고르기 ⑤</td><td>혼잡도·유모차·주차 정보가 없어 다른 앱을 다시 켬</td><td>장소 데이터에 "유모차 가능·주차·실내 규모"를 넣고 카드에 아이콘으로 표시 (혼잡도는 다음 단계)</td><td><span class="lv h">높음</span></td></tr>
+      <tr><td class="n">⚠ 8</td><td>결과가 마음에 안 들 때</td><td>다른 후보를 볼 방법이 없음</td><td>[다른 곳 3곳 더 보기] 버튼 추가</td><td><span class="lv m">중간</span></td></tr>
+      <tr><td class="n">⚠ 9</td><td>지도 앱</td><td>길찾기가 아니라 검색 결과가 열림</td><td>좌표를 확인한 뒤 지도 앱의 길찾기 링크로 바로 연결</td><td><span class="lv m">중간</span></td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    확인 방법: 2026-12-16에 서비스 첫 버전(<code>docs/app/index.html</code>)을 브라우저에서 직접 따라가며 확인했습니다. 위치는 성산항 근처(위도 33.474, 경도 126.934)로 넣었고, 결과 장소와 이동 시간은 그때 화면에 나온 값입니다.
+    헤맬 만한 지점은 실제 사용자 테스트가 아니라 화면을 보고 예상한 것이라, 지인 사용 테스트(기획서 6.3)로 확인이 필요합니다.
+    흐름도 위쪽 숫자는 기본 경로(내 위치 → 허용 → 강풍 → 아이 동반 → 아쿠아플라넷 → 네이버 지도) 기준입니다.
+  </p>
+
+  </section>
+
+  <p class="foot">
+    <a href="app/">서비스 열기</a> · <a href="페르소나.html">페르소나</a> · <a href="기획서.html">기획서</a> · <a href="report.html">설문 리포트</a>
+  </p>
+</div>
+</body>
+</html>

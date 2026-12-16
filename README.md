@@ -24,6 +24,7 @@ GitHub Pages로 공개한 문서입니다.
 | 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
 | 발표대본 | https://baofei4.github.io/jeju-plan-b/발표대본.html |
+| 이용 흐름도 | https://baofei4.github.io/jeju-plan-b/flow.html |
 
 ## 파일
 
@@ -38,6 +39,7 @@ GitHub Pages로 공개한 문서입니다.
 | [docs/report.html](docs/report.html) | 설문 리포트: 문항별 그래프, 유형별 비교, 대표 그룹, 인사이트 |
 | [docs/report.docx](docs/report.docx) | 설문 리포트 Word 버전 (그래프 대신 표) |
 | [docs/report.xlsx](docs/report.xlsx) | 문항별 집계 Excel (표와 연결된 차트) |
+| [docs/flow.html](docs/flow.html) | 핵심 페르소나(윤서진)의 이용 흐름도 2가지 상황, 헤맬 만한 지점 표시 |
 | [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
 | [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
 | [docs/소개글.md](docs/소개글.md) | 서비스 소개글 |
