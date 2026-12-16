@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B · 궂은 날에도, 제주 여행은 계속</title>
+<meta name="description" content="날씨 때문에 일정이 틀어진 제주 여행자를 위한 서비스. 원래 가려던 곳과 지금 날씨만 고르면, 분위기가 같은 가까운 곳 3곳을 골라 드립니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 콘셉트 보드(concept.html)의 색을 그대로 씁니다 */
+  :root {
+    --sea:#1F4E79;       /* 제주 바다 남색: 제목, 기본 */
+    --tangerine:#FF8A1C; /* 감귤: 핵심 행동, 강조 */
+    --basalt:#2E3338;    /* 현무암: 본문 글자, 휴대폰 틀 */
+    --mist:#F5F2EC;      /* 안개 미색: 바탕 */
+    --line:#E3DED4; --sub:#5F656C; --card:#fff;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color:var(--basalt); background:var(--mist); line-height:1.6; letter-spacing:-.2px; }
+  img { display:block; max-width:100%; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  section { padding:88px 0; }
+  .kicker { font-size:14px; font-weight:800; color:#B85A00; letter-spacing:.4px; margin:0 0 8px; }
+  h2 { text-wrap:balance; margin:0; font-size:36px; line-height:1.25; font-weight:900; color:var(--sea); letter-spacing:-1px; word-break:keep-all; }
+  .lead { margin:12px 0 0; font-size:18px; color:var(--sub); word-break:keep-all; }
+
+  /* 버튼 */
+  .cta { display:inline-flex; align-items:center; gap:10px; min-height:56px; padding:0 30px; border-radius:16px; background:var(--tangerine); color:var(--basalt);
+    font-size:18px; font-weight:900; text-decoration:none; box-shadow:0 10px 22px -10px var(--tangerine); transition:transform .15s, box-shadow .15s; }
+  .cta:hover { transform:translateY(-2px); box-shadow:0 14px 26px -10px var(--tangerine); }
+  .cta:focus-visible { outline:3px solid var(--sea); outline-offset:3px; }
+  .cta .arrow { font-size:20px; }
+
+  /* 맨 위 */
+  .nav { display:flex; align-items:center; justify-content:space-between; height:72px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:22px; color:var(--sea); text-decoration:none; }
+  .brand .logo { width:36px; height:36px; border-radius:11px; background:#fff; display:grid; place-items:center; font-size:20px; box-shadow:0 3px 8px rgba(0,0,0,.08); }
+  .nav a.small { font-size:15px; font-weight:800; color:var(--sea); text-decoration:none; padding:10px 4px; }
+  .hero { padding:40px 0 96px; background:linear-gradient(180deg, var(--mist) 0%, #EAF1F8 100%); overflow:hidden; }
+  .hero .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; }
+  .hero .name { font-size:20px; font-weight:900; color:var(--sea); margin:0; }
+  .hero h1 { margin:10px 0 0; font-size:56px; line-height:1.18; font-weight:900; color:var(--sea); letter-spacing:-2px; word-break:keep-all; }
+  .hero h1 em { font-style:normal; color:#C96500; }
+  .hero p.lead { font-size:19px; max-width:30em; }
+  .hero .actions { margin-top:32px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .hero .hint { font-size:14px; color:var(--sub); }
+  .wx { display:flex; gap:8px; flex-wrap:wrap; margin-top:28px; }
+  .wx span { font-size:14px; font-weight:700; padding:6px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); }
+  .shots { position:relative; height:560px; }
+  .shots .phone { position:absolute; }
+  .shots .p1 { left:4%; top:30px; width:240px; transform:rotate(-5deg); }
+  .shots .p2 { right:4%; top:0; width:260px; transform:rotate(3deg); z-index:2; }
+
+  /* 휴대폰 틀 */
+  .phone { position:relative; width:260px; border-radius:40px; background:var(--basalt); padding:26px 10px 14px; box-shadow:0 30px 60px -24px rgba(31,78,121,.45); }
+  .phone .screen { border-radius:22px; overflow:hidden; aspect-ratio:390 / 844; background:#fff; position:relative; }
+  .phone::before { content:""; position:absolute; top:10px; left:50%; transform:translateX(-50%); width:22%; height:6px; border-radius:6px; background:#4A5057; }
+  .phone img { width:100%; height:100%; object-fit:cover; object-position:top; }
+
+  /* 이런 분께 */
+  .people { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:40px; }
+  .person { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:26px 24px; }
+  .person .who { display:flex; align-items:center; gap:12px; }
+  .person .face { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; font-size:28px; background:#EAF1F8; flex:none; }
+  .person b { display:block; font-size:19px; }
+  .person small { display:block; font-size:14px; color:var(--sub); }
+  .person blockquote { margin:18px 0 0; font-size:16px; font-weight:700; color:var(--sea); word-break:keep-all; }
+  .person p { margin:10px 0 0; font-size:15px; color:var(--sub); word-break:keep-all; }
+  .person .tag { display:inline-block; margin-top:14px; font-size:13px; font-weight:800; color:#8A4300; background:#FFF0E0; padding:4px 10px; border-radius:999px; }
+
+  /* 기능 */
+  .features { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .feat { display:grid; grid-template-columns:auto 1fr; gap:64px; align-items:center; margin:64px auto 0; max-width:880px; }
+  .feat:nth-of-type(even) { grid-template-columns:1fr auto; }
+  .feat:nth-of-type(even) .phone { order:2; }
+  .feat .num { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--sea); color:#fff; font-weight:900; font-size:18px; }
+  .feat h3 { margin:14px 0 0; font-size:30px; line-height:1.3; font-weight:900; color:var(--sea); letter-spacing:-.8px; word-break:keep-all; }
+  .feat p { margin:12px 0 0; font-size:18px; color:var(--sub); max-width:26em; word-break:keep-all; }
+  .feat .chip { display:inline-block; margin-top:18px; font-size:15px; font-weight:800; color:var(--sea); background:#EAF1F8; padding:8px 14px; border-radius:12px; }
+
+  /* 숫자 */
+  .nums { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:40px; }
+  .stat { background:var(--sea); color:#fff; border-radius:26px; padding:36px 34px; }
+  .stat .big { font-size:88px; line-height:1; font-weight:900; letter-spacing:-3px; color:#FFB067; }
+  .stat .big small { font-size:40px; letter-spacing:-1px; }
+  .stat p { margin:14px 0 0; font-size:19px; font-weight:700; word-break:keep-all; text-wrap:balance; }
+  .note { margin:18px 0 0; font-size:14px; color:var(--sub); word-break:keep-all; }
+
+  /* 맨 아래 */
+  .end { text-align:center; padding:96px 0 72px; }
+  .end h2 { font-size:40px; }
+  .end .lead { margin-bottom:32px; }
+  footer { border-top:1px solid var(--line); padding:28px 0 40px; font-size:14px; color:var(--sub); text-align:center; }
+  footer a { color:var(--sub); white-space:nowrap; }
+
+  /* 태블릿 */
+  @media (max-width:960px) {
+    .hero .grid { grid-template-columns:1fr; }
+    .shots { height:500px; max-width:520px; margin:0 auto; width:100%; }
+    .people { grid-template-columns:1fr; }
+    .feat, .feat:nth-of-type(even) { grid-template-columns:1fr; gap:28px; justify-items:center; text-align:center; }
+    .feat:nth-of-type(even) .phone { order:0; }
+    .feat p { margin-left:auto; margin-right:auto; }
+  }
+  /* 휴대폰 */
+  @media (max-width:600px) {
+    .wrap { padding:0 20px; }
+    section { padding:64px 0; }
+    h2 { font-size:28px; }
+    .lead, .hero p.lead { font-size:16px; }
+    .hero { padding:16px 0 64px; }
+    .hero h1 { font-size:38px; letter-spacing:-1.2px; }
+    .hero .actions { flex-direction:column; align-items:stretch; }
+    .cta { justify-content:center; }
+    .shots { height:400px; }
+    .shots .p1 { width:160px; left:10px; top:30px; }
+    .shots .p2 { width:180px; right:10px; }
+    .phone { width:230px; border-radius:34px; padding:22px 8px 12px; }
+    .phone .screen { border-radius:20px; }
+    .shots .phone { border-radius:28px; padding:18px 7px 10px; }
+    .shots .phone::before { top:7px; }
+    .shots .phone .screen { border-radius:16px; }
+    .feat { margin-top:48px; }
+    .feat h3 { font-size:24px; }
+    .feat p { font-size:16px; }
+    .nums { grid-template-columns:1fr; }
+    .stat { padding:28px 26px; }
+    .stat .big { font-size:68px; }
+    .end h2 { font-size:30px; }
+    .nav a.small { display:none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="#top"><span class="logo" aria-hidden="true">🍊</span>제주 플랜B</a>
+      <a class="small" href="app/index.html">지금 써 보기 →</a>
+    </nav>
+    <div class="grid" id="top">
+      <div>
+        <h1><span class="sr">제주 플랜B: </span>궂은 날에도,<br><em>제주 여행은 계속</em></h1>
+        <p class="lead">원래 가려던 곳과 지금 날씨만 고르면, 분위기가 같은 가까운 곳 3곳을 골라 드립니다.</p>
+        <div class="actions">
+          <a class="cta" href="app/index.html">지금 써 보기 <span class="arrow" aria-hidden="true">→</span></a>
+          <span class="hint">설치 없이 휴대폰 브라우저에서 바로</span>
+        </div>
+        <div class="wx" aria-label="고를 수 있는 날씨">
+          <span>🌧 비</span><span>💨 강풍</span><span>🌫 안개</span><span>☀️ 폭염</span><span>🌨️ 폭설</span><span>😷 황사·미세먼지</span>
+        </div>
+      </div>
+      <div class="shots">
+        <div class="phone p1"><div class="screen"><img src="images/app-02-weather.png" alt="날씨 고르기 화면: 비, 강풍, 안개, 폭염, 폭설, 황사·미세먼지 중 하나를 고릅니다"></div></div>
+        <div class="phone p2"><div class="screen"><img src="images/app-04-result.png" alt="추천 결과 화면: 비 오는 날 비자림 대신 만장굴 등 3곳을 보여 줍니다"></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <p class="kicker">이런 분께 추천해요</p>
+      <h2>날씨 때문에 하루를 버리고 싶지 않은 분</h2>
+      <div class="people">
+        <article class="person">
+          <div class="who"><span class="face" aria-hidden="true">👩‍👦</span><div><b>윤서진, 35</b><small>5살 아이와 렌터카 여행</small></div></div>
+          <blockquote>"검색은 다 해 봤어요. 근데 가 보니 대기만 한 시간이었어요."</blockquote>
+          <p>배가 결항된 성산항 주차장에서, 아이와 갈 수 있는 가까운 곳이 바로 필요합니다.</p>
+          <span class="tag">아이 동반 · 가까운 곳</span>
+        </article>
+        <article class="person">
+          <div class="who"><span class="face" aria-hidden="true">📷</span><div><b>오하린, 28</b><small>연인과 감성 여행</small></div></div>
+          <blockquote>"사진이랑 분위기가 너무 달랐어요."</blockquote>
+          <p>협재 해변의 노을 대신, 비 오는 날에도 바다 분위기를 이어 갈 곳을 찾습니다.</p>
+          <span class="tag">같은 분위기 · 믿을 수 있는 정보</span>
+        </article>
+        <article class="person">
+          <div class="who"><span class="face" aria-hidden="true">👨‍👩‍👦</span><div><b>한정우, 46</b><small>70대 부모님과 여행</small></div></div>
+          <blockquote>"어디가 가까운지 모르겠더라고요."</blockquote>
+          <p>추천받은 곳은 많은데, 부모님이 편하게 갈 2~3곳만 골라 주면 됩니다.</p>
+          <span class="tag">고민 줄이기 · 부모님 동반</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <p class="kicker">주요 기능</p>
+      <h2>고르는 건 두 가지, 결과는 3곳</h2>
+
+      <div class="feat">
+        <div class="phone"><div class="screen"><img src="images/app-04-result.png" alt="추천 결과 화면: 만장굴, 원래 장소와 겹치는 자연·체험·산책 태그가 색으로 표시됨" loading="lazy"></div></div>
+        <div>
+          <span class="num">1</span>
+          <h3>같은 분위기 대안 3곳</h3>
+          <p>원래 장소와 분위기가 겹치는 곳을 가까운 순으로 3곳만 보여 드립니다. 겹치는 분위기는 색으로 표시합니다.</p>
+          <span class="chip">비자림 + 비 → 만장굴 · 자연 · 산책</span>
+        </div>
+      </div>
+
+      <div class="feat">
+        <div class="phone"><div class="screen"><img src="images/app-03-companion.png" alt="동행 고르기 화면: 혼자, 커플, 아이 동반, 부모님 동반, 단체, 상관없어요" loading="lazy"></div></div>
+        <div>
+          <span class="num">2</span>
+          <h3>동행 맞춤</h3>
+          <p>아이 동반, 부모님 동반 등 함께 온 사람에 맞는 곳을 우선 고릅니다.</p>
+          <span class="chip">혼자 · 커플 · 아이 · 부모님 · 단체</span>
+        </div>
+      </div>
+
+      <div class="feat">
+        <div class="phone"><div class="screen"><img src="images/app-05-map.png" alt="추천 결과에서 이동 방법을 버스로 바꾼 화면: 약 30분과 네이버 지도, 카카오맵, 구글 지도 버튼" loading="lazy"></div></div>
+        <div>
+          <span class="num">3</span>
+          <h3>바로 출발</h3>
+          <p>차·버스 이동 시간(어림값)을 보여 주고, 네이버 지도·카카오맵·구글 지도로 바로 이어집니다.</p>
+          <span class="chip">🚗 약 10분 · 🚌 약 30분 → 지도 앱</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="kicker">설문에서 나온 숫자</p>
+      <h2>정보가 없는 게 아니라, 골라 주는 곳이 없었습니다</h2>
+      <div class="nums">
+        <div class="stat"><div class="big">82<small>%</small></div><p>날씨 때문에 제주 여행 일정을 바꿔 본 사람</p></div>
+        <div class="stat"><div class="big">41.5<small>%</small></div><p>일정을 바꾼 41명 중, 대체 장소를 정하는 데 15분 넘게 걸린 사람</p></div>
+      </div>
+      <p class="note">AI를 사용한 가상의 응답 50건 기준입니다. 실제 여행자 설문은 다음 단계에서 받습니다.</p>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2>오늘 계획, 날씨 때문에 접지 마세요</h2>
+      <p class="lead">원래 가려던 곳과 지금 날씨, 두 가지만 고르면 됩니다.</p>
+      <a class="cta" href="app/index.html">지금 써 보기 <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">제주 플랜B · 제주 콘텐츠 AI 부트캠프 프로젝트 · <a href="기획서.html">기획서</a> · <a href="report.html">설문 리포트</a> · <a href="concept.html">콘셉트 보드</a><br>
+  장소 정보와 이동 시간은 대략값입니다. 운영 시간은 지도 앱에서 확인해 주세요.</div>
+</footer>
+
+</body>
+</html>
