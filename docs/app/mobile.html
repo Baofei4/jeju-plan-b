@@ -32,14 +32,14 @@
   /* 상단 */
   .top { padding:20px 22px 22px; color:var(--hdr); }
   .bar { display:flex; align-items:center; gap:10px; min-height:38px; }
-  .back { width:38px; height:38px; border-radius:50%; border:0; background:rgba(255,255,255,.28); color:#fff; font-size:19px; font-weight:800; cursor:pointer; display:grid; place-items:center; transition:transform .15s; }
+  .back { width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.28); color:#fff; font-size:19px; font-weight:800; cursor:pointer; display:grid; place-items:center; transition:transform .15s; }
   .back:hover { transform:translateX(-3px); }
   .back[hidden] { display:none; }
   .brand { font-weight:900; font-size:18px; letter-spacing:-.4px; display:flex; align-items:center; gap:6px; }
   .brand .logo { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:10px; background:#fff; font-size:18px; box-shadow:0 4px 10px rgba(0,0,0,.15); animation:wobble 3s ease-in-out infinite; }
   @keyframes wobble { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(8deg); } }
   .count { margin-left:auto; font-size:13px; font-weight:800; background:rgba(255,255,255,.28); padding:5px 12px; border-radius:999px; }
-  .lang { font:inherit; font-size:12.5px; font-weight:900; border:0; border-radius:999px; padding:6px 12px; background:#fff; color:var(--accent); cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.12); transition:transform .15s; }
+  .lang { font:inherit; font-size:13px; font-weight:900; border:0; border-radius:999px; min-width:48px; min-height:44px; padding:6px 14px; background:#fff; color:var(--accent); cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.12); transition:transform .15s; }
   .lang:hover { transform:translateY(-2px); }
   .headline { margin:18px 0 0; font-size:29px; line-height:1.3; letter-spacing:-.8px; font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,.12); }
   .headline .em { display:inline-block; animation:bob 1.6s ease-in-out infinite; }
@@ -51,29 +51,35 @@
   @keyframes stripe { to { background-position:28px 0; } }
 
   /* 시트 */
+  body.s4 .headline { font-size:23px; margin-top:12px; }
+  body.s4 .progress { display:none; }
+  body.s4 .top { padding-top:14px; padding-bottom:14px; }
+  body.s4 .sheet { padding-top:16px; }
   .sheet { flex:1; background:var(--sheet); border-radius:30px 30px 0 0; padding:24px 16px calc(34px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,.15); position:relative; }
   .step { display:none; }
   .step.on { display:block; animation:pop .45s cubic-bezier(.34,1.56,.64,1); }
   @keyframes pop { from { opacity:0; transform:translateY(18px) scale(.97); } to { opacity:1; transform:none; } }
 
-  /* 내 위치 버튼 */
-  .here { width:100%; display:flex; align-items:center; gap:14px; text-align:left; font:inherit; border:0; border-radius:20px; padding:16px 18px; margin-bottom:14px; cursor:pointer;
-    background:linear-gradient(120deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 8px 20px -6px var(--accent); transition:transform .15s, box-shadow .15s; }
-  .here:hover { transform:translateY(-2px); box-shadow:0 12px 24px -6px var(--accent); }
-  .here:active { transform:scale(.97); }
-  .here .ic { font-size:28px; width:46px; height:46px; display:grid; place-items:center; background:rgba(255,255,255,.25); border-radius:14px; animation:bob 1.8s ease-in-out infinite; }
-  .here b { display:block; font-size:17px; }
-  .here small { display:block; font-size:12.5px; opacity:.92; }
+  /* 슬로건 (첫 화면) */
+  .slogan { display:inline-block; margin:14px 0 0; font-size:13px; font-weight:800; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,.22); color:var(--hdr); }
+  .slogan[hidden] { display:none; }
+
+  /* 내 위치 버튼: 원래 장소 고르기가 기본이라 보조 버튼으로 */
+  .here { width:100%; min-height:52px; display:flex; align-items:center; gap:12px; text-align:left; font:inherit; border:2px solid var(--line); border-radius:16px; padding:8px 14px; margin:10px 0 4px; cursor:pointer;
+    background:#fff; color:var(--ink); transition:transform .15s, border-color .15s; }
+  .here:hover { border-color:var(--accent2); }
+  .here:active { transform:scale(.98); }
+  .here .ic { font-size:20px; flex:none; }
+  .here b { display:block; font-size:15px; font-weight:800; }
+  .here small { display:block; font-size:13px; color:var(--sub); }
   .here:disabled { opacity:.7; cursor:progress; }
-  .here-msg { font-size:13px; font-weight:600; color:#c2410c; background:#fff1e6; border-radius:12px; padding:9px 12px; margin:-4px 0 12px; }
+  .here-msg { font-size:13px; font-weight:600; color:#b23a0a; background:#fff1e6; border-radius:12px; padding:9px 12px; margin:8px 0 0; }
   .here-msg:empty { display:none; }
-  .or { display:flex; align-items:center; gap:10px; color:var(--sub); font-size:12.5px; font-weight:700; margin:4px 0 12px; }
-  .or::before, .or::after { content:""; flex:1; height:2px; border-radius:2px; background:var(--line); }
 
   /* 1단계: 장소 */
   .search { width:100%; font:inherit; font-size:16px; padding:14px 16px 14px 44px; border:2px solid var(--line); border-radius:16px; outline:none; background:#f7f8fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239ca3af' stroke-width='2.4'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 16px 50%; transition:border-color .2s, background-color .2s; }
   .search:focus { border-color:var(--accent); background-color:#fff; }
-  .group-title { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:900; margin:20px 2px 9px; color:var(--rc); }
+  .group-title { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:900; margin:20px 2px 9px; color:color-mix(in srgb, var(--rc) 62%, #000); }
   .group-title::before { content:""; width:10px; height:10px; border-radius:50%; background:var(--rc); box-shadow:0 0 0 4px color-mix(in srgb, var(--rc) 20%, transparent); }
   .places { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
   .pl { position:relative; text-align:left; font:inherit; border:2px solid transparent; border-radius:18px; padding:12px 12px 11px; cursor:pointer;
@@ -82,7 +88,7 @@
   .pl:active { transform:scale(.96); }
   .pl .em { font-size:22px; display:block; line-height:1; margin-bottom:6px; }
   .pl b { display:block; font-size:15px; font-weight:800; }
-  .pl small { display:block; font-size:11.5px; color:var(--sub); margin-top:2px; }
+  .pl small { display:block; font-size:13px; color:var(--sub); margin-top:2px; }
   .pl.sel { border-color:var(--rc); background:color-mix(in srgb, var(--rc) 18%, #fff); }
   .empty { color:var(--sub); font-size:14px; padding:24px 4px; text-align:center; }
 
@@ -95,14 +101,14 @@
   .wt .ic { font-size:40px; line-height:1; display:inline-block; animation:bob 2s ease-in-out infinite; }
   .wt:nth-child(2) .ic { animation-delay:.3s; } .wt:nth-child(3) .ic { animation-delay:.6s; } .wt:nth-child(4) .ic { animation-delay:.9s; } .wt:nth-child(5) .ic { animation-delay:1.2s; } .wt:nth-child(6) .ic { animation-delay:1.5s; }
   .wt b { display:block; font-size:21px; font-weight:900; margin-top:12px; }
-  .wt small { display:block; font-size:12.5px; opacity:.95; font-weight:600; margin-top:2px; }
+  .wt small { display:inline-block; font-size:13px; font-weight:700; margin-top:4px; padding:2px 8px; border-radius:8px; background:rgba(0,0,0,.35); text-shadow:0 1px 2px rgba(0,0,0,.3); position:relative; z-index:1; }
   .wt::after { content:""; position:absolute; right:-24px; bottom:-24px; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,.18); }
   .wt[data-k="비"]   { background:linear-gradient(150deg,#3a47d5,#00b4ff); }
-  .wt[data-k="강풍"] { background:linear-gradient(150deg,#00a88f,#5ee7c0); }
-  .wt[data-k="안개"] { background:linear-gradient(150deg,#a18cd1,#f5a3d8); }
-  .wt[data-k="폭염"] { background:linear-gradient(150deg,#ff4e50,#ffb72b); }
-  .wt[data-k="폭설"] { background:linear-gradient(150deg,#4f74b0,#9cc9ff); }
-  .wt[data-k="황사"] { background:linear-gradient(150deg,#a87a30,#dcbb6a); }
+  .wt[data-k="강풍"] { background:linear-gradient(150deg,#00a88f,#3cc9a6); }
+  .wt[data-k="안개"] { background:linear-gradient(150deg,#9a82cc,#e08fc4); }
+  .wt[data-k="폭염"] { background:linear-gradient(150deg,#ff4e50,#f59a1b); }
+  .wt[data-k="폭설"] { background:linear-gradient(150deg,#4f74b0,#7fb0f0); }
+  .wt[data-k="황사"] { background:linear-gradient(150deg,#a87a30,#c9a04f); }
   .wt.sel { animation:jelly .5s; box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--accent); }
   @keyframes jelly { 0% { transform:scale(1); } 30% { transform:scale(1.08,.92); } 50% { transform:scale(.95,1.05); } 70% { transform:scale(1.03,.97); } 100% { transform:scale(1); } }
 
@@ -113,7 +119,7 @@
   .ct:active { transform:scale(.95); }
   .ct .ic { font-size:30px; display:inline-block; }
   .ct b { display:block; font-size:16px; font-weight:800; margin-top:6px; }
-  .ct small { display:block; font-size:12px; color:var(--sub); }
+  .ct small { display:block; font-size:13px; color:var(--sub); }
   .ct.sel { border-color:var(--accent); background:var(--soft); animation:jelly .5s; }
   .ct.sel .ic { animation:bob 1.2s ease-in-out infinite; }
   .ct.wide { grid-column:1 / -1; display:flex; align-items:center; gap:10px; }
@@ -127,34 +133,42 @@
   .cta:active { transform:scale(.97); }
 
   /* 결과 */
-  .summary { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px; }
-  .summary button { font:inherit; font-size:13px; font-weight:700; padding:7px 13px; border-radius:999px; border:0; background:var(--soft); color:var(--ink); cursor:pointer; transition:transform .15s; }
+  .summary { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }
+  .summary button { font:inherit; font-size:14px; font-weight:700; min-height:46px; padding:8px 14px; border-radius:999px; border:0; background:var(--soft); color:var(--ink); cursor:pointer; transition:transform .15s; }
   .summary button:hover { transform:translateY(-2px); }
   .summary button::after { content:" ✎"; color:var(--accent); }
-  .card { position:relative; border-radius:24px; padding:18px 16px 16px; margin-bottom:16px; background:#fff; overflow:hidden;
+  .card { position:relative; border-radius:24px; padding:16px 16px 14px; margin-bottom:12px; background:#fff; overflow:hidden;
     box-shadow:0 10px 30px -12px rgba(26,31,54,.25); border:2px solid color-mix(in srgb, var(--rc) 25%, transparent);
     animation:cardin .6s cubic-bezier(.34,1.56,.64,1) both; }
   .card::before { content:""; position:absolute; left:0; top:0; right:0; height:6px; background:linear-gradient(90deg,var(--rc),color-mix(in srgb, var(--rc) 40%, #fff)); }
   .card:nth-child(2) { animation-delay:.12s; } .card:nth-child(3) { animation-delay:.24s; }
   @keyframes cardin { from { opacity:0; transform:translateY(30px) scale(.92); } to { opacity:1; transform:none; } }
   .card .top2 { display:flex; align-items:center; gap:12px; }
-  .card .rank { width:40px; height:40px; border-radius:14px; background:var(--rc); color:#fff; font-weight:900; font-size:19px; display:grid; place-items:center; flex:none; transform:rotate(-6deg); box-shadow:0 6px 12px -6px var(--rc); }
+  .card .rank { width:40px; height:40px; border-radius:14px; background:color-mix(in srgb, var(--rc) 62%, #000); color:#fff; font-weight:900; font-size:19px; display:grid; place-items:center; flex:none; transform:rotate(-6deg); box-shadow:0 6px 12px -6px var(--rc); }
   .card h3 { margin:0; font-size:19px; font-weight:900; letter-spacing:-.4px; }
   .card .meta { font-size:13px; color:var(--sub); margin:2px 0 0; }
   .card .meta .time { display:inline-block; font-weight:800; color:#fff; background:var(--ink); border-radius:999px; padding:1px 9px; margin-left:2px; }
-  .card .why { margin:13px 0 12px; font-size:15px; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:16px; padding:12px 14px; position:relative; }
+  .card .same { margin:2px 0 8px; font-size:14px; font-weight:800; color:color-mix(in srgb, var(--rc) 45%, #000); }
+  .card .same.diff { color:var(--sub); font-weight:700; }
+  .card .fit { display:inline-block; margin-left:4px; font-size:13px; font-weight:800; color:#0f5f3a; background:#e3f6ea; border-radius:999px; padding:1px 9px; }
+  .lack { font-size:14px; font-weight:600; color:#7a4b00; background:#fff6df; border-radius:14px; padding:11px 14px; margin:0 0 14px; }
+  .lack[hidden] { display:none; }
+  .fail { text-align:center; padding:40px 8px; }
+  .fail p { font-size:15px; color:var(--ink); margin:0 0 16px; }
+  .empty button { display:block; margin:12px auto 0; min-height:44px; }
+  .card .why { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:10px 0 10px; font-size:15px; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:16px; padding:12px 14px; position:relative; }
   .card .why::before { content:"💬"; position:absolute; top:-12px; right:12px; font-size:18px; }
   .card .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px; }
-  .card .tag { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f2f3f7; color:#4b5168; }
-  .card .tag.hit { background:var(--rc); color:#fff; }
+  .card .tag { font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f2f3f7; color:#4b5168; }
+  .card .tag.hit { background:color-mix(in srgb, var(--rc) 14%, #fff); color:color-mix(in srgb, var(--rc) 45%, #000); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--rc) 45%, #fff); }
   .card .btns { display:flex; gap:8px; }
-  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:800; padding:12px 0; border-radius:14px; transition:transform .15s; }
+  .card .btns a { flex:1; display:flex; align-items:center; justify-content:center; min-height:46px; text-align:center; text-decoration:none; font-size:14px; font-weight:800; padding:8px 0; border-radius:14px; transition:transform .15s; }
   .card .btns a:hover { transform:translateY(-2px); }
-  .naver { background:#03c75a; color:#fff; }
+  .naver { background:#02803a; color:#fff; }
   .kakao { background:#fee500; color:#191919; }
-  .google { background:#4285f4; color:#fff; }
-  .mode { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:-6px 0 16px; font-size:12.5px; font-weight:800; color:var(--sub); }
-  .mode button { font:inherit; border:2px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; cursor:pointer; color:var(--ink); transition:transform .15s; }
+  .google { background:#1a66d2; color:#fff; }
+  .mode { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 14px; font-size:13px; font-weight:800; color:var(--sub); }
+  .mode button { font:inherit; border:2px solid var(--line); background:#fff; border-radius:999px; min-height:46px; padding:6px 14px; cursor:pointer; color:var(--ink); transition:transform .15s; }
   .mode button:hover { transform:translateY(-2px); }
   .mode button.on { border-color:var(--accent); background:var(--soft); }
   .ghost { width:100%; font:inherit; font-size:15px; font-weight:800; padding:10px; border:2px dashed var(--accent); border-radius:16px; background:#fff; color:var(--accent); cursor:pointer; margin:0 0 14px; transition:background .2s; }
@@ -163,8 +177,8 @@
   .btnrow { display:flex; gap:8px; margin:0 0 14px; }
   .btnrow .ghost { flex:1; margin:0; }
   .btnrow.below { margin:16px 0 0; }
-  .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
-  .foot { text-align:center; font-size:12px; color:var(--sub); margin-top:24px; }
+  .note { font-size:13px; color:var(--sub); margin-top:16px; line-height:1.6; }
+  .foot { text-align:center; font-size:13px; color:var(--sub); margin-top:24px; }
   .foot a { color:var(--sub); }
 
   /* 결과가 나올 때 터지는 반짝이 */
@@ -188,16 +202,16 @@
     </div>
     <h1 class="headline" id="headline">원래 어디 가려고<br>하셨어요?</h1>
     <p class="subline" id="subline">날씨 때문에 못 가게 된 곳을 골라 주세요.</p>
+    <p class="slogan" id="slogan">날씨는 바뀌어도, 분위기는 그대로</p>
     <div class="progress"><span id="prog"></span></div>
   </header>
 
   <main class="sheet">
     <!-- 1단계 -->
     <section class="step on" id="s1">
-      <button class="here" id="here"><span class="ic">📍</span><span><b>지금 내 위치에서 찾기</b><small>원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요</small></span></button>
-      <p class="here-msg" id="hereMsg" role="status"></p>
-      <div class="or" id="orTxt">또는 원래 가려던 곳 고르기</div>
       <input class="search" id="q" type="search" placeholder="장소 이름 검색 (예: 협재)" aria-label="장소 검색">
+      <button class="here" id="here"><span class="ic">📍</span><span><b>지금 내 위치 근처로 찾기</b><small>원래 장소를 모를 때, 지금 계신 곳 기준으로</small></span></button>
+      <p class="here-msg" id="hereMsg" role="status"></p>
       <div id="placeList"></div>
     </section>
 
@@ -215,10 +229,11 @@
 
     <!-- 결과 -->
     <section class="step" id="s4" aria-live="polite">
-      <div class="btnrow"><button class="ghost" id="restart">처음부터 다시</button><button class="ghost" id="prev">이전 페이지로</button></div>
       <div class="summary" id="summary"></div>
       <div class="mode" id="mode" role="group"></div>
+      <p class="lack" id="lack" role="status" hidden></p>
       <div id="cards"></div>
+      <div class="btnrow"><button class="ghost" id="prev">이전 페이지로</button><button class="ghost" id="restart">처음부터 다시</button></div>
       <p class="note" id="note"></p>
     </section>
 
@@ -231,6 +246,14 @@
 <script>
 (() => {
   const D = window.PLACES;
+  if (!D || !D.places) {
+    const en = !/^ko/i.test(navigator.language || "ko") || /lang=en/.test(location.search);
+    document.getElementById("headline").textContent = en ? "Something went wrong" : "잠깐 문제가 생겼어요";
+    document.getElementById("subline").textContent = "";
+    ["count", "lang", "prog"].forEach(id => document.getElementById(id).style.visibility = "hidden");
+    document.querySelector(".sheet").innerHTML = `<div class="fail" role="alert"><p>${en ? "Couldn't load place data. Check your connection and try again." : "장소 정보를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}</p><button class="cta" onclick="location.reload()">${en ? "Try again" : "다시 시도"}</button></div>`;
+    return;
+  }
   const EN = window.PLACES_EN || { regions: {}, tags: {}, names: {} };
   const WEATHERS = [
     { key: "비",   icon: "🌧", desc: "비가 오거나 올 예정",   phrase: "비를 맞지 않고",       title: "비 오는 날", cheer: "비가 와도 괜찮아요",
@@ -263,9 +286,14 @@
   const T = {
     ko: {
       brand: "제주 플랜B", langBtn: "EN", langAria: "English", back: "이전 단계",
-      hereB: "지금 내 위치에서 찾기", hereS: "원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요", finding: "위치를 찾는 중…",
+      hereB: "지금 내 위치 근처로 찾기", hereS: "원래 장소를 모를 때, 지금 계신 곳 기준으로", slogan: "날씨는 바뀌어도, 분위기는 그대로",
+      same: (n, tags) => `${josa(n, "과", "와")} 같은 분위기: ${tags}`, diff: "분위기는 다르지만 가까운 곳", nearHere: "지금 계신 곳에서 가까운 곳",
+      fit: c => `${c}에 맞아요`, clear: "검색어 지우기",
+      lackFit: (n, c) => n ? `가까운 곳에 ${c}에 맞는 곳이 적어요. 3곳 중 ${n}곳만 맞아요.` : `가까운 곳에 ${c}에 맞는 곳이 없어, 분위기와 거리로 골랐어요.`,
+      lackMood: n => `가까운 곳에 ${josa(n, "과", "와")} 분위기가 같은 장소가 적어, 날씨를 피할 수 있는 가까운 곳을 함께 골랐어요.`,
+      failMsg: "장소 정보를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.", retry: "다시 시도", finding: "위치를 찾는 중…",
       hereName: "지금 계신 곳", myLoc: "내 위치",
-      or: "또는 원래 가려던 곳 고르기", searchPh: "장소 이름 검색 (예: 협재)", searchAria: "장소 검색",
+      searchPh: "장소 이름 검색 (예: 협재)", searchAria: "장소 검색",
       empty: k => `"${k}"에 맞는 장소가 없어요. 다른 이름으로 찾아 보세요.`,
       noGeo: "이 브라우저에서는 위치를 쓸 수 없어요. 아래에서 장소를 골라 주세요.",
       outJeju: "지금 제주 밖에 계신 것 같아요. 아래에서 원래 가려던 곳을 골라 주세요.",
@@ -286,9 +314,14 @@
     },
     en: {
       brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
-      hereB: "Find places near me", hereS: "Instead of your original plan, find places close to where you are now", finding: "Finding your location…",
+      hereB: "Search near my location", hereS: "If you have no original plan, use where you are now", slogan: "Weather changes. The mood stays.",
+      same: (n, tags) => `Same mood as ${n}: ${tags}`, diff: "Different mood, but close by", nearHere: "Close to where you are",
+      fit: c => `Good for ${c}`, clear: "Clear search",
+      lackFit: (n, c) => n ? `Few places nearby suit ${c}: only ${n} of 3 do.` : `No places nearby suit ${c}, so these were picked by mood and distance.`,
+      lackMood: n => `Few places nearby share the mood of ${n}, so we also picked close places that keep you out of the weather.`,
+      failMsg: "Couldn't load place data. Check your connection and try again.", retry: "Try again", finding: "Finding your location…",
       hereName: "Your location", myLoc: "My location",
-      or: "or pick where you planned to go", searchPh: "Search places (e.g. Hyeopjae)", searchAria: "Search places",
+      searchPh: "Search places (e.g. Hyeopjae)", searchAria: "Search places",
       empty: k => `No places match "${k}". Try another name.`,
       noGeo: "Location isn't available in this browser. Pick a place below.",
       outJeju: "It looks like you're outside Jeju. Pick the place you planned to visit below.",
@@ -465,6 +498,8 @@
     $("count").textContent = step <= 3 ? `${step} / 3` : t("count4");
     $("prog").style.width = (step <= 3 ? (step - 1) / 3 * 100 + 15 : 100) + "%";
     $("back").hidden = step === 1;
+    $("slogan").hidden = step !== 1;
+    document.body.classList.toggle("s4", step === 4);
     if (step === 1 && !state.weather) setWeather("");
     if (step === 4) renderResult();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -484,10 +519,11 @@
         `<button class="pl${o.id === state.origin ? " sel" : ""}" style="${rc(r)}" data-id="${o.id}"><span class="em" aria-hidden="true">${TAG_EMOJI[o.tags[0]] || "📍"}</span><b>${esc(nm(o))}</b><small>${esc(o.tags.map(tg).join(" · "))}</small></button>`
       ).join("") + `</div>`;
     }).join("");
-    $("placeList").innerHTML = html || `<p class="empty">${esc(t("empty", k))}</p>`;
+    $("placeList").innerHTML = html || `<div class="empty"><p>${esc(t("empty", k))}</p><button class="ghost" id="clearQ">${esc(t("clear"))}</button></div>`;
   }
   $("q").addEventListener("input", e => renderPlaces(e.target.value));
   $("placeList").addEventListener("click", e => {
+    if (e.target.id === "clearQ") { $("q").value = ""; renderPlaces(); $("q").focus(); return; }
     const b = e.target.closest(".pl"); if (!b) return;
     state.origin = b.dataset.id; renderPlaces($("q").value);
     setTimeout(() => go(2), 180);
@@ -550,21 +586,30 @@
       `<button data-to="3">${c ? c.icon + " " + esc(c.label) : "🙂 " + esc(t("compAny"))}</button>`;
     $("mode").innerHTML = `<span>${esc(t("modeLabel"))}</span>` + ["car", "bus"].map(m =>
       `<button data-m="${m}" class="${state.mode === m ? "on" : ""}" aria-pressed="${state.mode === m}">${esc(t(m))}</button>`).join("");
+    // 동행·분위기에 맞는 곳이 부족하면 알려 줘요
+    const fitN = list.filter(s => s.boosted.length).length, moodN = list.filter(s => s.shared.length).length;
+    const cLabel = c ? (lang === "en" ? c.fit : (cmOf(state.companion).label || c.label + " 여행")) : "";
+    const lackMsg = c && fitN < list.length ? t("lackFit", fitN, cLabel)
+      : !o.isHere && moodN === 0 ? t("lackMood", nm(o)) : "";
+    $("lack").textContent = lackMsg; $("lack").hidden = !lackMsg;
     $("cards").innerHTML = list.map((s, i) => {
       const q = encodeURIComponent(s.p.name);
       const gq = encodeURIComponent((EN.names[s.p.id] ? EN.names[s.p.id][0] : s.p.name) + ", Jeju");
-      const tags = s.p.tags.map(x => `<span class="tag${s.shared.includes(x) || s.boosted.includes(x) ? " hit" : ""}">${TAG_EMOJI[x] || ""} ${esc(tg(x))}</span>`).join("");
       const maps = {
         naver: `<a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">${t("naver")}</a>`,
         kakao: `<a class="kakao" href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">${t("kakao")}</a>`,
         google: `<a class="google" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">${t("google")}</a>`
       };
       const order = lang === "en" ? ["google", "naver", "kakao"] : ["naver", "kakao", "google"];
+      const same = o.isHere ? `<p class="same">${esc(t("nearHere"))}</p>`
+        : s.shared.length ? `<p class="same">${esc(t("same", nm(o), s.shared.slice(0, 3).map(tg).join(" · ")))}</p>`
+        : `<p class="same diff">${esc(t("diff"))}</p>`;
+      const fit = c && s.boosted.length ? ` <span class="fit">${esc(t("fit", cLabel))}</span>` : "";
       return `<article class="card" style="${rc(s.p.region)}">
+        ${same}
         <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(nm(s.p))}</h3>
-        <p class="meta">${esc(rg(s.p.region))} · ${esc(t("from", nm(o)))} <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span></p></div></div>
-        <p class="why">${esc(reason(o, s, state.weather, state.companion))}</p>
-        <div class="tags">${tags}</div>
+        <p class="meta">${esc(rg(s.p.region))} · <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span>${fit}</p></div></div>
+        <p class="why">${esc(introOf(s.p))}</p>
         <div class="btns">${order.map(k => maps[k]).join("")}</div>
       </article>`;
     }).join("");
@@ -586,7 +631,7 @@
     if (!$("here").disabled) $("here").querySelector("b").textContent = t("hereB");
     $("here").querySelector("small").textContent = t("hereS");
     $("hereMsg").textContent = "";
-    $("orTxt").textContent = t("or");
+    $("slogan").textContent = t("slogan");
     $("q").placeholder = t("searchPh"); $("q").setAttribute("aria-label", t("searchAria"));
     $("go").textContent = t("go"); $("restart").textContent = t("restart"); $("prev").textContent = t("prev"); $("prev2").textContent = t("prev");
     $("note").innerHTML = t("note"); $("footTxt").textContent = t("foot");
