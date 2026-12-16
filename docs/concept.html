@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 콘셉트 보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 콘셉트 보드: docs/콘셉트.md를 한 화면에 */
+  :root {
+    --sea:#1F4E79;      /* 제주 바다 남색: 제목, 기본 버튼 */
+    --tangerine:#FF8A1C;/* 감귤: 같은 분위기 강조, 핵심 행동 */
+    --basalt:#2E3338;   /* 현무암: 본문 글자 */
+    --mist:#F5F2EC;     /* 안개 미색: 바탕 */
+    --line:#E3DED4; --sub:#6B7178; --card:#fff;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font-family:Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color:var(--basalt); background:var(--mist);
+    min-height:100vh; padding:28px 32px; letter-spacing:-.2px; }
+  .board { max-width:1440px; margin:0 auto; display:grid; grid-template-columns:1fr 1.15fr 1.1fr; grid-template-rows:auto 1fr; gap:20px; }
+
+  /* 머리 */
+  header { grid-column:1 / -1; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; border-bottom:2px solid var(--basalt); padding-bottom:16px; }
+  .kicker { font-size:13px; font-weight:800; color:var(--tangerine); letter-spacing:.5px; }
+  h1 { margin:4px 0 0; font-size:38px; line-height:1.15; font-weight:900; color:var(--sea); letter-spacing:-1.2px; }
+  .lead { margin:6px 0 0; font-size:15px; color:var(--sub); }
+  .meta { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .meta span { font-size:13px; font-weight:700; padding:6px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); }
+
+  section { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 22px; display:flex; flex-direction:column; gap:16px; }
+  h2 { margin:0; font-size:14px; font-weight:800; color:var(--sub); letter-spacing:.3px; }
+  h2 b { color:var(--basalt); font-size:17px; margin-right:6px; }
+  .tiny { font-size:12px; color:var(--sub); line-height:1.55; margin:0; }
+
+  /* 색 */
+  .swatches { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sw { border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .sw .chip { height:74px; display:flex; align-items:flex-end; padding:8px 10px; font-size:12px; font-weight:800; }
+  .sw .info { padding:8px 10px 10px; }
+  .sw b { display:block; font-size:14px; }
+  .sw code { font-size:12px; color:var(--sub); font-family:Consolas, monospace; }
+  .sw p { margin:4px 0 0; font-size:12px; color:var(--sub); line-height:1.45; }
+  .wxstrip { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .wxstrip div { border-radius:10px; height:40px; color:#fff; font-size:11.5px; font-weight:800; display:grid; place-items:center; text-align:center; line-height:1.15; }
+
+  /* 버튼 */
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .label { font-size:12px; font-weight:700; color:var(--sub); width:100%; margin-bottom:-2px; }
+  .btn { font:inherit; font-size:15px; font-weight:800; border-radius:14px; padding:13px 18px; border:0; cursor:pointer; }
+  .btn.primary { background:var(--sea); color:#fff; flex:1; }
+  .btn.ghost { background:#fff; color:var(--sea); border:1.5px solid var(--sea); flex:1; }
+  .btn.cta { background:var(--tangerine); color:#fff; width:100%; box-shadow:0 6px 14px -8px var(--tangerine); }
+  .seg { display:flex; background:var(--mist); border-radius:12px; padding:4px; gap:4px; }
+  .seg button { font:inherit; font-size:13.5px; font-weight:700; border:0; background:transparent; padding:8px 14px; border-radius:9px; color:var(--sub); cursor:pointer; }
+  .seg button.on { background:#fff; color:var(--sea); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .pick { font:inherit; font-size:14px; font-weight:700; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:9px 14px; cursor:pointer; }
+  .pick.sel { border-color:var(--sea); background:#EAF1F8; color:var(--sea); }
+
+  /* 카드 */
+  .card { border:1px solid var(--line); border-radius:16px; padding:14px 16px; background:#fff; box-shadow:0 6px 16px -12px rgba(31,78,121,.5); }
+  .same { display:inline-flex; gap:6px; align-items:center; font-size:12.5px; font-weight:800; color:#B35A00; background:#FFF1E2; border-radius:8px; padding:5px 9px; }
+  .same i { font-style:normal; color:var(--tangerine); }
+  .card h3 { margin:10px 0 2px; font-size:19px; font-weight:900; }
+  .card .info { font-size:13px; color:var(--sub); display:flex; gap:10px; align-items:center; }
+  .card .time { font-weight:800; color:var(--sea); background:#EAF1F8; border-radius:8px; padding:3px 8px; }
+  .card .one { margin:8px 0 0; font-size:13.5px; }
+  .card .maps { display:flex; gap:6px; margin-top:10px; }
+  .card .maps span { font-size:12px; font-weight:700; border:1px solid var(--line); border-radius:8px; padding:5px 10px; color:var(--sub); }
+  .card.mini { padding:10px 14px; box-shadow:none; }
+  .card.mini h3 { font-size:16px; margin-top:6px; }
+
+  /* 문구 */
+  .copy { display:flex; flex-direction:column; gap:10px; }
+  .pair { border-radius:14px; border:1px solid var(--line); overflow:hidden; }
+  .pair .ctx { font-size:12px; font-weight:800; color:var(--sub); padding:7px 12px; background:var(--mist); }
+  .pair .before { padding:8px 12px; font-size:13px; color:#9AA0A6; text-decoration:line-through; text-decoration-color:#C9C4BA; }
+  .pair .after { padding:8px 12px 10px; font-size:15.5px; font-weight:800; color:var(--sea); border-top:1px dashed var(--line); }
+  .rules { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .rules div { border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.55; }
+  .rules .do { background:#EAF1F8; }
+  .rules .dont { background:#F7EEEE; }
+  .rules b { display:block; font-size:13px; margin-bottom:2px; }
+  .rules ul { margin:0; padding-left:16px; }
+
+  @media (max-width:1100px) { .board { grid-template-columns:1fr; } header { flex-direction:column; align-items:flex-start; } .meta { justify-content:flex-start; } }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header>
+    <div>
+      <div class="kicker">제주 플랜B · 콘셉트 보드</div>
+      <h1>날씨는 바뀌어도, 분위기는 그대로</h1>
+      <p class="lead">날씨 때문에 못 가게 된 곳에서 기대한 분위기를, 가까운 대안으로 이어 준다.</p>
+    </div>
+    <div class="meta">
+      <span>말투: 간결한 안내원</span>
+      <span>공동 타깃: 윤서진 + 오하린</span>
+      <span>첫 버전: S1~S4</span>
+    </div>
+  </header>
+
+  <!-- 1. 색 -->
+  <section>
+    <h2><b>색</b>바탕은 차분하게, 날씨 색은 배경에만</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:var(--sea);color:#fff">제주 바다</div>
+        <div class="info"><b>바다 남색</b><code>#1F4E79</code><p>제목, 기본 버튼, 이동 시간</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--tangerine);color:#fff">감귤</div>
+        <div class="info"><b>감귤 주황</b><code>#FF8A1C</code><p>같은 분위기 태그, 대안 찾기 버튼</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--basalt);color:#fff">현무암</div>
+        <div class="info"><b>현무암 먹색</b><code>#2E3338</code><p>본문 글자</p></div></div>
+      <div class="sw"><div class="chip" style="background:var(--mist);color:var(--basalt);border-bottom:1px solid var(--line)">안개</div>
+        <div class="info"><b>안개 미색</b><code>#F5F2EC</code><p>화면 바탕, 칸 구분</p></div></div>
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:6px">날씨 색 (유지): 고른 날씨에 따라 화면 위쪽 배경만 바뀜</div>
+      <div class="wxstrip">
+        <div style="background:linear-gradient(150deg,#3a47d5,#00b4ff)">비</div>
+        <div style="background:linear-gradient(150deg,#00a88f,#5ee7c0)">강풍</div>
+        <div style="background:linear-gradient(150deg,#a18cd1,#f5a3d8)">안개</div>
+        <div style="background:linear-gradient(150deg,#ff4e50,#ffb72b)">폭염</div>
+        <div style="background:linear-gradient(150deg,#4f74b0,#9cc9ff)">폭설</div>
+        <div style="background:linear-gradient(150deg,#a87a30,#dcbb6a)">황사·<br>미세먼지</div>
+      </div>
+    </div>
+    <p class="tiny">튀는 효과·반짝이·이모지는 줄이고, 날씨에 반응하는 배경은 서비스의 개성이라 남긴다.</p>
+  </section>
+
+  <!-- 2. 버튼과 카드 -->
+  <section>
+    <h2><b>버튼 · 카드</b>할 일은 하나씩, 카드 맨 위엔 같은 분위기</h2>
+    <div class="row">
+      <div class="label">핵심 행동 (S3 화면 아래 고정)</div>
+      <button class="btn cta">대안 찾기</button>
+    </div>
+    <div class="row">
+      <div class="label">기본 · 보조</div>
+      <button class="btn primary">처음부터 다시</button><button class="btn ghost">이전 페이지로</button>
+    </div>
+    <div class="row">
+      <div class="label">선택 · 전환</div>
+      <button class="pick sel">아이 동반</button><button class="pick">커플</button><button class="pick">혼자</button>
+      <div class="seg" style="margin-left:auto"><button class="on">차·택시</button><button>버스</button></div>
+    </div>
+    <div class="label" style="margin-top:2px">결과 카드 (S4): 협재 해변 · 비 오는 날</div>
+    <article class="card">
+      <span class="same">협재 해변과 같은 분위기 <i>●</i> 바다 · 풍경</span>
+      <h3>협재 수우동</h3>
+      <div class="info"><span>제주시 서부 · 실내</span><span class="time">차로 5분</span></div>
+      <p class="one">협재 해변 바로 옆, 비양도가 보이는 우동집</p>
+      <div class="maps"><span>네이버 지도</span><span>카카오맵</span><span>구글 지도</span></div>
+    </article>
+    <article class="card mini">
+      <span class="same">협재 해변과 같은 분위기 <i>●</i> 바다 · 풍경</span>
+      <h3>하이엔드 제주 <span style="font-size:13px;font-weight:700;color:var(--sea)">· 차로 15분</span></h3>
+    </article>
+  </section>
+
+  <!-- 3. 안내 문구 -->
+  <section>
+    <h2><b>안내 문구</b>짧게, 바로 읽히게</h2>
+    <div class="copy">
+      <div class="pair"><div class="ctx">결과 제목</div>
+        <div class="before">비 오는 날 협재 해변 대신 ✨</div>
+        <div class="after">비 오는 날, 협재 해변의 분위기 그대로</div></div>
+      <div class="pair"><div class="ctx">추천 이유</div>
+        <div class="before">협재 해변에서 바다 풍경과 탁 트인 풍경을 기대하셨다면, 비를 맞지 않고 비슷한 느낌을 이어 갈 수 있는 곳이에요.</div>
+        <div class="after">같은 분위기: 바다 · 풍경 / 실내 · 차로 5분</div></div>
+      <div class="pair"><div class="ctx">결과 안내</div>
+        <div class="before">가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!</div>
+        <div class="after">분위기가 같은 곳 3곳, 가까운 순</div></div>
+      <div class="pair"><div class="ctx">내 위치로 찾기 (S1)</div>
+        <div class="after">가까운 곳 위주, 분위기 비교 없음</div></div>
+    </div>
+    <div class="rules">
+      <div class="do"><b>이렇게</b><ul><li>한 문장에 한 정보</li><li>태그와 숫자로 근거 보이기</li><li>영어로 옮기기 쉬운 말</li></ul></div>
+      <div class="dont"><b>하지 않기</b><ul><li>분위기 점수(%) 표시</li><li>광고 사진</li><li>느낌표·이모지 남발</li></ul></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
