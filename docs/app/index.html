@@ -2,106 +2,175 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f80b7">
 <title>제주 플랜B</title>
 <style>
   :root {
-    --navy:#0b3a5b; --accent:#0f6fa8; --sea:#e6f2f8; --ink:#1f2937; --sub:#6b7280;
-    --line:#e5e7eb; --bg:#f3f6f9; --chip:#ffffff; --on:#0f6fa8; --warm:#ffd166;
+    --sky1:#2f80b7; --sky2:#9fd3ea; --hdr:#ffffff; --hdr-sub:rgba(255,255,255,.85);
+    --accent:#f28c28; --accent-ink:#ffffff; --soft:#fff4e8;
+    --ink:#1b2430; --sub:#6b7280; --line:#e6e8ec; --sheet:rgba(255,255,255,.97);
   }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.6; }
-  .wrap { max-width:480px; margin:0 auto; min-height:100vh; background:#fff; box-shadow:0 0 24px rgba(0,0,0,.05); }
-  header { background:linear-gradient(160deg,#0b3a5b 0%,#0f6fa8 100%); color:#fff; padding:28px 22px 24px; }
-  header h1 { margin:0; font-size:26px; letter-spacing:-.5px; }
-  header p { margin:6px 0 0; font-size:14px; opacity:.88; }
-  main { padding:22px; }
-  .step { margin-bottom:22px; }
-  .step label, .step .lbl { display:block; font-weight:700; font-size:15px; margin-bottom:8px; }
-  .step .opt { font-weight:400; color:var(--sub); font-size:13px; margin-left:4px; }
-  select { width:100%; font:inherit; font-size:16px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); appearance:none;
-    background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);
-    background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px; background-repeat:no-repeat; }
-  select:focus { outline:none; border-color:var(--accent); }
-  .origin-intro { margin:8px 2px 0; font-size:13px; color:var(--sub); min-height:20px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { font:inherit; font-size:15px; padding:9px 16px; border:1.5px solid var(--line); border-radius:999px; background:var(--chip); color:var(--ink); cursor:pointer; }
-  .chip:hover { border-color:#9ca3af; }
-  .chip[aria-pressed="true"] { background:var(--on); border-color:var(--on); color:#fff; font-weight:700; }
-  .go { width:100%; font:inherit; font-size:17px; font-weight:700; padding:15px; border:0; border-radius:14px; background:var(--navy); color:#fff; cursor:pointer; margin-top:4px; }
-  .go:disabled { background:#cbd5e1; cursor:not-allowed; }
-  .msg { font-size:13px; color:#b45309; margin-top:8px; min-height:18px; }
+  body[data-weather="비"]   { --sky1:#18222f; --sky2:#41576c; --accent:#4f8fd6; --soft:#eaf2fb; }
+  body[data-weather="강풍"] { --sky1:#1f4249; --sky2:#6f9b9c; --accent:#2a9d8f; --soft:#e7f5f3; }
+  body[data-weather="안개"] { --sky1:#8a96a3; --sky2:#d5dbe1; --accent:#5b6b7c; --soft:#eef1f4; --hdr:#1f2a36; --hdr-sub:rgba(31,42,54,.75); }
+  body[data-weather="폭염"] { --sky1:#e8692c; --sky2:#f7c948; --accent:#e8692c; --soft:#fff0e6; }
 
-  #result { display:none; }
-  .rhead { padding:4px 0 14px; }
-  .rhead .eyebrow { font-size:13px; color:var(--accent); font-weight:700; }
-  .rhead h2 { margin:2px 0 0; font-size:21px; letter-spacing:-.3px; }
-  .card { border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; margin-bottom:14px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-  .card .top { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-  .card .rank { font-size:12px; font-weight:800; color:#fff; background:var(--accent); border-radius:6px; padding:1px 7px; }
-  .card h3 { margin:0; font-size:18px; }
-  .card .meta { font-size:13px; color:var(--sub); margin-top:3px; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; color:var(--ink); line-height:1.55;
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 100%) fixed; transition:background .8s ease;
+    min-height:100vh;
+  }
+  #sky { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .app { position:relative; z-index:1; max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* 상단 */
+  .top { padding:22px 22px 18px; color:var(--hdr); transition:color .6s; }
+  .bar { display:flex; align-items:center; gap:10px; min-height:36px; }
+  .back { width:36px; height:36px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:var(--hdr); font-size:18px; cursor:pointer; display:grid; place-items:center; }
+  body[data-weather="안개"] .back { background:rgba(31,42,54,.1); }
+  .back[hidden] { display:none; }
+  .brand { font-weight:800; font-size:17px; letter-spacing:-.3px; }
+  .count { margin-left:auto; font-size:13px; font-weight:700; color:var(--hdr-sub); }
+  .headline { margin:18px 0 0; font-size:25px; line-height:1.35; letter-spacing:-.6px; font-weight:800; }
+  .subline { margin:6px 0 0; font-size:14px; color:var(--hdr-sub); }
+  .progress { height:4px; border-radius:4px; background:rgba(255,255,255,.25); margin-top:16px; overflow:hidden; }
+  body[data-weather="안개"] .progress { background:rgba(31,42,54,.12); }
+  .progress span { display:block; height:100%; width:0; background:var(--hdr); border-radius:4px; transition:width .45s ease; }
+
+  /* 시트 */
+  .sheet { flex:1; background:var(--sheet); border-radius:26px 26px 0 0; padding:24px 20px 32px; box-shadow:0 -8px 30px rgba(0,0,0,.12); }
+  .step { display:none; animation:rise .35s ease; }
+  .step.on { display:block; }
+  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  /* 1단계: 장소 */
+  .search { width:100%; font:inherit; font-size:16px; padding:13px 16px 13px 42px; border:1.5px solid var(--line); border-radius:14px; outline:none;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 15px 50%; }
+  .search:focus { border-color:var(--accent); }
+  .group-title { font-size:12.5px; font-weight:800; color:var(--sub); margin:18px 2px 8px; letter-spacing:.2px; }
+  .places { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pl { text-align:left; font:inherit; border:1.5px solid var(--line); background:#fff; border-radius:14px; padding:11px 12px; cursor:pointer; transition:border-color .15s, transform .1s; }
+  .pl:hover { border-color:#c7cbd1; }
+  .pl:active { transform:scale(.98); }
+  .pl b { display:block; font-size:15px; }
+  .pl small { display:block; font-size:12px; color:var(--sub); margin-top:2px; }
+  .pl.sel { border-color:var(--accent); background:var(--soft); }
+  .empty { color:var(--sub); font-size:14px; padding:20px 4px; }
+  .here { width:100%; display:flex; align-items:center; gap:12px; text-align:left; font:inherit; border:0; border-radius:16px; padding:14px 16px; margin-bottom:14px; cursor:pointer;
+    background:var(--soft); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--accent); transition:background .6s; }
+  .here .ic { font-size:26px; }
+  .here b { display:block; font-size:16px; }
+  .here small { display:block; font-size:12.5px; color:var(--sub); }
+  .here:disabled { opacity:.6; cursor:progress; }
+  .here-msg { font-size:13px; color:#b45309; margin:-6px 2px 12px; }
+  .here-msg:empty { display:none; }
+  .or { display:flex; align-items:center; gap:10px; color:var(--sub); font-size:12.5px; margin:2px 0 12px; }
+  .or::before, .or::after { content:""; flex:1; height:1px; background:var(--line); }
+
+  /* 2단계: 날씨 */
+  .wx { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .wt { position:relative; overflow:hidden; font:inherit; text-align:left; border:0; border-radius:20px; padding:18px 16px 16px; min-height:128px; cursor:pointer; color:#fff; transition:transform .12s, box-shadow .2s; }
+  .wt:active { transform:scale(.98); }
+  .wt .ic { font-size:34px; line-height:1; }
+  .wt b { display:block; font-size:19px; margin-top:12px; }
+  .wt small { display:block; font-size:12.5px; opacity:.9; margin-top:2px; }
+  .wt[data-k="비"]   { background:linear-gradient(160deg,#22303f,#4a6680); }
+  .wt[data-k="강풍"] { background:linear-gradient(160deg,#1f4249,#5f9293); }
+  .wt[data-k="안개"] { background:linear-gradient(160deg,#7d8995,#b9c2cb); }
+  .wt[data-k="폭염"] { background:linear-gradient(160deg,#e8692c,#f5b43c); }
+  .wt.sel { box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--accent); }
+
+  /* 3단계: 동행 */
+  .cm { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ct { font:inherit; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:14px; cursor:pointer; }
+  .ct .ic { font-size:24px; }
+  .ct b { display:block; font-size:16px; margin-top:6px; }
+  .ct small { display:block; font-size:12px; color:var(--sub); }
+  .ct.sel { border-color:var(--accent); background:var(--soft); }
+  .ct.wide { grid-column:1 / -1; display:flex; align-items:center; gap:10px; }
+  .ct.wide b { margin:0; }
+
+  .cta { width:100%; font:inherit; font-size:17px; font-weight:800; padding:16px; border:0; border-radius:16px; background:var(--accent); color:var(--accent-ink); cursor:pointer; margin-top:20px; transition:background .6s, opacity .2s; }
+  .cta:disabled { opacity:.35; cursor:not-allowed; }
+
+  /* 결과 */
+  .summary { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .summary button { font:inherit; font-size:13px; padding:6px 12px; border-radius:999px; border:1.5px solid var(--line); background:#fff; cursor:pointer; }
+  .summary button::after { content:" ✎"; color:var(--sub); }
+  .card { border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:14px; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.04); animation:rise .4s ease both; }
+  .card:nth-child(2) { animation-delay:.08s; } .card:nth-child(3) { animation-delay:.16s; }
+  .card .top2 { display:flex; align-items:center; gap:10px; }
+  .card .rank { width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:14px; display:grid; place-items:center; flex:none; transition:background .6s; }
+  .card h3 { margin:0; font-size:18px; letter-spacing:-.3px; }
+  .card .meta { font-size:13px; color:var(--sub); margin:6px 0 0; }
   .card .meta b { color:var(--ink); }
-  .card .why { margin:10px 0 10px; font-size:15px; background:var(--sea); border-radius:10px; padding:10px 12px; }
-  .card .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
-  .card .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:#f3f4f6; color:#374151; }
-  .card .tag.hit { background:#fff4d6; color:#8a5a00; font-weight:700; }
+  .card .why { margin:12px 0; font-size:15px; background:var(--soft); border-radius:12px; padding:11px 13px; transition:background .6s; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
+  .card .tag { font-size:12px; padding:2px 9px; border-radius:999px; background:#f3f4f6; color:#4b5563; }
+  .card .tag.hit { background:var(--accent); color:#fff; }
   .card .btns { display:flex; gap:8px; }
-  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:700; padding:10px 0; border-radius:10px; }
+  .card .btns a { flex:1; text-align:center; text-decoration:none; font-size:14px; font-weight:700; padding:11px 0; border-radius:12px; }
   .naver { background:#03c75a; color:#fff; }
   .kakao { background:#fee500; color:#191919; }
-  .again { width:100%; font:inherit; font-size:15px; padding:12px; border:1.5px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; margin-top:4px; }
+  .ghost { width:100%; font:inherit; font-size:15px; font-weight:700; padding:13px; border:1.5px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; margin-top:6px; }
   .note { font-size:12px; color:var(--sub); margin-top:16px; line-height:1.6; }
-  footer { padding:0 22px 26px; font-size:12px; color:var(--sub); }
-  footer a { color:var(--accent); }
+  .foot { text-align:center; font-size:12px; color:var(--sub); margin-top:22px; }
+  .foot a { color:var(--sub); }
+
+  @media (prefers-reduced-motion: reduce) { .step, .card { animation:none; } body, .cta, .rank, .why { transition:none; } }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>제주 플랜B</h1>
-    <p>날씨 때문에 일정이 틀어졌나요? 비슷한 느낌의 대안을 찾아 드려요.</p>
+<body data-weather="">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <div class="bar">
+      <button class="back" id="back" aria-label="이전 단계" hidden>←</button>
+      <span class="brand">제주 플랜B</span>
+      <span class="count" id="count">1 / 3</span>
+    </div>
+    <h1 class="headline" id="headline">원래 어디 가려고<br>하셨어요?</h1>
+    <p class="subline" id="subline">날씨 때문에 못 가게 된 곳을 골라 주세요.</p>
+    <div class="progress"><span id="prog"></span></div>
   </header>
 
-  <main>
-    <section id="form">
-      <div class="step">
-        <label for="origin">원래 가려던 곳</label>
-        <select id="origin"></select>
-        <p class="origin-intro" id="originIntro"></p>
-      </div>
-
-      <div class="step">
-        <span class="lbl">지금 날씨</span>
-        <div class="chips" id="weather" role="group" aria-label="지금 날씨"></div>
-      </div>
-
-      <div class="step">
-        <span class="lbl">누구와 여행 중인가요? <span class="opt">(선택)</span></span>
-        <div class="chips" id="companion" role="group" aria-label="동행"></div>
-      </div>
-
-      <button class="go" id="go" disabled>대안 찾기</button>
-      <p class="msg" id="msg"></p>
+  <main class="sheet">
+    <!-- 1단계 -->
+    <section class="step on" id="s1">
+      <button class="here" id="here"><span class="ic">📍</span><span><b>지금 내 위치에서 찾기</b><small>원래 장소 대신, 지금 계신 곳에서 가까운 곳을 찾아요</small></span></button>
+      <p class="here-msg" id="hereMsg" role="status"></p>
+      <div class="or">또는 원래 가려던 곳 고르기</div>
+      <input class="search" id="q" type="search" placeholder="장소 이름 검색 (예: 협재)" aria-label="장소 검색">
+      <div id="placeList"></div>
     </section>
 
-    <section id="result" aria-live="polite">
-      <div class="rhead">
-        <div class="eyebrow" id="rEyebrow"></div>
-        <h2 id="rTitle"></h2>
-      </div>
+    <!-- 2단계 -->
+    <section class="step" id="s2">
+      <div class="wx" id="wx"></div>
+    </section>
+
+    <!-- 3단계 -->
+    <section class="step" id="s3">
+      <div class="cm" id="cm"></div>
+      <button class="cta" id="go">대안 찾기</button>
+    </section>
+
+    <!-- 결과 -->
+    <section class="step" id="s4" aria-live="polite">
+      <div class="summary" id="summary"></div>
       <div id="cards"></div>
-      <button class="again" id="again">조건 바꿔서 다시 찾기</button>
+      <button class="ghost" id="restart">처음부터 다시</button>
       <p class="note">
-        이동 시간은 직선거리로 계산한 대략값이에요. 운영 시간과 휴관일은 방문 전에 지도 앱에서 확인해 주세요.<br>
-        지금 추천 문구는 규칙으로 만든 문구이며, AI 추천 문구는 다음 단계에서 연결할 예정이에요.
+        이동 시간은 직선거리로 계산한 대략값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>
+        추천 문구는 지금은 규칙으로 만들고, AI 문구는 다음 단계에서 연결할 예정이에요.
       </p>
     </section>
-  </main>
 
-  <footer>
-    장소 30곳 · 원래 일정 20곳 기준 · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a>
-  </footer>
+    <p class="foot">대안 장소 30곳 · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
+  </main>
 </div>
 
 <script src="places.js"></script>
@@ -109,19 +178,18 @@
 (() => {
   const D = window.PLACES;
   const WEATHERS = [
-    { key: "비",   icon: "🌧", phrase: "비를 맞지 않고" },
-    { key: "강풍", icon: "💨", phrase: "바람 걱정 없이" },
-    { key: "안개", icon: "🌫", phrase: "안개로 시야가 흐려도" },
-    { key: "폭염", icon: "☀", phrase: "더위를 피해 시원하게" }
+    { key: "비",   icon: "🌧", desc: "비가 오거나 올 예정",   phrase: "비를 맞지 않고",       title: "비 오는 날", cheer: "비가 와도 괜찮아요" },
+    { key: "강풍", icon: "💨", desc: "바람이 세거나 배가 결항", phrase: "바람 걱정 없이",       title: "바람 부는 날", cheer: "바람이 불어도 괜찮아요" },
+    { key: "안개", icon: "🌫", desc: "앞이 잘 안 보여요",     phrase: "안개로 시야가 흐려도", title: "안개 낀 날", cheer: "안개가 껴도 괜찮아요" },
+    { key: "폭염", icon: "☀️", desc: "너무 더워서 밖은 무리", phrase: "더위를 피해 시원하게", title: "무더운 날", cheer: "더워도 괜찮아요" }
   ];
   const COMPANIONS = [
-    { key: "혼자",   boost: ["조용함", "책", "예술", "카페"] },
-    { key: "커플",   boost: ["감성", "카페", "사진", "예술", "바다"] },
-    { key: "아이",   label: "아이 동반",   boost: ["아이", "체험"] },
-    { key: "부모님", label: "부모님 동반", boost: ["조용함", "역사", "맛집", "식물"] },
-    { key: "단체",   boost: ["체험", "맛집", "시장"] }
+    { key: "혼자",   icon: "🚶", desc: "조용히 머물 곳",   boost: ["조용함", "책", "예술", "카페"] },
+    { key: "커플",   icon: "💑", desc: "분위기 있는 곳",   boost: ["감성", "카페", "사진", "예술", "바다"] },
+    { key: "아이",   icon: "🧒", label: "아이 동반",   desc: "아이가 즐길 곳", boost: ["아이", "체험"] },
+    { key: "부모님", icon: "👵", label: "부모님 동반", desc: "편하게 둘러볼 곳", boost: ["조용함", "역사", "맛집", "식물"] },
+    { key: "단체",   icon: "👥", desc: "여럿이 함께",     boost: ["체험", "맛집", "시장"] }
   ];
-  // 원래 장소 태그를 비슷한 태그로 넓혀서 비교합니다 (예: 숲 → 자연·산책)
   const EXPAND = {
     "숲": ["숲", "자연", "산책"], "오름": ["오름", "풍경", "자연"], "산": ["산", "자연", "체험"],
     "정원": ["정원", "식물", "사진"], "식물": ["식물", "정원", "자연"]
@@ -133,13 +201,14 @@
   };
 
   const $ = id => document.getElementById(id);
-  const state = { origin: "", weather: "", companion: "" };
-
-  // 받침 여부로 조사 고르기
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const state = { origin: "", weather: "", companion: "", step: 1 };
   const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
   const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
+  const wxOf = k => WEATHERS.find(x => x.key === k);
+  const cmOf = k => COMPANIONS.find(x => x.key === k);
 
-  // 직선거리(km) → 차로 걸리는 대략 시간(분)
+  // ---------- 추천 로직 (규칙) ----------
   function minutes(a, b) {
     const R = 6371, rad = x => x * Math.PI / 180;
     const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
@@ -147,60 +216,146 @@
     const km = 2 * R * Math.asin(Math.sqrt(h));
     return Math.max(5, Math.round(km * 1.3 / 40 * 60 / 5) * 5); // 도로 굴곡 1.3배, 평균 40km/h, 5분 단위
   }
-
   function recommend(originId, weather, companion) {
-    const o = D.origins.find(x => x.id === originId);
+    const o = originId === "here" ? state.here : D.origins.find(x => x.id === originId);
     const want = new Set(o.tags.flatMap(t => EXPAND[t] || [t]));
-    const boost = (COMPANIONS.find(c => c.key === companion) || { boost: [] }).boost;
-    const scored = D.places
-      .filter(p => p.weather.includes(weather))
-      .map(p => {
-        const min = minutes(o, p);
-        const shared = p.tags.filter(t => want.has(t));
-        const boosted = p.tags.filter(t => boost.includes(t));
-        // 분위기가 겹칠수록 +, 동행에 맞을수록 +, 같은 권역이면 +, 멀수록 - (설문 1위 요구: 가까운 대안)
-        const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
-        return { p, min, shared, boosted, score };
-      });
-    // 40분 안쪽을 우선, 부족하면 1시간, 그래도 부족하면 전체에서
+    const boost = (cmOf(companion) || { boost: [] }).boost;
+    const scored = D.places.filter(p => p.weather.includes(weather)).map(p => {
+      const min = minutes(o, p);
+      const shared = p.tags.filter(t => want.has(t));
+      const boosted = p.tags.filter(t => boost.includes(t));
+      // 분위기가 겹칠수록 +, 동행에 맞을수록 +, 같은 권역이면 +, 멀수록 - (설문 1위 요구: 가까운 대안)
+      const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
+      return { p, min, shared, boosted, score };
+    });
     let pool = scored.filter(s => s.min <= 40);
     if (pool.length < 3) pool = scored.filter(s => s.min <= 60);
     if (pool.length < 3) pool = scored;
     const top = pool.sort((a, b) => b.score - a.score).slice(0, 3);
     return { o, list: top.sort((a, b) => a.min - b.min) };
   }
-
   function reason(o, s, weather, companion) {
-    const w = WEATHERS.find(x => x.key === weather).phrase;
+    const w = wxOf(weather).phrase;
     const words = s.shared.map(t => PHRASE[t]).filter(Boolean).slice(0, 2);
     let first;
-    if (words.length) {
+    if (o.isHere) {
+      first = s.min <= 15 ? `지금 계신 곳에서 가까워서, ${w} 바로 들를 수 있는 곳이에요.`
+                          : `지금 계신 곳에서 조금 이동해야 하지만, ${w} 시간을 보내기 좋은 곳이에요.`;
+    } else if (words.length) {
       const joined = words.length === 2 ? josa(words[0], "과", "와") + " " + words[1] : words[0];
-      first = `${josa(o.name, "에서", "에서")} ${josa(joined, "을", "를")} 기대하셨다면, ${w} 비슷한 느낌을 이어 갈 수 있는 곳이에요.`;
+      first = `${o.name}에서 ${josa(joined, "을", "를")} 기대하셨다면, ${w} 비슷한 느낌을 이어 갈 수 있는 곳이에요.`;
     } else {
       first = `${josa(o.name, "과는", "와는")} 분위기가 다르지만, 가까운 곳에서 ${w} 시간을 보낼 수 있어요.`;
     }
     let tail = s.p.intro + ".";
-    if (companion && s.boosted.length) {
-      const c = COMPANIONS.find(x => x.key === companion);
-      tail += ` ${c.label || c.key + " 여행"}에도 잘 맞아요.`;
-    }
+    if (companion && s.boosted.length) { const c = cmOf(companion); tail += ` ${c.label || c.key + " 여행"}에도 잘 맞아요.`; }
     return first + " " + tail;
   }
 
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // ---------- 단계 이동 ----------
+  const HEAD = {
+    1: () => ["원래 어디 가려고<br>하셨어요?", "날씨 때문에 못 가게 된 곳을 골라 주세요."],
+    2: () => [`${esc(origin().name)},<br>지금 날씨는 어때요?`, "날씨에 맞는 곳만 골라 드릴게요."],
+    3: () => ["누구와<br>여행 중인가요?", `${wxOf(state.weather).cheer}. 동행에 맞춰 골라 드릴게요.`],
+    4: () => [state.origin === "here" ? `${wxOf(state.weather).title}<br>지금 계신 곳 근처` : `${wxOf(state.weather).title}<br>${esc(origin().name)} 대신`, "가까운 순서로 3곳을 골랐어요."]
+  };
+  const origin = () => state.origin === "here" ? state.here : D.origins.find(x => x.id === state.origin);
 
-  function render() {
+  // 내 위치: 제주 안인지 확인하고, 가장 가까운 장소의 권역을 내 권역으로 씁니다
+  const inJeju = (lat, lng) => lat > 33.1 && lat < 33.6 && lng > 126.1 && lng < 127.0;
+  $("here").onclick = () => {
+    const msg = $("hereMsg"), btn = $("here");
+    if (!navigator.geolocation) { msg.textContent = "이 브라우저에서는 위치를 쓸 수 없어요. 아래에서 장소를 골라 주세요."; return; }
+    btn.disabled = true; btn.querySelector("b").textContent = "위치를 찾는 중…"; msg.textContent = "";
+    navigator.geolocation.getCurrentPosition(pos => {
+      btn.disabled = false; btn.querySelector("b").textContent = "지금 내 위치에서 찾기";
+      const { latitude: lat, longitude: lng } = pos.coords;
+      if (!inJeju(lat, lng)) { msg.textContent = "지금 제주 밖에 계신 것 같아요. 아래에서 원래 가려던 곳을 골라 주세요."; return; }
+      const near = D.places.map(p => ({ p, m: minutes({ lat, lng }, p) })).sort((a, b) => a.m - b.m)[0].p;
+      state.here = { isHere: true, name: "지금 계신 곳", lat, lng, region: near.region, tags: [] };
+      state.origin = "here"; renderPlaces($("q").value);
+      go(2);
+    }, err => {
+      btn.disabled = false; btn.querySelector("b").textContent = "지금 내 위치에서 찾기";
+      msg.textContent = err.code === 1 ? "위치 사용이 허용되지 않았어요. 브라우저 설정에서 허용하거나, 아래에서 장소를 골라 주세요."
+                                       : "위치를 찾지 못했어요. 잠시 후 다시 시도하거나, 아래에서 장소를 골라 주세요.";
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  };
+
+  function go(step) {
+    state.step = step;
+    document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("on", i + 1 === step));
+    const [h, s] = HEAD[step]();
+    $("headline").innerHTML = h; $("subline").textContent = s;
+    $("count").textContent = step <= 3 ? `${step} / 3` : "추천 결과";
+    $("prog").style.width = (step <= 3 ? (step - 1) / 3 * 100 + 15 : 100) + "%";
+    $("back").hidden = step === 1;
+    if (step === 1 && !state.weather) setWeather("");
+    if (step === 4) renderResult();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  $("back").onclick = () => go(Math.max(1, state.step - 1));
+
+  // 1단계: 장소 목록 (검색 가능)
+  function renderPlaces(q = "") {
+    const k = q.trim();
+    const html = D.regions.map(r => {
+      const items = D.origins.filter(o => o.region === r && (!k || o.name.includes(k) || o.tags.some(t => t.includes(k))));
+      if (!items.length) return "";
+      return `<div class="group-title">${esc(r)}</div><div class="places">` + items.map(o =>
+        `<button class="pl${o.id === state.origin ? " sel" : ""}" data-id="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.tags.join(" · "))}</small></button>`
+      ).join("") + `</div>`;
+    }).join("");
+    $("placeList").innerHTML = html || `<p class="empty">"${esc(k)}"에 맞는 장소가 없어요. 다른 이름으로 찾아 보세요.</p>`;
+  }
+  $("q").addEventListener("input", e => renderPlaces(e.target.value));
+  $("placeList").addEventListener("click", e => {
+    const b = e.target.closest(".pl"); if (!b) return;
+    state.origin = b.dataset.id; renderPlaces($("q").value);
+    setTimeout(() => go(2), 180);
+  });
+
+  // 2단계: 날씨 (고르면 화면 전체가 그 날씨로 바뀜)
+  $("wx").innerHTML = WEATHERS.map(w =>
+    `<button class="wt" data-k="${w.key}"><span class="ic">${w.icon}</span><b>${w.key}</b><small>${w.desc}</small></button>`).join("");
+  $("wx").addEventListener("click", e => {
+    const b = e.target.closest(".wt"); if (!b) return;
+    setWeather(b.dataset.k);
+    document.querySelectorAll(".wt").forEach(x => x.classList.toggle("sel", x === b));
+    setTimeout(() => go(3), 650);
+  });
+  function setWeather(k) {
+    state.weather = k;
+    document.body.dataset.weather = k;
+    const meta = { "비": "#18222f", "강풍": "#1f4249", "안개": "#8a96a3", "폭염": "#e8692c" };
+    document.querySelector('meta[name="theme-color"]').content = meta[k] || "#2f80b7";
+    sky.set(k);
+  }
+
+  // 3단계: 동행
+  $("cm").innerHTML = COMPANIONS.map(c =>
+    `<button class="ct" data-k="${c.key}"><span class="ic">${c.icon}</span><b>${esc(c.label || c.key)}</b><small>${esc(c.desc)}</small></button>`).join("")
+    + `<button class="ct wide" data-k=""><span class="ic">🙂</span><b>상관없어요</b></button>`;
+  $("cm").addEventListener("click", e => {
+    const b = e.target.closest(".ct"); if (!b) return;
+    state.companion = b.dataset.k;
+    document.querySelectorAll(".ct").forEach(x => x.classList.toggle("sel", x === b));
+  });
+  $("go").onclick = () => go(4);
+
+  // 결과
+  function renderResult() {
     const { o, list } = recommend(state.origin, state.weather, state.companion);
-    const wx = WEATHERS.find(x => x.key === state.weather);
-    $("rEyebrow").textContent = `${wx.icon} ${state.weather}${state.companion ? " · " + (COMPANIONS.find(c => c.key === state.companion).label || state.companion) : ""}`;
-    $("rTitle").textContent = `${state.weather} 오는 날 ${o.name} 대신`.replace("강풍 오는", "바람 부는").replace("안개 오는", "안개 낀").replace("폭염 오는", "무더운");
+    const c = cmOf(state.companion);
+    $("summary").innerHTML =
+      `<button data-to="1">📍 ${o.isHere ? "내 위치" : esc(o.name)}</button><button data-to="2">${wxOf(state.weather).icon} ${state.weather}</button>` +
+      `<button data-to="3">${c ? c.icon + " " + esc(c.label || c.key) : "🙂 동행 상관없음"}</button>`;
     $("cards").innerHTML = list.map((s, i) => {
       const q = encodeURIComponent(s.p.name);
       const tags = s.p.tags.map(t => `<span class="tag${s.shared.includes(t) || s.boosted.includes(t) ? " hit" : ""}">${esc(t)}</span>`).join("");
       return `<article class="card">
-        <div class="top"><span class="rank">${i + 1}</span><h3>${esc(s.p.name)}</h3></div>
-        <div class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <b>차로 약 ${s.min}분</b></div>
+        <div class="top2"><span class="rank">${i + 1}</span><h3>${esc(s.p.name)}</h3></div>
+        <p class="meta">${esc(s.p.region)} · ${esc(o.name)}에서 <b>차로 약 ${s.min}분</b></p>
         <p class="why">${esc(reason(o, s, state.weather, state.companion))}</p>
         <div class="tags">${tags}</div>
         <div class="btns">
@@ -209,45 +364,84 @@
         </div>
       </article>`;
     }).join("");
-    $("form").style.display = "none";
-    $("result").style.display = "block";
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  $("summary").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.to); });
+  $("restart").onclick = () => {
+    Object.assign(state, { origin: "", weather: "", companion: "" });
+    $("q").value = ""; renderPlaces();
+    document.querySelectorAll(".wt, .ct").forEach(x => x.classList.remove("sel"));
+    go(1);
+  };
 
-  // 화면 채우기
-  const sel = $("origin");
-  sel.innerHTML = `<option value="">장소를 골라 주세요</option>` + D.regions.map(r => {
-    const items = D.origins.filter(o => o.region === r);
-    return items.length ? `<optgroup label="${esc(r)}">${items.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</optgroup>` : "";
-  }).join("");
+  // ---------- 날씨 배경 애니메이션 ----------
+  const sky = (() => {
+    const cv = $("sky"), ctx = cv.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W = 0, H = 0, mode = "", parts = [], t = 0;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function resize() {
+      const r = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+      cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); seed();
+    }
+    function seed() {
+      const area = W * H / 10000;
+      if (mode === "비")   parts = Array.from({ length: Math.round(area * 1.6) }, () => ({ x: rnd(0, W), y: rnd(-H, H), l: rnd(10, 22), v: rnd(9, 15), a: rnd(.15, .45) }));
+      else if (mode === "강풍") parts = Array.from({ length: Math.round(area * .35) }, () => ({ x: rnd(-W, W), y: rnd(0, H), l: rnd(40, 120), v: rnd(10, 20), a: rnd(.08, .3), w: rnd(0, 6.28) }));
+      else if (mode === "안개") parts = Array.from({ length: 9 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(140, 280), v: rnd(.15, .45), a: rnd(.18, .32) }));
+      else if (mode === "폭염") parts = Array.from({ length: Math.round(area * .25) }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3), v: rnd(.3, .9), a: rnd(.15, .4) }));
+      else parts = Array.from({ length: 5 }, () => ({ x: rnd(0, W), y: rnd(20, H * .35), r: rnd(40, 80), v: rnd(.1, .25) }));
+    }
+    function cloud(x, y, r, a) {
+      ctx.fillStyle = `rgba(255,255,255,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, r * .5, 0, 7); ctx.arc(x + r * .45, y - r * .15, r * .4, 0, 7); ctx.arc(x + r * .85, y, r * .45, 0, 7); ctx.fill();
+    }
+    function frame() {
+      t++; ctx.clearRect(0, 0, W, H);
+      if (mode === "비") {
+        ctx.lineCap = "round"; ctx.lineWidth = 1.2;
+        for (const p of parts) {
+          ctx.strokeStyle = `rgba(200,220,255,${p.a})`;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.l * .25, p.y + p.l); ctx.stroke();
+          p.y += p.v; p.x -= p.v * .25;
+          if (p.y > H) { p.y = rnd(-40, 0); p.x = rnd(0, W + 60); }
+        }
+      } else if (mode === "강풍") {
+        ctx.lineCap = "round"; ctx.lineWidth = 1.5;
+        for (const p of parts) {
+          const yy = p.y + Math.sin(t / 30 + p.w) * 8;
+          ctx.strokeStyle = `rgba(255,255,255,${p.a})`;
+          ctx.beginPath(); ctx.moveTo(p.x, yy); ctx.quadraticCurveTo(p.x + p.l / 2, yy - 6, p.x + p.l, yy); ctx.stroke();
+          p.x += p.v; if (p.x > W + 20) { p.x = rnd(-200, -p.l); p.y = rnd(0, H); }
+        }
+      } else if (mode === "안개") {
+        for (const p of parts) {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          g.addColorStop(0, `rgba(255,255,255,${p.a})`); g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = g; ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+          p.x += p.v; if (p.x - p.r > W) p.x = -p.r;
+        }
+      } else if (mode === "폭염") {
+        const sx = W * .82, sy = H * .1, pulse = 1 + Math.sin(t / 40) * .06;
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, 170 * pulse);
+        g.addColorStop(0, "rgba(255,250,220,.9)"); g.addColorStop(.25, "rgba(255,230,150,.45)"); g.addColorStop(1, "rgba(255,200,80,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        for (const p of parts) {
+          ctx.fillStyle = `rgba(255,245,210,${p.a})`;
+          ctx.beginPath(); ctx.arc(p.x + Math.sin((t + p.y) / 25) * 3, p.y, p.r, 0, 7); ctx.fill();
+          p.y -= p.v; if (p.y < -5) { p.y = H + 5; p.x = rnd(0, W); }
+        }
+      } else {
+        for (const p of parts) { cloud(p.x, p.y, p.r, .35); p.x += p.v; if (p.x > W + 100) p.x = -p.r * 2; }
+      }
+      if (!still) requestAnimationFrame(frame);
+    }
+    addEventListener("resize", resize);
+    resize(); frame();
+    return { set(k) { mode = k; seed(); if (still) frame(); } };
+  })();
 
-  function chipGroup(el, items, key, toggle) {
-    el.innerHTML = items.map(it => `<button type="button" class="chip" data-k="${esc(it.key)}" aria-pressed="false">${it.icon ? it.icon + " " : ""}${esc(it.label || it.key)}</button>`).join("");
-    el.addEventListener("click", e => {
-      const b = e.target.closest(".chip"); if (!b) return;
-      const v = b.dataset.k;
-      state[key] = toggle && state[key] === v ? "" : v;
-      el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.k === state[key])));
-      update();
-    });
-  }
-  chipGroup($("weather"), WEATHERS, "weather", false);
-  chipGroup($("companion"), COMPANIONS, "companion", true);
-
-  function update() {
-    const o = D.origins.find(x => x.id === state.origin);
-    $("originIntro").textContent = o ? `${o.region} · ${o.intro}` : "";
-    $("go").disabled = !(state.origin && state.weather);
-    $("msg").textContent = "";
-  }
-  sel.addEventListener("change", () => { state.origin = sel.value; update(); });
-  $("go").addEventListener("click", () => {
-    if (!state.origin || !state.weather) { $("msg").textContent = "장소와 날씨를 골라 주세요."; return; }
-    render();
-  });
-  $("again").addEventListener("click", () => {
-    $("result").style.display = "none"; $("form").style.display = "block"; window.scrollTo({ top: 0 });
-  });
+  renderPlaces();
+  go(1);
 })();
 </script>
 </body>
