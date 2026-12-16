@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 여행 날씨 변수 경험 설문 리포트</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --main:#2563eb; --main2:#93b4f5; --warn:#e11d48; --teal:#0d9488; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.65; }
+  header { background:#0f3d5e; color:#fff; padding:40px 20px 32px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:#cfe3f3; font-size:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:-22px auto 8px; max-width:860px; padding:0 20px; }
+  .kpi { background:var(--card); border-radius:12px; padding:14px 16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .kpi b { display:block; font-size:26px; color:var(--main); }
+  .kpi span { font-size:12px; color:var(--sub); }
+  main { max-width:860px; margin:0 auto; padding:12px 20px 60px; }
+  section { background:var(--card); border-radius:14px; padding:22px 24px; margin-top:18px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  h2 { margin:0 0 2px; font-size:17px; }
+  .meta { font-size:12px; color:var(--sub); margin-bottom:14px; }
+  .analysis { margin:16px 0 0; padding:12px 14px; background:#f1f6ff; border-left:4px solid var(--main); border-radius:6px; font-size:14px; }
+  .analysis b { color:#1d4ed8; }
+  /* horizontal bars */
+  .bar { display:grid; grid-template-columns:200px 1fr 78px; align-items:center; gap:10px; margin:7px 0; font-size:13.5px; }
+  .track { background:#eef1f5; border-radius:6px; height:20px; overflow:hidden; }
+  .fill { height:100%; background:var(--main); border-radius:6px; }
+  .bar.top .fill { background:var(--warn); }
+  .bar .val { text-align:right; color:var(--sub); font-variant-numeric:tabular-nums; }
+  /* column chart */
+  .cols { display:flex; align-items:flex-end; justify-content:space-around; height:190px; padding:0 10px; border-bottom:2px solid var(--line); margin-top:8px; }
+  .col { flex:1; max-width:90px; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; height:100%; }
+  .col i { display:block; background:var(--main); border-radius:6px 6px 0 0; margin:0 14px; }
+  .col.top i { background:var(--warn); }
+  .col em { font-style:normal; font-size:12px; color:var(--sub); margin-bottom:4px; }
+  .labels { display:flex; justify-content:space-around; padding:6px 10px 0; font-size:13px; }
+  .labels span { flex:1; max-width:90px; text-align:center; }
+  /* donut */
+  .donutbox { display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+  .legend div { margin:6px 0; font-size:14px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:8px; vertical-align:-1px; }
+  .score { font-size:34px; font-weight:700; color:var(--main); }
+  .score small { font-size:14px; color:var(--sub); font-weight:400; }
+  /* open answers */
+  .grp { margin:12px 0; }
+  .grp .head { display:flex; justify-content:space-between; font-size:14px; font-weight:600; }
+  .grp .head span { color:var(--sub); font-weight:400; }
+  .grp .track { height:12px; margin:4px 0 6px; }
+  .grp .fill { background:var(--teal); }
+  .grp q { display:block; font-size:12.5px; color:var(--sub); margin-left:4px; quotes:none; }
+  .grp q::before { content:"· "; }
+  .ins { display:flex; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .ins:first-of-type { border-top:0; }
+  .ins .no { flex:none; width:34px; height:34px; border-radius:50%; background:var(--main); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .ins h3 { margin:0 0 6px; font-size:15.5px; }
+  .ins p { margin:4px 0; font-size:13.5px; }
+  .ins .ev b { color:var(--sub); }
+  .ins .ap { background:#f0fdf4; border-left:3px solid var(--teal); padding:6px 10px; border-radius:4px; }
+  .ins .ap b { color:#0f766e; }
+  .stack { display:flex; height:30px; border-radius:8px; overflow:hidden; color:#fff; font-size:12.5px; font-weight:600; }
+  .stack div { display:flex; align-items:center; justify-content:center; }
+  .stackleg { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; margin:8px 0 14px; }
+  .stackleg i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .gcards { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .gc { border:1px solid var(--line); border-top:4px solid; border-radius:10px; padding:12px 14px; }
+  .gc h3 { margin:0 0 6px; font-size:15px; }
+  .gc h3 small { color:var(--sub); font-weight:400; font-size:12px; margin-left:4px; }
+  .gc dl { margin:0; font-size:12.8px; }
+  .gc dt { font-weight:700; color:#374151; margin-top:6px; }
+  .gc dd { margin:0; color:#4b5563; }
+  @media (max-width:640px){ .gcards{grid-template-columns:1fr;} }
+  .actions { position:absolute; top:16px; right:20px; display:flex; gap:8px; }
+  .pdfbtn { text-decoration:none; display:inline-block; background:#fff; color:#0f3d5e; border:0; border-radius:8px; padding:9px 16px; font-family:inherit; font-size:13.5px; font-weight:600; line-height:1.3; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .pdfbtn:hover { background:#e8f1fa; }
+  @media (max-width:900px){ .actions { position:static; justify-content:flex-end; flex-wrap:wrap; margin:-20px 0 14px; } }
+  header { position:relative; }
+  @page { size:A4; margin:12mm; }
+  @media print {
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .actions, .pdfbtn { display:none !important; }
+    body { background:#fff; font-size:12px; }
+    header { padding:20px 16px 36px; }
+    .kpis { margin-top:-18px; }
+    section, .kpi, .gc, .ins, .grp, .bar, .cols, .labels, .donutbox, .stack, .analysis, .legend { break-inside:avoid; page-break-inside:avoid; }
+    section { box-shadow:none; border:1px solid var(--line); margin-top:12px; }
+    section.long { break-inside:auto; }
+    h2, .meta { break-after:avoid; page-break-after:avoid; }
+    .gcards { grid-template-columns:1fr 1fr; }
+  }
+  footer { text-align:center; color:var(--sub); font-size:12px; padding-bottom:30px; }
+  @media (max-width:640px){ .kpis{grid-template-columns:repeat(2,1fr);} .bar{grid-template-columns:120px 1fr 66px;font-size:12.5px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="actions">
+    <a class="pdfbtn" href="report.docx" download>Word로 받기</a>
+    <a class="pdfbtn" href="report.xlsx" download>Excel로 받기</a>
+    <button class="pdfbtn" type="button" onclick="window.print()">PDF로 저장</button>
+  </div>
+  <div class="wrap">
+  <h1>제주 여행 중 날씨 변수 경험 설문 리포트</h1>
+  <p>총 응답 50명 · 날씨로 계획을 바꾼 41명이 Q2~Q8에 응답 · 출처: docs/설문결과.xlsx</p>
+</div></header>
+
+<div class="kpis">
+  <div class="kpi"><b>50명</b><span>전체 응답자</span></div>
+  <div class="kpi"><b>82%</b><span>날씨로 계획 변경 경험</span></div>
+  <div class="kpi"><b>41.5%</b><span>대체 장소에 15분 이상 소요</span></div>
+  <div class="kpi"><b>2.98점</b><span>대체 일정 평균 만족도(5점)</span></div>
+</div>
+
+<main>
+
+<section>
+  <h2>Q1. 제주 여행 중 날씨 때문에 계획을 바꾼 적이 있나요?</h2>
+  <div class="meta">단일 선택 · 응답자 50명 · 원형 그래프</div>
+  <div class="donutbox">
+    <svg width="190" height="190" viewBox="0 0 42 42" role="img" aria-label="Q1 원형 그래프">
+      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#e5e7eb" stroke-width="7"/>
+      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2563eb" stroke-width="7" stroke-dasharray="50 50" stroke-dashoffset="25"/>
+      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#e11d48" stroke-width="7" stroke-dasharray="32 68" stroke-dashoffset="75"/>
+      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-dasharray="18 82" stroke-dashoffset="43"/>
+      <text x="21" y="20" text-anchor="middle" font-size="6" font-weight="700" fill="#1f2937">82%</text>
+      <text x="21" y="26" text-anchor="middle" font-size="2.8" fill="#6b7280">경험 있음</text>
+    </svg>
+    <div class="legend">
+      <div><i style="background:#2563eb"></i>한 번 있다 — 25명 (50%)</div>
+      <div><i style="background:#e11d48"></i>여러 번 있다 — 16명 (32%)</div>
+      <div><i style="background:#cbd5e1"></i>없다 — 9명 (18%)</div>
+    </div>
+  </div>
+  <p class="analysis"><b>분석</b> 응답자 10명 중 8명(41명, 82%)이 날씨 때문에 일정을 바꿨고, 세 명 중 한 명(32%)은 여러 번 겪었습니다. 날씨 변수는 일부 여행자만의 문제가 아니라 제주 여행에서 흔한 일이며, 대체 일정 서비스의 수요가 충분하다고 볼 수 있습니다.</p>
+</section>
+
+<section>
+  <h2>Q2. 어떤 날씨였나요?</h2>
+  <div class="meta">복수 선택 · 응답자 41명 · 막대 그래프</div>
+  <div class="bar top"><div>비</div><div class="track"><div class="fill" style="width:48.8%"></div></div><div class="val">20명 · 48.8%</div></div>
+  <div class="bar top"><div>강풍</div><div class="track"><div class="fill" style="width:46.3%"></div></div><div class="val">19명 · 46.3%</div></div>
+  <div class="bar"><div>안개</div><div class="track"><div class="fill" style="width:26.8%"></div></div><div class="val">11명 · 26.8%</div></div>
+  <div class="bar"><div>더위·폭염</div><div class="track"><div class="fill" style="width:17.1%"></div></div><div class="val">7명 · 17.1%</div></div>
+  <div class="bar"><div>추위</div><div class="track"><div class="fill" style="width:14.6%"></div></div><div class="val">6명 · 14.6%</div></div>
+  <div class="bar"><div>우박 (기타)</div><div class="track"><div class="fill" style="width:4.9%"></div></div><div class="val">2명 · 4.9%</div></div>
+  <div class="bar"><div>태풍 영향 (기타)</div><div class="track"><div class="fill" style="width:2.4%"></div></div><div class="val">1명 · 2.4%</div></div>
+  <p class="analysis"><b>분석</b> 비(48.8%)와 강풍(46.3%)이 거의 같은 비율로 가장 많았습니다. 비 한 가지만 대비하면 안 되고, 제주 특유의 강풍·안개(26.8%)까지 반영한 대체 코스가 필요합니다.</p>
+</section>
+
+<section>
+  <h2>Q3. 날씨 때문에 어떤 일정이 바뀌었나요?</h2>
+  <div class="meta">복수 선택 · 응답자 41명 · 막대 그래프</div>
+  <div class="bar top"><div>야외 관광지 → 실내 장소로 변경</div><div class="track"><div class="fill" style="width:48.8%"></div></div><div class="val">20명 · 48.8%</div></div>
+  <div class="bar"><div>일정 순서만 바꿈</div><div class="track"><div class="fill" style="width:31.7%"></div></div><div class="val">13명 · 31.7%</div></div>
+  <div class="bar"><div>해안·오름 일정 취소</div><div class="track"><div class="fill" style="width:26.8%"></div></div><div class="val">11명 · 26.8%</div></div>
+  <div class="bar"><div>배·비행기 등 이동 계획 변경</div><div class="track"><div class="fill" style="width:24.4%"></div></div><div class="val">10명 · 24.4%</div></div>
+  <div class="bar"><div>하루 일정을 통째로 바꿈</div><div class="track"><div class="fill" style="width:19.5%"></div></div><div class="val">8명 · 19.5%</div></div>
+  <div class="bar"><div>렌터카 반납 시간 조정 (기타)</div><div class="track"><div class="fill" style="width:14.6%"></div></div><div class="val">6명 · 14.6%</div></div>
+  <p class="analysis"><b>분석</b> 절반 가까이(48.8%)가 야외 관광지를 실내 장소로 바꿨고, 해안·오름 일정을 취소한 사람도 26.8%였습니다. 대체 수요는 ‘실내 장소 추천’에 집중되어 있으며, 하루 일정 전체를 바꾼 경우도 19.5%나 됩니다.</p>
+</section>
+
+<section>
+  <h2>Q4. 대체 장소는 어떻게 찾으셨나요?</h2>
+  <div class="meta">복수 선택 · 응답자 41명 · 막대 그래프</div>
+  <div class="bar top"><div>즉흥으로 이동</div><div class="track"><div class="fill" style="width:53.7%"></div></div><div class="val">22명 · 53.7%</div></div>
+  <div class="bar"><div>인스타그램·블로그 검색</div><div class="track"><div class="fill" style="width:48.8%"></div></div><div class="val">20명 · 48.8%</div></div>
+  <div class="bar"><div>숙소·현지 안내</div><div class="track"><div class="fill" style="width:43.9%"></div></div><div class="val">18명 · 43.9%</div></div>
+  <div class="bar"><div>네이버·카카오 지도 검색</div><div class="track"><div class="fill" style="width:36.6%"></div></div><div class="val">15명 · 36.6%</div></div>
+  <div class="bar"><div>지인에게 물어봄</div><div class="track"><div class="fill" style="width:22%"></div></div><div class="val">9명 · 22.0%</div></div>
+  <div class="bar"><div>렌터카 업체에 물어봄 (기타)</div><div class="track"><div class="fill" style="width:4.9%"></div></div><div class="val">2명 · 4.9%</div></div>
+  <div class="bar"><div>AI 챗봇에 물어봄 (기타)</div><div class="track"><div class="fill" style="width:2.4%"></div></div><div class="val">1명 · 2.4%</div></div>
+  <p class="analysis"><b>분석</b> 절반 이상(53.7%)이 별다른 계획 없이 즉흥으로 움직였고, 검색은 SNS·블로그(48.8%)와 지도 앱(36.6%)으로 나뉘었습니다. 한 곳에서 믿고 볼 수 있는 대체 일정 정보가 없고, AI 챗봇 활용은 아직 1명뿐이라 선점할 여지가 있습니다.</p>
+</section>
+
+<section>
+  <h2>Q5. 대체 장소를 정하는 데 걸린 시간은요?</h2>
+  <div class="meta">단일 선택 · 응답자 41명 · 세로 막대 그래프</div>
+  <div class="cols">
+    <div class="col"><em>9명 · 22.0%</em><i style="height:60px"></i></div>
+    <div class="col top"><em>15명 · 36.6%</em><i style="height:100px"></i></div>
+    <div class="col"><em>12명 · 29.3%</em><i style="height:80px"></i></div>
+    <div class="col"><em>5명 · 12.2%</em><i style="height:33px"></i></div>
+  </div>
+  <div class="labels"><span>5분 이내</span><span>5~15분</span><span>15~30분</span><span>30분 이상</span></div>
+  <p class="analysis"><b>분석</b> 가장 많은 응답은 5~15분(36.6%)이지만, 15분 이상 걸린 사람이 17명(41.5%), 30분 이상도 5명(12.2%)이었습니다. 여행 중 귀한 시간을 대체 장소를 고르는 데 쓰고 있어 의사결정 시간을 줄여 주는 서비스의 효과가 큽니다.</p>
+</section>
+
+<section>
+  <h2>Q6. 가장 불편했던 점은? (최대 2개)</h2>
+  <div class="meta">복수 선택 · 응답자 41명 · 막대 그래프</div>
+  <div class="bar top"><div>정보가 부족했다</div><div class="track"><div class="fill" style="width:31.7%"></div></div><div class="val">13명 · 31.7%</div></div>
+  <div class="bar top"><div>후보가 너무 많아 고르기 어려웠다</div><div class="track"><div class="fill" style="width:29.3%"></div></div><div class="val">12명 · 29.3%</div></div>
+  <div class="bar"><div>이동 거리·시간이 부담됐다</div><div class="track"><div class="fill" style="width:26.8%"></div></div><div class="val">11명 · 26.8%</div></div>
+  <div class="bar"><div>실내 장소가 붐볐다</div><div class="track"><div class="fill" style="width:24.4%"></div></div><div class="val">10명 · 24.4%</div></div>
+  <div class="bar"><div>원래 일정과 분위기가 다른 곳뿐이었다</div><div class="track"><div class="fill" style="width:17.1%"></div></div><div class="val">7명 · 17.1%</div></div>
+  <div class="bar"><div>예약 변경이 안 됐다 (기타)</div><div class="track"><div class="fill" style="width:9.8%"></div></div><div class="val">4명 · 9.8%</div></div>
+  <p class="analysis"><b>분석</b> ‘정보 부족’(31.7%)과 ‘후보 과다’(29.3%)가 나란히 1·2위입니다. 정보가 없는 것이 아니라 상황에 맞게 골라 준 정보가 없다는 뜻이어서, 많이 보여 주기보다 조건(거리·혼잡도·분위기)에 맞춰 좁혀 주는 추천이 핵심입니다.</p>
+</section>
+
+<section>
+  <h2>Q7. 대체 일정에 대한 만족도는?</h2>
+  <div class="meta">1~5점 척도 · 응답자 41명 · 세로 막대 그래프</div>
+  <div class="score">2.98<small> / 5점 평균</small></div>
+  <div class="cols">
+    <div class="col"><em>1명 · 2.4%</em><i style="height:9px"></i></div>
+    <div class="col"><em>10명 · 24.4%</em><i style="height:90px"></i></div>
+    <div class="col top"><em>21명 · 51.2%</em><i style="height:150px"></i></div>
+    <div class="col"><em>7명 · 17.1%</em><i style="height:63px"></i></div>
+    <div class="col"><em>2명 · 4.9%</em><i style="height:18px"></i></div>
+  </div>
+  <div class="labels"><span>1점</span><span>2점</span><span>3점</span><span>4점</span><span>5점</span></div>
+  <p class="analysis"><b>분석</b> 평균은 2.98점으로 ‘보통’ 수준이며, 3점이 51.2%로 가장 많았습니다. 불만족(1~2점) 26.8%가 만족(4~5점) 22.0%보다 많아, 지금의 대체 일정은 ‘그럭저럭 넘긴’ 정도이고 개선 여지가 큽니다.</p>
+</section>
+
+<section>
+  <h2>Q8. 그때 어떤 도움이 있었다면 좋았을까요?</h2>
+  <div class="meta">주관식 · 41명 중 26명(63%) 응답 · 비슷한 내용끼리 묶어 많은 순으로 정렬</div>
+
+  <div class="grp"><div class="head">① 이동 거리가 짧은 대체 장소 <span>5명</span></div><div class="track"><div class="fill" style="width:100%"></div></div>
+    <q>이동 거리가 짧은 대체 장소를 알려주면 좋겠어요. (5명 동일 응답)</q></div>
+
+  <div class="grp"><div class="head">② 아이·어르신 등 동반자 맞춤 정보 <span>5명</span></div><div class="track"><div class="fill" style="width:100%"></div></div>
+    <q>아이와 갈 수 있는 실내 장소 정보가 너무 부족했어요. (2명)</q>
+    <q>비 오는 날 아이들이 지루해해서 고생했어요. 체험 프로그램 안내가 필요해요.</q>
+    <q>어르신이 걷기 편한 실내 코스 안내가 필요했어요.</q>
+    <q>유모차 접근 가능 여부와 주차 정보를 한눈에 보고 싶어요.</q></div>
+
+  <div class="grp"><div class="head">③ 분위기 있는 실내 데이트·감성 카페 코스 <span>5명</span></div><div class="track"><div class="fill" style="width:100%"></div></div>
+    <q>비 오는 날에도 분위기 있는 실내 데이트 장소 모음이 있었으면 해요. (3명)</q>
+    <q>감성 카페나 포토스팟 위주로 비 오는 날 코스를 추천해 주면 좋겠어요. (2명)</q></div>
+
+  <div class="grp"><div class="head">④ 날씨가 바뀌면 바로 대안 코스를 제안해 주는 서비스 <span>3명</span></div><div class="track"><div class="fill" style="width:60%"></div></div>
+    <q>날씨 바뀌면 바로 대안 코스를 짜주는 서비스가 있으면 좋겠습니다. (2명)</q>
+    <q>일정이 틀어졌을 때 빠르게 대안을 보여주는 앱이 있으면 좋겠습니다.</q></div>
+
+  <div class="grp"><div class="head">⑤ 실시간 웨이팅·혼잡도 정보 <span>2명</span></div><div class="track"><div class="fill" style="width:40%"></div></div>
+    <q>실시간으로 웨이팅 적은 실내 장소를 알려주면 좋겠어요. (2명)</q></div>
+
+  <div class="grp"><div class="head">⑥ 혼자 여행자도 가기 좋은 장소 <span>2명</span></div><div class="track"><div class="fill" style="width:40%"></div></div>
+    <q>혼자 가도 부담 없는 실내 장소(책방, 카페)를 알려주면 좋겠어요. (2명)</q></div>
+
+  <div class="grp"><div class="head">⑦ 단체 인원이 갈 수 있는 실내 장소 <span>2명</span></div><div class="track"><div class="fill" style="width:40%"></div></div>
+    <q>단체 인원이 들어갈 수 있는 실내 장소 정보가 필요했어요.</q>
+    <q>단체로 가기 좋은 실내 액티비티 정보가 필요했어요.</q></div>
+
+  <div class="grp"><div class="head">⑧ 영어 등 외국어 정보 <span>2명</span></div><div class="track"><div class="fill" style="width:40%"></div></div>
+    <q>비 오는 날 갈 만한 곳을 영어로 알려주면 좋겠어요. (외국인 여행자)</q>
+    <q>Hard to find English information for indoor places when it rained.</q></div>
+
+  <p class="analysis"><b>분석</b> 요구 1~3위(이동 거리, 동반자 맞춤, 분위기 있는 코스)가 각 5명으로 같고, 모두 ‘누가·어디서·어떤 분위기로’에 맞춘 개인화 추천을 원한다는 공통점이 있습니다. 4위 이후에는 즉각적인 대안 제안, 실시간 혼잡도, 단체·혼자·외국인 등 상황별 요구가 이어져 필터 기능의 근거가 됩니다.</p>
+</section>
+
+<section>
+  <h2>추가 분석. 여행자 유형별 비교</h2>
+  <div class="meta">설문에 '누구와 여행했나요?' 문항이 없어 Q8 주관식 답변에서 유형을 추정함 · 유형이 드러난 16명만 포함(나머지 25명은 미상) · 표본이 매우 작아 참고용</div>
+
+  <div style="font-size:14px;font-weight:600;margin:6px 0 2px">유형별 대체 일정 만족도 (5점 만점 평균)</div>
+  <div class="bar"><div>가족 (아이·어르신 동반) · 5명</div><div class="track"><div class="fill" style="width:52%"></div></div><div class="val">2.6점</div></div>
+  <div class="bar"><div>커플 (데이트·감성 코스) · 5명</div><div class="track"><div class="fill" style="width:52%"></div></div><div class="val">2.6점</div></div>
+  <div class="bar"><div>단체 · 2명</div><div class="track"><div class="fill" style="width:70%"></div></div><div class="val">3.5점</div></div>
+  <div class="bar"><div>혼자 · 2명</div><div class="track"><div class="fill" style="width:60%"></div></div><div class="val">3.0점</div></div>
+  <div class="bar top"><div>외국인 · 2명</div><div class="track"><div class="fill" style="width:40%"></div></div><div class="val">2.0점</div></div>
+
+  <div style="font-size:14px;font-weight:600;margin:18px 0 2px">대체 장소 결정에 15분 이상 걸린 비율</div>
+  <div class="bar top"><div>가족 (아이·어르신 동반)</div><div class="track"><div class="fill" style="width:80%"></div></div><div class="val">4/5명 · 80%</div></div>
+  <div class="bar"><div>단체</div><div class="track"><div class="fill" style="width:50%"></div></div><div class="val">1/2명 · 50%</div></div>
+  <div class="bar"><div>외국인</div><div class="track"><div class="fill" style="width:50%"></div></div><div class="val">1/2명 · 50%</div></div>
+  <div class="bar"><div>커플 (데이트·감성 코스)</div><div class="track"><div class="fill" style="width:40%"></div></div><div class="val">2/5명 · 40%</div></div>
+  <div class="bar"><div>혼자</div><div class="track"><div class="fill" style="width:0%"></div></div><div class="val">0/2명 · 0%</div></div>
+
+  <div style="font-size:14px;font-weight:600;margin:18px 0 6px">유형별 가장 많이 나온 날씨와 불편</div>
+  <div class="bar" style="grid-template-columns:200px 1fr"><div>가족</div><div>비(5명 전원) · 실내 장소가 붐볐다(3명)</div></div>
+  <div class="bar" style="grid-template-columns:200px 1fr"><div>커플</div><div>강풍·비(각 3명) · 원래 일정과 분위기가 다른 곳뿐(3명)</div></div>
+  <div class="bar" style="grid-template-columns:200px 1fr"><div>단체</div><div>강풍·비(각 2명) · 정보 부족, 실내 장소 붐빔(각 1명)</div></div>
+  <div class="bar" style="grid-template-columns:200px 1fr"><div>혼자</div><div>강풍(2명) · 후보가 너무 많아 고르기 어려움(2명)</div></div>
+  <div class="bar" style="grid-template-columns:200px 1fr"><div>외국인</div><div>안개(2명) · 예약 변경 불가, 이동 부담, 분위기 불일치(각 1명)</div></div>
+
+  <p class="analysis"><b>분석</b> 가족은 비가 올 때 붐비는 실내 장소 때문에 힘들어했고, 80%가 결정에 15분 넘게 걸렸습니다. 커플은 ‘원래 일정과 분위기가 다른 곳’이, 혼자 여행자는 ‘후보 과다’가 핵심 불편이었습니다. 다만 유형별 응답이 2~5명뿐이라 경향을 보는 용도이며, 정확한 비교에는 ‘누구와 여행했나요?’ 문항이 필요합니다.</p>
+</section>
+
+<section>
+  <h2>응답자 대표 그룹 4가지</h2>
+  <div class="meta">대체 장소를 찾은 방법(Q4)을 기준으로 묶음 · 전체 50명 기준 비율 · 그룹별 수치는 해당 그룹 인원 기준</div>
+
+  <div class="stack">
+    <div style="width:28%;background:#0d9488">28%</div>
+    <div style="width:42%;background:#2563eb">42%</div>
+    <div style="width:12%;background:#f59e0b">12%</div>
+    <div style="width:18%;background:#cbd5e1;color:#374151">18%</div>
+  </div>
+  <div class="stackleg"><span><i style="background:#0d9488"></i>① 현지 의존 탐색형</span><span><i style="background:#2563eb"></i>② 멀티채널 적극 탐색형</span><span><i style="background:#f59e0b"></i>③ 온라인 검색 집중형</span><span><i style="background:#cbd5e1"></i>④ 날씨 무경험형</span></div>
+
+  <div class="gcards">
+    <div class="gc" style="border-top-color:#0d9488">
+      <h3>① 현지 의존 탐색형 <small>14명 · 28%</small></h3>
+      <dl>
+        <dt>그룹 기준</dt><dd>즉흥 이동·숙소 안내·지인 등 현지·주변 사람에게만 의존하고 인스타그램·지도 검색은 쓰지 않음</dd>
+        <dt>동행</dt><dd>아이 동반, 어르신 동반, 혼자, 외국인 여행자가 Q8에서 확인됨</dd>
+        <dt>연령</dt><dd>설문에 문항이 없어 확인 불가</dd>
+        <dt>이동 수단</dt><dd>설문에 문항이 없음. 렌터카 이용 확인 2명</dd>
+        <dt>특징</dt><dd>결정에 15분 이상 걸린 비율 64%(9/14명)로 4그룹 중 가장 높고, 만족도 평균 2.86점</dd>
+        <dt>가장 큰 불편</dt><dd>후보가 너무 많아 고르기 어려움 43%(6명)</dd>
+        <dt>가장 원하는 기능</dt><dd>이동 거리가 짧은 대체 장소 추천 (Q8 응답 12명 중 5명)</dd>
+      </dl>
+    </div>
+    <div class="gc" style="border-top-color:#2563eb">
+      <h3>② 멀티채널 적극 탐색형 <small>21명 · 42%</small></h3>
+      <dl>
+        <dt>그룹 기준</dt><dd>온라인 검색(인스타그램·블로그·지도·AI)과 현지 정보(숙소·지인·렌터카 업체)를 함께 사용, 평균 2.8개 채널</dd>
+        <dt>동행</dt><dd>아이·유모차 동반, 단체, 혼자, 커플이 Q8에서 확인됨</dd>
+        <dt>연령</dt><dd>설문에 문항이 없어 확인 불가</dd>
+        <dt>이동 수단</dt><dd>설문에 문항이 없음. 렌터카 이용이 확인된 8명 중 5명이 이 그룹</dd>
+        <dt>특징</dt><dd>가장 큰 그룹이며 ‘여러 번’ 겪은 비율 52%(11/21명), 강풍 12명·비 10명, 만족도 평균 3.05점</dd>
+        <dt>가장 큰 불편</dt><dd>이동 거리·시간 부담과 정보 부족 (각 33%, 7명)</dd>
+        <dt>가장 원하는 기능</dt><dd>실시간 웨이팅·혼잡도, 날씨 변경 시 즉시 대안 제안, 동반자 맞춤 정보 (Q8 응답 12명 중 각 2명 안팎으로 분산)</dd>
+      </dl>
+    </div>
+    <div class="gc" style="border-top-color:#f59e0b">
+      <h3>③ 온라인 검색 집중형 <small>6명 · 12%</small></h3>
+      <dl>
+        <dt>그룹 기준</dt><dd>인스타그램·블로그·지도 검색 등 온라인만 사용하고 현지 정보는 쓰지 않음 (평균 1.2개 채널)</dd>
+        <dt>동행</dt><dd>데이트·커플 여행을 뜻하는 답변이 Q8에서 확인됨</dd>
+        <dt>연령</dt><dd>설문에 문항이 없어 확인 불가</dd>
+        <dt>이동 수단</dt><dd>설문에 문항이 없음. 렌터카 이용 확인 1명</dd>
+        <dt>특징</dt><dd>5분 이내에 정한 비율 50%(3/6명)로 결정이 빠르고, 만족도 평균 3.0점</dd>
+        <dt>가장 큰 불편</dt><dd>정보 부족 33%(2명)</dd>
+        <dt>가장 원하는 기능</dt><dd>분위기 있는 실내 데이트·감성 카페 코스 (Q8 응답 2명 모두)</dd>
+      </dl>
+    </div>
+    <div class="gc" style="border-top-color:#94a3b8">
+      <h3>④ 날씨 무경험형 <small>9명 · 18%</small></h3>
+      <dl>
+        <dt>그룹 기준</dt><dd>Q1에서 ‘없다’를 선택해 Q2~Q8에 응답하지 않음</dd>
+        <dt>동행·연령·이동 수단</dt><dd>확인 불가</dd>
+        <dt>가장 큰 불편</dt><dd>해당 없음</dd>
+        <dt>가장 원하는 기능</dt><dd>해당 없음. 지금은 날씨 문제가 없는 잠재 사용자로, 다음 여행에서 겪을 때를 대비한 예방 알림이 맞을 수 있음 (추정)</dd>
+      </dl>
+    </div>
+  </div>
+  <p class="analysis"><b>분석</b> 응답자의 70%(①②, 35명)가 숙소·지인 등 현지 정보를 활용하고 있어 믿을 만한 현지 정보가 중요하며, 온라인을 병행하는 ②가 가장 크고 ‘여러 번’ 경험한 핵심 타깃입니다. ①은 결정 시간이 가장 길어 ‘골라 주는 추천’의 효과가 크고, ③은 분위기 중심 큐레이션이 맞습니다. 설문에 동행·연령·이동 수단 문항이 없어 해당 내용은 Q8·렌터카 응답에서 보이는 단서만 적었으며, 표본이 작아 참고용입니다.</p>
+</section>
+
+<section>
+  <h2>핵심 인사이트 5가지</h2>
+  <div class="meta">위 설문 결과를 바탕으로 도출 · 각 인사이트에 근거 숫자와 앱 반영 방안을 함께 표기</div>
+
+  <div class="ins"><div class="no">1</div><div>
+    <h3>날씨로 인한 일정 변경은 ‘예외’가 아니라 ‘일상’이다</h3>
+    <p class="ev"><b>근거</b> 응답자의 82%(41/50명)가 일정을 바꿨고, 32%(16명)는 여러 번 겪음. 대체 일정 만족도는 평균 2.98점으로 불만족(26.8%)이 만족(22.0%)보다 많음.</p>
+    <p class="ap"><b>앱 반영</b> 여행 일정을 넣어 두면 날씨 변화를 감지해 대체 코스를 미리 준비해 두는 ‘플랜B 자동 제안’을 핵심 기능으로 둔다.</p></div></div>
+
+  <div class="ins"><div class="no">2</div><div>
+    <h3>대비해야 할 날씨는 비만이 아니다</h3>
+    <p class="ev"><b>근거</b> 비 48.8%, 강풍 46.3%, 안개 26.8%. 이동 계획 변경 24.4%, 해안·오름 일정 취소 26.8%.</p>
+    <p class="ap"><b>앱 반영</b> 날씨 유형(비·강풍·안개·폭염)별로 추천 기준을 달리하고, 강풍·안개 때는 해안·오름 대신 바람 영향이 적은 장소와 배·항공 결항 대안을 함께 보여 준다.</p></div></div>
+
+  <div class="ins"><div class="no">3</div><div>
+    <h3>정보를 더 보여 주기보다 ‘골라 주는 것’이 필요하다</h3>
+    <p class="ev"><b>근거</b> 불편 1·2위가 ‘정보 부족’ 31.7%와 ‘후보 과다’ 29.3%. 결정에 15분 이상 걸린 사람 41.5%, 30분 이상 12.2%.</p>
+    <p class="ap"><b>앱 반영</b> 후보 목록 대신 원래 일정과 분위기가 비슷한 2~3곳만 ‘추천 이유’와 함께 보여 줘 선택 시간을 5분 안으로 줄인다.</p></div></div>
+
+  <div class="ins"><div class="no">4</div><div>
+    <h3>실내 대체지는 ‘가까움’과 ‘덜 붐빔’이 품질을 좌우한다</h3>
+    <p class="ev"><b>근거</b> 이동 거리·시간 부담 26.8%, 실내 장소 붐빔 24.4%. 주관식 1위가 ‘이동 거리가 짧은 대체 장소’(5명), ‘실시간 웨이팅 정보’도 2명.</p>
+    <p class="ap"><b>앱 반영</b> 현재 위치 기준 이동 시간으로 정렬하고, 혼잡도·웨이팅 표시와 예약 가능 여부(예약 변경 불가 9.8%)를 후보 카드에 넣는다.</p></div></div>
+
+  <div class="ins"><div class="no">5</div><div>
+    <h3>누구와 여행하느냐에 따라 필요한 대안이 다르다</h3>
+    <p class="ev"><b>근거</b> 유형이 드러난 16명 중 가족 4/5명(80%)이 결정에 15분 이상 걸렸고 3명이 붐빔을 불편으로 꼽음. 커플 3/5명은 분위기 불일치, 혼자 2/2명은 후보 과다. 외국인 2명은 영어 정보 요구(표본이 작아 참고용).</p>
+    <p class="ap"><b>앱 반영</b> 시작 화면에서 동반자(혼자·커플·아이·부모님·단체)와 언어를 고르게 해 추천 조건(유모차·주차·동선, 분위기, 인원 수용, 영어 안내)을 자동으로 맞춘다.</p></div></div>
+</section>
+
+</main>
+<footer>설문 응답 50건 기준 · 퍼센트는 Q1은 전체 50명, Q2~Q7은 해당 문항 응답자 41명 기준 · 복수 선택 문항은 합이 100%를 넘을 수 있음</footer>
+</body>
+</html>
