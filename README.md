@@ -3,13 +3,43 @@
 날씨 때문에 틀어진 제주 여행 일정을 AI가 대신 짜주는 대안 여행지 추천 웹서비스.
 제주 콘텐츠 AI 부트캠프 자율주제 프로젝트입니다.
 
+## 진행 상태
+
+| 구분 | 상태 |
+| --- | --- |
+| 기획서, 설문 분석, 페르소나, 발표 자료 | 완료 |
+| 웹서비스 (화면, 장소 데이터, AI 추천) | 개발 전 |
+
+설문 응답은 AI를 사용한 가상의 응답 50건이며, 실제 응답은 아직 받지 않았습니다.
+
+## 웹에서 보기
+
+GitHub Pages로 공개한 문서입니다.
+
+| 문서 | 주소 |
+| --- | --- |
+| 설문 리포트 | https://baofei4.github.io/jeju-plan-b/report.html |
+| 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
+| 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
+| 발표대본 | https://baofei4.github.io/jeju-plan-b/발표대본.html |
+
 ## 파일
 
 | 파일 | 내용 |
 | --- | --- |
-| [docs/기획서.md](docs/기획서.md) | 프로젝트 기획서 (6장 구성) |
-| [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 |
-| 제주 플랜B 발표자료.pptx | 발표자료 (7장) |
+| [docs/기획서.md](docs/기획서.md) | 프로젝트 기획서 (8장 구성, 설문 반영·최신화 표시 포함) |
+| [docs/설문지_날씨경험.md](docs/설문지_날씨경험.md) | 날씨 경험 설문지 (8문항) |
+| [docs/설문결과.xlsx](docs/설문결과.xlsx) | 설문 응답 데이터 (가상 응답 50건) |
+| [docs/report.html](docs/report.html) | 설문 리포트: 문항별 그래프, 유형별 비교, 대표 그룹, 인사이트 |
+| [docs/report.docx](docs/report.docx) | 설문 리포트 Word 버전 (그래프 대신 표) |
+| [docs/report.xlsx](docs/report.xlsx) | 문항별 집계 Excel (표와 연결된 차트) |
+| [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
+| [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
+| [docs/소개글.md](docs/소개글.md) | 서비스 소개글 |
+| 제주 플랜B 발표자료.pptx | 발표자료 (6장) |
+| [test-data/](test-data/) | 집계 연습용 가상 샘플 (문서에 인용하지 않음) |
+
+`docs/` 안의 `.html` 파일은 같은 이름의 `.md`를 웹에서 보기 좋게 만든 것입니다.
 
 ## 온라인 원본
 
