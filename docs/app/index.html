@@ -211,7 +211,7 @@
       <p class="note" id="note"></p>
     </section>
 
-    <p class="foot"><span id="footTxt">대안 장소 30곳</span> · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
+    <p class="foot"><span id="footTxt">대안 장소 80곳</span> · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
   </main>
 </div>
 
@@ -262,7 +262,7 @@
       h4here: w => `${w}<br>지금 계신 곳 근처`, h4: (w, n) => `${w}<br>${n} 대신`,
       s4: "가까운 순서로 3곳을 골랐어요. 오늘도 즐거운 여행!", count4: "추천 결과",
       anyone: "상관없어요", compAny: "동행 상관없음",
-      go: "대안 찾기", restart: "처음부터 다시", foot: "대안 장소 30곳",
+      go: "대안 찾기", restart: "처음부터 다시", foot: () => `대안 장소 ${D.places.length}곳`,
       from: n => `${n}에서`, mins: m => `약 ${m}분`,
       modeLabel: "이동 방법", car: "🚗 차·택시", bus: "🚌 버스",
       naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
@@ -284,7 +284,7 @@
       h4here: w => `${w}<br>near you`, h4: (w, n) => `${w}<br>instead of ${n}`,
       s4: "3 picks, closest first. Enjoy your trip!", count4: "Results",
       anyone: "Doesn't matter", compAny: "Anyone",
-      go: "Find alternatives", restart: "Start over", foot: "30 alternative places",
+      go: "Find alternatives", restart: "Start over", foot: () => `${D.places.length} alternative places`,
       from: n => `from ${n}`, mins: m => `~${m} min`,
       modeLabel: "Getting there", car: "🚗 Car / taxi", bus: "🚌 Bus",
       naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",

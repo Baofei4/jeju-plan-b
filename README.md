@@ -35,7 +35,7 @@ GitHub Pages로 공개한 문서입니다.
 | 파일 | 내용 |
 | --- | --- |
 | [docs/app/index.html](docs/app/index.html) | 서비스 화면: 원래 장소·날씨·동행을 고르면 대안 3곳 추천 |
-| [docs/app/places.js](docs/app/places.js) | 장소 데이터 (대안 30곳, 원래 일정 20곳) |
+| [docs/app/places.js](docs/app/places.js) | 장소 데이터 (대안 80곳, 원래 일정 20곳) |
 | [docs/app/places_en.js](docs/app/places_en.js) | 영어 화면용 장소 이름·소개, 권역·태그 영어 |
 | [docs/장소후보.xlsx](docs/장소후보.xlsx) | 장소 데이터 Excel 정리본 (권역별 개수 포함) |
 | [docs/기획서.md](docs/기획서.md) | 프로젝트 기획서 (8장 구성, 설문 반영·최신화 표시 포함) |
