@@ -2,7 +2,9 @@
 //
 // 하는 일
 //   화면(docs/app/ai.js)이 보낸 요청을 받아, 고정 지시(prompts/system-prompt.md)와 함께 Claude API에 보내고,
-//   {"reasons":[{"id","text"}]} 형식의 답을 돌려줍니다. API 키는 이 서버의 환경 변수에만 둡니다.
+//   요청의 task 에 맞는 형식의 답을 돌려줍니다. API 키는 이 서버의 환경 변수에만 둡니다.
+//   - recommend_reasons (결과 카드 추천 이유): {"reasons":[{"id","text"}]}
+//   - half_day_plan (반나절 일정): {"summary","stops":[{"id","stay","text"}]}
 //
 // 쓰는 방법 (Vercel 기준)
 //   1. 이 파일을 Vercel 프로젝트의 api/reason.mjs 로 두고, prompts/system-prompt.md 도 함께 올립니다.
@@ -42,13 +44,39 @@ const REASONS_SCHEMA = {
   additionalProperties: false
 };
 
+// 반나절 일정 답의 형식
+const PLAN_SCHEMA = {
+  type: "object",
+  properties: {
+    summary: { type: "string" },
+    stops: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { id: { type: "string" }, stay: { type: "integer" }, text: { type: "string" } },
+        required: ["id", "stay", "text"],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ["summary", "stops"],
+  additionalProperties: false
+};
+// 일마다 받을 장소 수와 답의 형식
+const TASKS = {
+  recommend_reasons: { min: 1, max: 8, schema: REASONS_SCHEMA, ok: d => Array.isArray(d.reasons), pick: d => ({ reasons: d.reasons }) },
+  half_day_plan: { min: 2, max: 4, schema: PLAN_SCHEMA, ok: d => Array.isArray(d.stops), pick: d => ({ summary: d.summary, stops: d.stops }) }
+};
+
 const client = new Anthropic(); // ANTHROPIC_API_KEY 환경 변수를 읽습니다
 
 // 요청 모양 검사: 우리 화면이 만드는 요청만 통과시킵니다
 function checkRequest(r) {
-  if (!r || r.task !== "recommend_reasons" || !["ko", "en"].includes(r.lang)) return false;
+  const task = r && TASKS[r.task];
+  if (!task || !["ko", "en"].includes(r.lang)) return false;
   if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
-  if (!Array.isArray(r.places) || r.places.length < 1 || r.places.length > 8) return false;
+  if (!Array.isArray(r.places) || r.places.length < task.min || r.places.length > task.max) return false;
+  if (r.task === "half_day_plan" && (!r.window || !r.travel || !r.draft)) return false;
   return r.places.every(p => p && typeof p.id === "string" && typeof p.name === "string");
 }
 
@@ -68,6 +96,7 @@ export default async function handler(req, res) {
   const request = body.request;
   if (!checkRequest(request)) return res.status(400).json({ error: "bad request" });
 
+  const task = TASKS[request.task];
   const model = ALLOWED_MODELS.includes(body.model) ? body.model : "claude-opus-5-5";
   const effort = ALLOWED_EFFORT.includes(body.effort) ? body.effort : "low";
   const maxTokens = Math.min(Number(body.maxTokens) || MAX_TOKENS_CAP, MAX_TOKENS_CAP);
@@ -78,7 +107,7 @@ export default async function handler(req, res) {
       max_tokens: maxTokens,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: JSON.stringify(request) }],
-      output_config: { effort, format: { type: "json_schema", schema: REASONS_SCHEMA } }
+      output_config: { effort, format: { type: "json_schema", schema: task.schema } }
     };
     // 안전 판단으로 거절되면 다른 모델로 다시 시도 (Haiku 에는 서버 쪽 대체가 없어 일반 호출)
     const response = model === "claude-haiku-5-5"
@@ -90,8 +119,8 @@ export default async function handler(req, res) {
     }
     const block = response.content.find(b => b.type === "text");
     const data = block ? JSON.parse(block.text) : null;
-    if (!data || !Array.isArray(data.reasons)) return res.status(502).json({ error: "bad answer" });
-    return res.status(200).json({ reasons: data.reasons });
+    if (!data || !task.ok(data)) return res.status(502).json({ error: "bad answer" });
+    return res.status(200).json(task.pick(data)); // 화면(ai.js)이 한 번 더 검사합니다
   } catch (e) {
     // 자세한 오류는 서버 로그에만 남기고, 화면에는 실패만 알립니다 (화면은 기본 문장을 씁니다)
     console.error(e);

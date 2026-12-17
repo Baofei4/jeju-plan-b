@@ -65,14 +65,14 @@ while ($l.IsListening) {
 
     $body = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
     try { $parsed = $body | ConvertFrom-Json } catch { Send-Json $ctx 400 '{"error":"bad json"}'; continue }
-    if (-not $parsed.request -or $parsed.request.task -ne 'recommend_reasons') { Send-Json $ctx 400 '{"error":"bad request"}'; continue }
+    if (-not $parsed.request -or @('recommend_reasons', 'half_day_plan') -notcontains $parsed.request.task) { Send-Json $ctx 400 '{"error":"bad request"}'; continue }
     if (-not (Test-AgentAlive)) { Write-Log 'AI 역할 하위 에이전트가 없어 바로 실패로 답함' | Out-Null; Send-Json $ctx 503 '{"error":"no agent"}'; continue }
 
     $n++; $id = (Get-Date -Format 'HHmmss') + '-' + $n.ToString('000')
     $reqFile = Join-Path $q "req-$id.json"; $resFile = Join-Path $q "res-$id.json"
     [IO.File]::WriteAllText($reqFile, $body, $utf8)
     $o = $parsed.request.choice.origin
-    Write-Log "요청 $id ($($parsed.request.lang), $($o.name), $($parsed.request.choice.weather.name)) → 하위 에이전트를 기다림" | Out-Null
+    Write-Log "요청 $id ($($parsed.request.task), $($parsed.request.lang), $($o.name), $($parsed.request.choice.weather.name)) → 하위 에이전트를 기다림" | Out-Null
 
     $deadline = (Get-Date).AddSeconds($WaitSec); $answer = $null; $start = Get-Date
     while ((Get-Date) -lt $deadline) {

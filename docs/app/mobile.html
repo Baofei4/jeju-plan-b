@@ -157,8 +157,8 @@
   .aistat { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:700; color:#1565c0; background:#e8f2fd; border-radius:14px; padding:10px 14px; margin:0 0 14px; }
   .aistat[hidden] { display:none; }
   .aistat.busy::before { content:""; flex:none; width:15px; height:15px; border:2.5px solid currentColor; border-right-color:transparent; border-radius:50%; animation:aiSpin .8s linear infinite; }
-  .aistat.fail { color:var(--sub); background:#f2f3f5; font-weight:600; }
-  .card .why.loading { color:color-mix(in srgb, var(--ink) 30%, transparent); background-image:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.85) 50%, transparent 80%); background-size:220% 100%; background-repeat:no-repeat; animation:aiShimmer 1.3s ease-in-out infinite; }
+  .aistat.fail { color:var(--sub); background:#f2f3f5; font-weight:600; padding:10px 14px; text-align:left; }
+  .card .why.loading, .tl-stop .txt.loading, .psum.loading { color:color-mix(in srgb, var(--ink) 30%, transparent); background-image:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.85) 50%, transparent 80%); background-size:220% 100%; background-repeat:no-repeat; animation:aiShimmer 1.3s ease-in-out infinite; }
   @keyframes aiSpin { to { transform:rotate(360deg); } }
   @keyframes aiShimmer { from { background-position:120% 0; } to { background-position:-120% 0; } }
   .fail { text-align:center; padding:40px 8px; }
@@ -188,6 +188,39 @@
   .note { font-size:13px; color:var(--sub); margin-top:16px; line-height:1.6; }
   .foot { text-align:center; font-size:13px; color:var(--sub); margin-top:24px; }
   .foot a { color:var(--sub); }
+
+  /* 반나절 일정: 카드의 담기 버튼, 아래 고정 막대, 일정 화면 */
+  .card .top2 > div { flex:1; min-width:0; }
+  .card .add { flex:none; align-self:flex-start; font:inherit; font-size:13px; font-weight:800; min-height:44px; padding:6px 12px; border-radius:14px; border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .card .add[aria-pressed="true"] { border-color:var(--accent); background:var(--soft); }
+  .card .add:disabled { opacity:.4; cursor:not-allowed; }
+  .planbar { position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:3; display:flex; align-items:center; gap:10px; background:var(--ink); color:#fff; border-radius:20px; padding:8px 8px 8px 16px; margin:4px 0 14px; box-shadow:0 12px 30px -10px rgba(26,31,54,.55); }
+  .planbar span { flex:1; font-size:14px; font-weight:700; line-height:1.4; }
+  .planbar button { flex:none; font:inherit; font-size:15px; font-weight:900; min-height:46px; padding:8px 14px; border:0; border-radius:14px; background:var(--accent); color:#fff; cursor:pointer; }
+  .planbar button:disabled { background:#5d6378; color:#d5d8e3; cursor:not-allowed; }
+  .pset { background:#f4f6fa; border-radius:20px; padding:8px 14px; margin:0 0 14px; }
+  .pset .row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0; }
+  .pset .row > span { flex:0 0 100%; font-size:12px; font-weight:800; color:var(--sub); }
+  .chip { font:inherit; font-size:14px; font-weight:800; min-height:44px; padding:6px 13px; border:2px solid var(--line); background:#fff; border-radius:999px; color:var(--ink); cursor:pointer; }
+  .chip.on { border-color:var(--accent); background:var(--soft); }
+  .psum { font-size:15px; font-weight:800; line-height:1.5; background:#f4f6fa; border-radius:16px; padding:12px 14px; margin:0 0 12px; }
+  .timeline { list-style:none; margin:0 0 14px; padding:0; }
+  .tl-pt { background:#f4f6fa; border-radius:14px; padding:10px 14px; font-size:14px; font-weight:800; }
+  .tl-move { margin-left:20px; padding:8px 0 8px 16px; border-left:3px dashed color-mix(in srgb, var(--ink) 25%, transparent); font-size:13px; font-weight:800; color:var(--sub); }
+  .tl-stop { position:relative; background:#fff; border-radius:20px; padding:12px 14px; border:2px solid color-mix(in srgb, var(--rc) 30%, transparent); box-shadow:0 10px 30px -14px rgba(26,31,54,.25); }
+  .tl-stop .tm { margin:0; font-size:13px; font-weight:900; color:color-mix(in srgb, var(--rc) 50%, #000); }
+  .tl-stop h3 { margin:2px 0 0; font-size:18px; font-weight:900; letter-spacing:-.3px; }
+  .tl-stop .meta { margin:2px 0 0; font-size:13px; color:var(--sub); }
+  .tl-stop .txt { margin:8px 0; font-size:15px; line-height:1.5; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:14px; padding:10px 12px; }
+  .tl-stop .map { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:12px; font-size:13px; font-weight:800; text-decoration:none; background:#f2f3f7; color:var(--ink); }
+  .lack.ok { color:#0f5f3a; background:#e3f6ea; }
+  /* 일정 지도 (Leaflet + OpenStreetMap) */
+  .pmap { height:240px; border-radius:20px; overflow:hidden; margin:0 0 8px; background:#e8eef3; position:relative; z-index:0; }
+  .pmap[hidden], .routes[hidden] { display:none; }
+  .pin { width:30px; height:30px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); background:var(--c); border:3px solid #fff; box-shadow:0 4px 10px -3px rgba(0,0,0,.45); display:grid; place-items:center; }
+  .pin b { transform:rotate(45deg); color:#fff; font-size:14px; font-weight:900; line-height:1; }
+  .routes { display:flex; gap:8px; margin:0 0 14px; }
+  .routes a { flex:1; display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:14px; font-size:14px; font-weight:800; text-decoration:none; }
 
   /* 결과가 나올 때 터지는 반짝이 */
   .burst { position:fixed; pointer-events:none; z-index:5; font-size:22px; animation:fly 1.1s ease-out forwards; }
@@ -242,8 +275,22 @@
       <p class="lack" id="lack" role="status" hidden></p>
       <p class="aistat" id="aiStat" role="status" aria-live="polite" hidden></p>
       <div id="cards"></div>
+      <div class="planbar" id="planbar"><span id="planbarTxt"></span><button id="planGo" disabled></button></div>
       <div class="btnrow"><button class="ghost" id="prev">이전 페이지로</button><button class="ghost" id="restart">처음부터 다시</button></div>
       <p class="note" id="note"></p>
+    </section>
+
+    <!-- 반나절 일정 -->
+    <section class="step" id="s5" aria-live="polite">
+      <div class="pset" id="pset"></div>
+      <p class="aistat" id="planStat" role="status" aria-live="polite" hidden></p>
+      <p class="psum" id="psum"></p>
+      <div class="pmap" id="planMap" role="img" hidden></div>
+      <div class="routes" id="routes" hidden></div>
+      <ol class="timeline" id="timeline"></ol>
+      <p class="lack" id="tight" role="status" hidden></p>
+      <div class="btnrow"><button class="ghost" id="prev5">결과로 돌아가기</button><button class="ghost" id="restart5">처음부터 다시</button></div>
+      <p class="note" id="planNote"></p>
     </section>
 
     <p class="foot"><span id="footTxt">대안 장소 80곳</span> · <a href="../기획서.html">기획서</a> · <a href="../report.html">설문 리포트</a></p>
@@ -331,6 +378,24 @@
       aiNoteLive: "💬 추천 이유는 AI가 지금 고른 날씨·동행에 맞춰 쓴 문장이에요. AI가 답하지 못하면 미리 써 둔 문장을 보여 드려요.",
       aiBusy: "AI가 지금 조건에 맞춰 추천 이유를 쓰고 있어요",
       aiDone: "💬 지금 조건에 맞춰 AI가 쓴 추천 이유예요",
+      add: "＋ 담기", added: "✓ 담음", addAria: n => `${n} 일정에 담기`,
+      barHint: "마음에 드는 곳을 2~4곳 담으면 반나절 일정을 짜 드려요",
+      barOne: "1곳 담았어요. 한 곳 더 담아 주세요",
+      barN: n => `${n}곳 담았어요`, barMax: n => `${n}곳 담았어요 (최대 4곳)`,
+      planGo: "일정 짜기 →",
+      h5: "담은 곳으로<br>반나절 일정", s5: n => `담은 ${n}곳으로 짠 일정이에요. 시작 시각과 시간을 바꿀 수 있어요.`, count5: "일정",
+      winStart: "시작", winLen: "쓸 수 있는 시간", now: m => `지금 (${m})`, at10: "오전 10시", at14: "오후 2시", hours: h => `${h}시간`,
+      depart: (n, tm) => `${n} 출발 · ${tm}`, stayFor: m => `${m}분 머물기`, endAt: tm => `마침 ${tm}`,
+      spare: m => `계획한 시간보다 ${m}분 여유가 있어요.`, fitExact: "계획한 시간에 딱 맞아요.",
+      tight: m => `계획한 시간보다 ${m}분 넘쳐요. 한 곳을 빼거나 시간을 늘려 보세요.`,
+      ruleSum: (mv, st) => `이동이 가장 짧은 순서로 이었어요. 이동 약 ${mv}분, 머무는 시간 ${st}분이에요.`,
+      back5: "결과로 돌아가기",
+      mapAria: s => `일정 지도: ${s}`, routeKakao: "🧭 카카오맵 경로", routeGoogle: "🧭 구글 지도 경로", mapMe: "내 위치",
+      planNote: "출발은 원래 가려던 곳(또는 지금 위치) 기준이에요. 시각은 직선거리로 어림한 이동 시간으로 계산했고, 마지막 곳에서 돌아오는 시간은 넣지 않았어요. 운영 시간은 지도 앱에서 확인해 주세요.",
+      planAiNote: "🗓️ 순서·머무는 시간·설명은 AI가 지금 조건에 맞춰 다시 짜요. AI가 답하지 못하면 규칙으로 짠 일정을 보여 드려요.",
+      planBusy: "AI가 담은 곳으로 일정을 짜고 있어요",
+      planDone: "🗓️ AI가 지금 조건에 맞춰 짠 일정이에요",
+      planFail: "AI 답을 받지 못해 규칙으로 짠 일정을 보여 드려요",
       aiFail: "AI 답을 받지 못해 미리 써 둔 추천 이유를 보여 드려요"
     },
     en: {
@@ -364,6 +429,24 @@
       aiNoteLive: "💬 The reasons are written by AI for the weather and group you picked. If AI can't answer, you'll see the ones written in advance.",
       aiBusy: "AI is writing reasons for your weather and group",
       aiDone: "💬 These reasons were written by AI for your choices",
+      add: "+ Add", added: "✓ Added", addAria: n => `Add ${n} to your plan`,
+      barHint: "Add 2–4 places and we'll plan your half day",
+      barOne: "1 added. Add one more",
+      barN: n => `${n} added`, barMax: n => `${n} added (max 4)`,
+      planGo: "Plan it →",
+      h5: "Your half day<br>with these places", s5: n => `A plan with your ${n} places. Change the start and time below.`, count5: "Plan",
+      winStart: "Start", winLen: "Time you have", now: m => `Now (${m})`, at10: "10 AM", at14: "2 PM", hours: h => `${h} hours`,
+      depart: (n, tm) => `Start from ${n} · ${tm}`, stayFor: m => `${m} min here`, endAt: tm => `Done ${tm}`,
+      spare: m => `${m} min to spare.`, fitExact: "Fits your time exactly.",
+      tight: m => `${m} min over your time. Drop a place or add time.`,
+      ruleSum: (mv, st) => `Ordered for the least travel: about ${mv} min on the road and ${st} min at places.`,
+      back5: "Back to results",
+      mapAria: s => `Plan map: ${s}`, routeKakao: "🧭 Route in KakaoMap", routeGoogle: "🧭 Route in Google Maps", mapMe: "My location",
+      planNote: "The start is your original plan (or your location). Times use rough travel estimates from straight-line distance and leave out the trip back from the last place. Check opening hours in a map app.",
+      planAiNote: "🗓️ AI reorders the plan, sets the time at each place and writes the notes for your choices. If AI can't answer, you'll see the rule-based plan.",
+      planBusy: "AI is planning your half day",
+      planDone: "🗓️ AI planned this for your choices",
+      planFail: "AI didn't answer, so this is the rule-based plan",
       aiFail: "AI didn't answer, so these are the reasons written in advance"
     }
   };
@@ -411,7 +494,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let savedMode = "car";
   try { savedMode = localStorage.getItem("planb-mode") === "bus" ? "bus" : "car"; } catch (e) {}
-  const state = { origin: "", weather: "", companion: "", step: 1, mode: savedMode };
+  const state = { origin: "", weather: "", companion: "", step: 1, mode: savedMode, plan: [], win: { start: "now", hours: 4 } };
   const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
   const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
   const wxOf = k => WEATHERS.find(x => x.key === k);
@@ -490,7 +573,8 @@
     1: () => [`${t("h1")} ${em("🗺️")}`, t("s1")],
     2: () => [`${t("h2", esc(nm(origin())))} ${em("🌦️")}`, t("s2")],
     3: () => [`${t("h3")} ${em("🙌")}`, t("s3", wxT(state.weather).cheer)],
-    4: () => [(state.origin === "here" ? t("h4here", wxT(state.weather).title) : t("h4", wxT(state.weather).title, esc(nm(origin())))) + " " + em("✨"), t("s4", recommend(state.origin, state.weather, state.companion).list.length) + (state.weather === "폭설" ? " " + t("snowNote") : "")]
+    4: () => [(state.origin === "here" ? t("h4here", wxT(state.weather).title) : t("h4", wxT(state.weather).title, esc(nm(origin())))) + " " + em("✨"), t("s4", recommend(state.origin, state.weather, state.companion).list.length) + (state.weather === "폭설" ? " " + t("snowNote") : "")],
+    5: () => [`${t("h5")} ${em("🗓️")}`, t("s5", state.plan.length)]
   };
   const origin = () => state.origin === "here" ? state.here : D.origins.find(x => x.id === state.origin);
 
@@ -518,18 +602,20 @@
     // 앞 단계를 안 고른 채로 넘어가지 않게
     if (step >= 2 && !state.origin) step = 1;
     if (step >= 3 && !state.weather) step = 2;
+    if (step >= 5 && state.plan.length < 2) step = 4;
     if (push && step !== state.step) history.pushState({ step }, "", location.search + "#s" + step);
     state.step = step;
     document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("on", i + 1 === step));
     const [h, s] = HEAD[step]();
     $("headline").innerHTML = h; $("subline").textContent = s;
-    $("count").textContent = step <= 3 ? `${step} / 3` : t("count4");
+    $("count").textContent = step <= 3 ? `${step} / 3` : t(step === 5 ? "count5" : "count4");
     $("prog").style.width = (step <= 3 ? (step - 1) / 3 * 100 + 15 : 100) + "%";
     $("back").hidden = step === 1;
     $("slogan").hidden = step !== 1;
-    document.body.classList.toggle("s4", step === 4);
+    document.body.classList.toggle("s4", step >= 4);
     if (step === 1 && !state.weather) setWeather("");
     if (step === 4) renderResult();
+    if (step === 5) renderPlan();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("back").onclick = () => go(Math.max(1, state.step - 1));
@@ -608,6 +694,7 @@
   // 결과
   function renderResult() {
     const { o, list } = recommend(state.origin, state.weather, state.companion);
+    state.plan = state.plan.filter(id => list.some(s => s.p.id === id)); // 결과가 바뀌면 없는 곳은 일정에서 빼요
     const c = cmT(state.companion), w = wxT(state.weather);
     $("summary").innerHTML =
       `<button data-to="1">📍 ${o.isHere ? t("myLoc") : esc(nm(o))}</button><button data-to="2">${w.icon} ${esc(w.name)}</button>` +
@@ -637,11 +724,12 @@
       return `<article class="card" style="${rc(s.p.region)}">
         ${same}
         <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(nm(s.p))}</h3>
-        <p class="meta">${esc(rg(s.p.region))} · <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span>${fit}</p></div></div>
+        <p class="meta">${esc(rg(s.p.region))} · <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span>${fit}</p></div>${addBtn(s.p)}</div>
         <p class="why" data-id="${s.p.id}">${esc(whyOf(o, s.p))}</p>
         <div class="btns">${order.map(k => maps[k]).join("")}</div>
       </article>`;
     }).join("");
+    syncPlanUI();
     fillAIReasons(o, list, cLabel);
   }
 
@@ -650,19 +738,25 @@
   // 2) AI가 연결되어 있으면 요청을 보내고, 검사를 통과한 문장만 해당 카드에 바꿔 넣습니다.
   // 3) 연결 안 함·시간 초과·오류·빈 문장이면 아무것도 바꾸지 않습니다 (기본 문장 그대로).
   let aiSeq = 0;
-  function buildAIRequest(o, list, cLabel) {
+  // 사용자가 고른 조건 (추천 이유·반나절 일정 요청에 같이 씁니다)
+  function choiceOf(o, cLabel) {
     const w = wxT(state.weather), c = cmT(state.companion);
+    return {
+      origin: o.isHere
+        ? { type: "here", name: t("hereName"), region: rg(o.region) }
+        : { type: "place", id: o.id, name: nm(o), region: rg(o.region), tags: o.tags.map(tg), intro: introOf(o) },
+      weather: { key: state.weather, name: w.name, title: w.title },
+      companion: c ? { key: state.companion, label: cLabel } : null
+    };
+  }
+  const compLabel = () => { const c = cmT(state.companion); return c ? (lang === "en" ? c.fit : (cmOf(state.companion).label || c.label + " 여행")) : ""; };
+  function buildAIRequest(o, list, cLabel) {
+    const c = cmT(state.companion);
     return {
       version: 1,
       task: "recommend_reasons",
       lang,
-      choice: {
-        origin: o.isHere
-          ? { type: "here", name: t("hereName"), region: rg(o.region) }
-          : { type: "place", id: o.id, name: nm(o), region: rg(o.region), tags: o.tags.map(tg), intro: introOf(o) },
-        weather: { key: state.weather, name: w.name, title: w.title },
-        companion: c ? { key: state.companion, label: cLabel } : null
-      },
+      choice: choiceOf(o, cLabel),
       places: list.map((s, i) => ({
         id: s.p.id, rank: i + 1, name: nm(s.p), region: rg(s.p.region),
         tags: s.p.tags.map(tg), intro: introOf(s.p),
@@ -693,6 +787,210 @@
     });
     st.className = "aistat" + (got ? "" : " fail"); st.textContent = t(got ? "aiDone" : "aiFail"); st.hidden = false;
   }
+  // ---------- 반나절 일정 (결과에서 2~4곳을 담으면) ----------
+  // 1) 규칙으로 기본 일정을 먼저 그립니다: 이동 시간 합이 가장 짧은 순서 + 태그로 정한 머무는 시간
+  // 2) AI가 연결되어 있으면(config.js features.plan) 순서·머무는 시간·설명을 AI 답으로 바꿉니다
+  // 3) 연결 안 함·시간 초과·오류·형식이 틀린 답이면 규칙 일정을 그대로 둡니다
+  const PLAN_MAX = 4;
+  const addBtn = p => { const on = state.plan.includes(p.id);
+    return `<button class="add" data-add="${p.id}" aria-pressed="${on}" aria-label="${esc(t("addAria", nm(p)))}">${esc(t(on ? "added" : "add"))}</button>`; };
+  function syncPlanUI() {
+    const n = state.plan.length, full = n >= PLAN_MAX;
+    document.querySelectorAll("#cards .add").forEach(b => {
+      const on = state.plan.includes(b.dataset.add);
+      b.setAttribute("aria-pressed", on); b.textContent = t(on ? "added" : "add"); b.disabled = full && !on;
+    });
+    $("planbarTxt").textContent = n === 0 ? t("barHint") : n === 1 ? t("barOne") : full ? t("barMax", n) : t("barN", n);
+    $("planGo").textContent = t("planGo"); $("planGo").disabled = n < 2;
+  }
+  $("cards").addEventListener("click", e => {
+    const b = e.target.closest(".add"); if (!b) return;
+    const i = state.plan.indexOf(b.dataset.add);
+    if (i >= 0) state.plan.splice(i, 1); else if (state.plan.length < PLAN_MAX) state.plan.push(b.dataset.add);
+    syncPlanUI();
+  });
+  $("planGo").onclick = () => go(5);
+  $("prev5").onclick = () => go(4);
+  $("restart5").onclick = () => $("restart").onclick();
+
+  // 머무는 시간(분, 대략값): 목록 앞에 있는 태그부터 봅니다
+  const STAY_BY_TAG = [["맛집", 60], ["카페", 50], ["시장", 50], ["체험", 80], ["과학", 80], ["예술", 70], ["역사", 70], ["문화", 70],
+    ["숲", 90], ["오름", 90], ["산", 90], ["정원", 70], ["식물", 70], ["건축", 60], ["산책", 70]];
+  const stayOf = p => (STAY_BY_TAG.find(([tag]) => p.tags.includes(tag)) || [0, 60])[1];
+  const clock = m => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`;
+  const nowStart = () => { const d = new Date(); return Math.ceil((d.getHours() * 60 + d.getMinutes()) / 30) * 30; }; // 30분 단위로 올림
+  const startOf = () => state.win.start === "10" ? 600 : state.win.start === "14" ? 840 : nowStart();
+  const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+  const mapLink = p => lang === "en"
+    ? `<a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((EN.names[p.id] ? EN.names[p.id][0] : p.name) + ", Jeju")}" target="_blank" rel="noopener">${esc(t("google"))}</a>`
+    : `<a class="map" href="https://map.naver.com/p/search/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">${esc(t("naver"))}</a>`;
+
+  // 규칙으로 짠 기본 일정과, 그리는 데 필요한 값(이동 시간표, 시작 시각, 쓸 수 있는 시간)
+  function planBase() {
+    const { o, list } = recommend(state.origin, state.weather, state.companion);
+    const picks = state.plan.map(id => list.find(s => s.p.id === id)).filter(Boolean);
+    const leg = (a, b) => tripMin(minutes(a, b));
+    const travel = { start: {} };
+    picks.forEach(s => {
+      travel.start[s.p.id] = leg(o, s.p); travel[s.p.id] = {};
+      picks.forEach(x => { if (x !== s) travel[s.p.id][x.p.id] = leg(s.p, x.p); });
+    });
+    const cost = order => order.reduce((sum, s, i) => sum + (i ? travel[order[i - 1].p.id][s.p.id] : travel.start[s.p.id]), 0);
+    const best = picks.length ? perms(picks).reduce((a, b) => cost(b) < cost(a) ? b : a) : [];  // 4곳이면 24가지를 모두 비교
+    const budget = state.win.hours * 60, start = startOf();
+    const draft = best.map(s => ({ id: s.p.id, stay: stayOf(s.p) }));
+    // 시간이 모자라면 가장 오래 머무는 곳부터 10분씩 줄여요 (30분 아래로는 줄이지 않음)
+    let over = cost(best) + draft.reduce((a, s) => a + s.stay, 0) - budget;
+    while (over > 0) { const big = draft.reduce((a, b) => b.stay > a.stay ? b : a); if (big.stay <= 30) break; big.stay -= 10; over -= 10; }
+    return { o, picks, travel, budget, start, draft };
+  }
+  // plan: { summary, stops: [{ id, stay, text }] }
+  function renderTimeline(base, plan) {
+    const { o, picks, travel, budget, start } = base;
+    const byId = Object.fromEntries(picks.map(s => [s.p.id, s]));
+    const icon = state.mode === "bus" ? "🚌" : "🚗";
+    let cur = start, prev = null, moveSum = 0, staySum = 0;
+    let html = `<li class="tl-pt">📍 ${esc(t("depart", o.isHere ? t("hereName") : nm(o), clock(start)))}</li>`;
+    plan.stops.forEach((st, i) => {
+      const s = byId[st.id], mv = prev ? travel[prev][st.id] : travel.start[st.id];
+      const arrive = cur + mv, leave = arrive + st.stay;
+      moveSum += mv; staySum += st.stay; cur = leave; prev = st.id;
+      html += `<li class="tl-move">${icon} ${esc(t("mins", mv))}</li>
+        <li class="tl-stop" style="${rc(s.p.region)}"><p class="tm">${clock(arrive)} – ${clock(leave)} · ${esc(t("stayFor", st.stay))}</p>
+        <h3>${i + 1}. ${esc(nm(s.p))}</h3><p class="meta">${esc(rg(s.p.region))} · ${esc(s.p.tags.slice(0, 3).map(tg).join(" · "))}</p>
+        <p class="txt" data-id="${st.id}">${esc(st.text)}</p>${mapLink(s.p)}</li>`;
+    });
+    html += `<li class="tl-move" aria-hidden="true"></li><li class="tl-pt">🏁 ${esc(t("endAt", clock(cur)))}</li>`;
+    $("timeline").innerHTML = html;
+    $("psum").textContent = plan.summary || t("ruleSum", moveSum, staySum);
+    const left = start + budget - cur;
+    $("tight").textContent = left < 0 ? t("tight", -left) : left === 0 ? t("fitExact") : t("spare", left);
+    $("tight").className = left < 0 ? "lack" : "lack ok"; $("tight").hidden = false;
+    const route = plan.stops.map(st => byId[st.id].p);
+    drawRoutes(o, route);
+    drawMap(o, route);
+  }
+  // ---------- 일정 지도 ----------
+  // Leaflet + OpenStreetMap 지도 (API 키 없음). 일정 화면을 처음 열 때만 불러오고, 못 불러오면 지도 칸을 숨겨요.
+  let leafletP = null, pmap = null, pLayer = null;
+  function loadLeaflet() {
+    if (leafletP) return leafletP;
+    leafletP = new Promise((ok, fail) => {
+      const base = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.";
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = base + "css"; css.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; css.crossOrigin = "";
+      const js = document.createElement("script");
+      js.src = base + "js"; js.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="; js.crossOrigin = "";
+      js.onload = () => window.L ? ok(window.L) : fail(new Error("no L"));
+      js.onerror = () => { leafletP = null; fail(new Error("load")); };   // 다음에 다시 시도
+      document.head.append(css, js);
+    });
+    return leafletP;
+  }
+  const startName = o => o.isHere ? t("mapMe") : nm(o);
+  async function drawMap(o, route) {
+    const box = $("planMap");
+    let L;
+    try { L = await loadLeaflet(); } catch (e) { box.hidden = true; return; }
+    if (state.step !== 5) return;
+    box.hidden = false;
+    if (!pmap) {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      pmap = L.map(box, { scrollWheelZoom: false, zoomAnimation: !still, fadeAnimation: !still });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(pmap);
+      pLayer = L.layerGroup().addTo(pmap);
+    }
+    pLayer.clearLayers();
+    const pin = (label, color) => L.divIcon({ className: "", html: `<div class="pin" style="--c:${color}"><b>${label}</b></div>`, iconSize: [30, 30], iconAnchor: [15, 34] });
+    const pts = [[o.lat, o.lng], ...route.map(p => [p.lat, p.lng])];
+    L.polyline(pts, { color: "#1a1f36", weight: 3, opacity: .75, dashArray: "6 8" }).addTo(pLayer);
+    L.marker(pts[0], { icon: pin("●", "#1a1f36"), title: startName(o), keyboard: false }).addTo(pLayer);
+    route.forEach((p, i) => L.marker([p.lat, p.lng], { icon: pin(i + 1, REGION_COLOR[p.region] || "#ff7a1a"), title: `${i + 1}. ${nm(p)}`, keyboard: false }).addTo(pLayer));
+    box.setAttribute("aria-label", t("mapAria", [startName(o), ...route.map(nm)].join(" → ")));
+    // 화면이 막 보인 직후라 크기를 다시 재고, 모든 점이 들어오게 맞춰요
+    setTimeout(() => { pmap.invalidateSize(); pmap.fitBounds(pts, { padding: [30, 30], maxZoom: 13 }); }, 60);
+  }
+  // 경로를 지도 앱에서 열기: 카카오맵은 경유지까지 한 번에, 구글 지도는 경유지(waypoints)로
+  function drawRoutes(o, route) {
+    const nameOf = x => (x.isHere ? "내 위치" : x.name).replace(/[,/]/g, " ");
+    const kakaoPt = x => `${encodeURIComponent(nameOf(x))},${x.lat},${x.lng}`;
+    const kakao = `https://map.kakao.com/link/by/${state.mode === "bus" ? "traffic" : "car"}/` + [o, ...route].map(kakaoPt).join("/");
+    const ll = x => `${x.lat},${x.lng}`, last = route[route.length - 1];
+    const google = `https://www.google.com/maps/dir/?api=1&origin=${ll(o)}&destination=${ll(last)}` +
+      (route.length > 1 ? `&waypoints=${encodeURIComponent(route.slice(0, -1).map(ll).join("|"))}` : "") +
+      `&travelmode=${state.mode === "bus" ? "transit" : "driving"}`;
+    const a = (cls, href, label) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${esc(t(label))}</a>`;
+    const links = [a("kakao", kakao, "routeKakao"), a("google", google, "routeGoogle")];
+    $("routes").innerHTML = (lang === "en" ? links.reverse() : links).join("");
+    $("routes").hidden = false;
+  }
+
+  let planSeq = 0;
+  function renderPlan() {
+    const base = planBase();
+    if (base.picks.length < 2) { go(4); return; }
+    const chip = (g, v, label, on) => `<button class="chip${on ? " on" : ""}" data-g="${g}" data-v="${v}" aria-pressed="${on}">${esc(label)}</button>`;
+    $("pset").innerHTML =
+      `<div class="row" role="group"><span>${esc(t("winStart"))}</span>` +
+        [["now", t("now", clock(nowStart()))], ["10", t("at10")], ["14", t("at14")]].map(([v, l]) => chip("start", v, l, state.win.start === v)).join("") + `</div>` +
+      `<div class="row" role="group"><span>${esc(t("winLen"))}</span>` +
+        [3, 4, 5].map(n => chip("hours", n, t("hours", n), state.win.hours === n)).join("") + `</div>` +
+      `<div class="row" role="group"><span>${esc(t("modeLabel"))}</span>` +
+        ["car", "bus"].map(m => chip("mode", m, t(m), state.mode === m)).join("") + `</div>`;
+    const intro = Object.fromEntries(base.picks.map(s => [s.p.id, introOf(s.p)]));
+    const rule = { summary: "", stops: base.draft.map(d => ({ ...d, text: intro[d.id] })) };
+    renderTimeline(base, rule);
+    const on = window.PlanBAI && PlanBAI.isOn("plan");
+    $("planNote").innerHTML = esc(t("planNote")) + (on ? "<br>" + esc(t("planAiNote")) : "");
+    fillAIPlan(base, rule, on);
+  }
+  $("pset").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    if (b.dataset.g === "start") state.win.start = b.dataset.v;
+    if (b.dataset.g === "hours") state.win.hours = +b.dataset.v;
+    if (b.dataset.g === "mode") { state.mode = b.dataset.v; try { localStorage.setItem("planb-mode", state.mode); } catch (err) {} }
+    renderPlan();
+  });
+  function buildPlanRequest(base) {
+    const { o, picks, travel, budget, start, draft } = base;
+    const c = cmT(state.companion);
+    return {
+      version: 1,
+      task: "half_day_plan",
+      lang,
+      choice: choiceOf(o, compLabel()),
+      places: picks.map(s => ({
+        id: s.p.id, name: nm(s.p), region: rg(s.p.region), tags: s.p.tags.map(tg), intro: introOf(s.p),
+        fitsCompanion: !!(c && s.boosted.length)
+      })),
+      window: { start: clock(start), end: clock(start + budget), minutes: budget },
+      mode: state.mode,
+      travel,
+      draft: { stops: draft.map(d => ({ id: d.id, stay: d.stay })) }
+    };
+  }
+  async function fillAIPlan(base, rule, on) {
+    const st = $("planStat");
+    if (!on) { st.hidden = true; return; }
+    const seq = ++planSeq;
+    const busy = setTimeout(() => {
+      if (seq !== planSeq) return;
+      document.querySelectorAll("#timeline .txt, #psum").forEach(el => { el.classList.add("loading"); el.setAttribute("aria-busy", "true"); });
+      st.className = "aistat busy"; st.textContent = t("planBusy"); st.hidden = false;
+    }, 150);
+    const got = await PlanBAI.plan(buildPlanRequest(base));
+    clearTimeout(busy);
+    if (seq !== planSeq || state.step !== 5) return;   // 기다리는 사이 조건이 바뀌었으면 버립니다
+    document.querySelectorAll("#timeline .txt, #psum").forEach(el => { el.classList.remove("loading"); el.removeAttribute("aria-busy"); });
+    if (got) {
+      const fallback = Object.fromEntries(rule.stops.map(s => [s.id, s.text]));
+      renderTimeline(base, { summary: got.summary, stops: got.stops.map(s => ({ id: s.id, stay: s.stay, text: s.text || fallback[s.id] })) });
+    }
+    st.className = "aistat" + (got ? "" : " fail"); st.textContent = t(got ? "planDone" : "planFail"); st.hidden = false;
+  }
+
   $("mode").addEventListener("click", e => {
     const b = e.target.closest("button[data-m]"); if (!b) return;
     state.mode = b.dataset.m;
@@ -712,12 +1010,13 @@
     $("hereMsg").textContent = "";
     $("slogan").textContent = t("slogan");
     $("q").placeholder = t("searchPh"); $("q").setAttribute("aria-label", t("searchAria"));
-    $("go").textContent = t("go"); $("restart").textContent = t("restart"); $("prev").textContent = t("prev"); $("prev2").textContent = t("prev");
+    $("go").textContent = t("go"); $("restart").textContent = t("restart"); $("prev").textContent = t("prev"); $("prev2").textContent = t("prev"); $("prev5").textContent = t("back5"); $("restart5").textContent = t("restart");
     $("note").innerHTML = t("note") + "<br>" + esc(t(window.PlanBAI && PlanBAI.isOn("reasons") ? "aiNoteLive" : "aiNote")); $("footTxt").textContent = t("foot");
     renderPlaces($("q").value); renderWx(); renderCm();
     const [h, s] = HEAD[state.step](); $("headline").innerHTML = h; $("subline").textContent = s;
-    $("count").textContent = state.step <= 3 ? `${state.step} / 3` : t("count4");
+    $("count").textContent = state.step <= 3 ? `${state.step} / 3` : t(state.step === 5 ? "count5" : "count4");
     if (state.step === 4) renderResult();
+    if (state.step === 5) renderPlan();
   }
   $("lang").onclick = () => {
     lang = lang === "en" ? "ko" : "en";
@@ -728,7 +1027,7 @@
   $("prev").onclick = () => go(3); // 결과 바로 앞 단계(동행 고르기)로
   $("prev2").onclick = () => go(1); // 날씨 단계에서 장소 고르기로
   $("restart").onclick = () => {
-    Object.assign(state, { origin: "", weather: "", companion: "" }); picked = false;
+    Object.assign(state, { origin: "", weather: "", companion: "", plan: [] }); picked = false;
     $("q").value = ""; renderPlaces();
     document.querySelectorAll(".wt, .ct").forEach(x => x.classList.remove("sel"));
     go(1);
