@@ -153,6 +153,14 @@
   .card .fit { display:inline-block; margin-left:4px; font-size:13px; font-weight:800; color:#0f5f3a; background:#e3f6ea; border-radius:999px; padding:1px 9px; }
   .lack { font-size:14px; font-weight:600; color:#7a4b00; background:#fff6df; border-radius:14px; padding:11px 14px; margin:0 0 14px; }
   .lack[hidden] { display:none; }
+  /* AI가 추천 이유를 쓰는 동안: 위에 안내 줄, 카드의 이유 칸은 흐리게 반짝임 */
+  .aistat { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:700; color:#1565c0; background:#e8f2fd; border-radius:14px; padding:10px 14px; margin:0 0 14px; }
+  .aistat[hidden] { display:none; }
+  .aistat.busy::before { content:""; flex:none; width:15px; height:15px; border:2.5px solid currentColor; border-right-color:transparent; border-radius:50%; animation:aiSpin .8s linear infinite; }
+  .aistat.fail { color:var(--sub); background:#f2f3f5; font-weight:600; }
+  .card .why.loading { color:color-mix(in srgb, var(--ink) 30%, transparent); background-image:linear-gradient(100deg, transparent 20%, rgba(255,255,255,.85) 50%, transparent 80%); background-size:220% 100%; background-repeat:no-repeat; animation:aiShimmer 1.3s ease-in-out infinite; }
+  @keyframes aiSpin { to { transform:rotate(360deg); } }
+  @keyframes aiShimmer { from { background-position:120% 0; } to { background-position:-120% 0; } }
   .fail { text-align:center; padding:40px 8px; }
   .fail p { font-size:15px; color:var(--ink); margin:0 0 16px; }
   .empty button { display:block; margin:12px auto 0; min-height:44px; }
@@ -232,6 +240,7 @@
       <div class="summary" id="summary"></div>
       <div class="mode" id="mode" role="group"></div>
       <p class="lack" id="lack" role="status" hidden></p>
+      <p class="aistat" id="aiStat" role="status" aria-live="polite" hidden></p>
       <div id="cards"></div>
       <div class="btnrow"><button class="ghost" id="prev">이전 페이지로</button><button class="ghost" id="restart">처음부터 다시</button></div>
       <p class="note" id="note"></p>
@@ -318,7 +327,10 @@
       naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
       note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.",
       aiNote: "💬 추천 이유는 AI가 원래 장소와 대안 장소를 보고 미리 써 둔 문장이에요.",
-      aiNoteLive: "💬 추천 이유는 AI가 지금 고른 날씨·동행에 맞춰 쓴 문장이에요. AI가 답하지 못하면 미리 써 둔 문장을 보여 드려요."
+      aiNoteLive: "💬 추천 이유는 AI가 지금 고른 날씨·동행에 맞춰 쓴 문장이에요. AI가 답하지 못하면 미리 써 둔 문장을 보여 드려요.",
+      aiBusy: "AI가 지금 조건에 맞춰 추천 이유를 쓰고 있어요",
+      aiDone: "💬 지금 조건에 맞춰 AI가 쓴 추천 이유예요",
+      aiFail: "AI 답을 받지 못해 미리 써 둔 추천 이유를 보여 드려요"
     },
     en: {
       brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
@@ -348,7 +360,10 @@
       naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",
       note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings.",
       aiNote: "💬 The reasons were written in advance by AI, based on your original plan and each alternative.",
-      aiNoteLive: "💬 The reasons are written by AI for the weather and group you picked. If AI can't answer, you'll see the ones written in advance."
+      aiNoteLive: "💬 The reasons are written by AI for the weather and group you picked. If AI can't answer, you'll see the ones written in advance.",
+      aiBusy: "AI is writing reasons for your weather and group",
+      aiDone: "💬 These reasons were written by AI for your choices",
+      aiFail: "AI didn't answer, so these are the reasons written in advance"
     }
   };
   const pickLang = () => {
@@ -653,15 +668,26 @@
     };
   }
   async function fillAIReasons(o, list, cLabel) {
-    if (!window.PlanBAI || !PlanBAI.isOn("reasons")) return;
+    const st = $("aiStat");
+    if (!window.PlanBAI || !PlanBAI.isOn("reasons")) { st.hidden = true; return; }
     const seq = ++aiSeq;
+    const whys = [...document.querySelectorAll("#cards .why[data-id]")];
+    // 로딩 표시: 기억해 둔 답은 바로 오므로, 잠깐 기다렸다가 그래도 답이 없을 때만 보여 줘요
+    const busy = setTimeout(() => {
+      if (seq !== aiSeq) return;
+      whys.forEach(el => { el.classList.add("loading"); el.setAttribute("aria-busy", "true"); });
+      st.className = "aistat busy"; st.textContent = t("aiBusy"); st.hidden = false;
+    }, 150);
     const got = await PlanBAI.reasons(buildAIRequest(o, list, cLabel));
+    clearTimeout(busy);
     // 기다리는 사이 다른 결과로 바뀌었으면 버립니다
-    if (!got || seq !== aiSeq || state.step !== 4) return;
-    document.querySelectorAll("#cards .why[data-id]").forEach(el => {
-      const text = got[el.dataset.id];
+    if (seq !== aiSeq || state.step !== 4) return;
+    whys.forEach(el => {
+      el.classList.remove("loading"); el.removeAttribute("aria-busy");
+      const text = got && got[el.dataset.id];
       if (text) { el.textContent = text; el.classList.add("ai"); }
     });
+    st.className = "aistat" + (got ? "" : " fail"); st.textContent = t(got ? "aiDone" : "aiFail"); st.hidden = false;
   }
   $("mode").addEventListener("click", e => {
     const b = e.target.closest("button[data-m]"); if (!b) return;
