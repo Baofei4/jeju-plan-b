@@ -7,9 +7,11 @@
 
 | 구분 | 상태 |
 | --- | --- |
-| 기획서, 설문 분석, 페르소나, 발표 자료 | 완료 |
-| 웹서비스 첫 버전 (화면, 장소 데이터 50곳, 규칙 추천, 지도 링크) | 완료 |
-| AI 추천 문구 (Claude API), Vercel 배포 | 개발 전 |
+| 기획서, 설문 분석, 페르소나, 콘셉트, 소개글, 발표 자료 | 완료 (계속 최신화) |
+| 웹서비스 첫 버전 (`app/index.html`): 대안 3곳 추천, 장소 80곳 | 완료 |
+| **휴대폰 버전 (`app/mobile.html`)**: 출발점 55곳, 대안 109곳, 가까운 순 최대 8곳, 반나절 일정과 지도, 영어, 버스 시간 | 완료 |
+| AI 자리 2곳 (추천 이유, 반나절 일정), 시스템 프롬프트, 내 컴퓨터 AI 테스트 | 완료 (공개 웹은 연결 안 함) |
+| 실제 Claude API 연결, 중계 서버 배포 (Vercel) | 개발 전 (`server/reason-proxy.mjs`는 예시) |
 
 설문 응답은 AI를 사용한 가상의 응답 50건이며, 실제 응답은 아직 받지 않았습니다.
 
@@ -19,7 +21,12 @@ GitHub Pages로 공개한 문서입니다.
 
 | 문서 | 주소 |
 | --- | --- |
-| **서비스 (첫 버전)** | https://baofei4.github.io/jeju-plan-b/app/ (영어: `?lang=en`) |
+| **서비스 (휴대폰 버전)** | https://baofei4.github.io/jeju-plan-b/app/mobile.html (영어: `?lang=en`) |
+| 서비스 (첫 버전) | https://baofei4.github.io/jeju-plan-b/app/ |
+| 소개글 | https://baofei4.github.io/jeju-plan-b/소개글.html |
+| 랜딩페이지 | https://baofei4.github.io/jeju-plan-b/landing.html |
+| AI 연결 구조 | https://baofei4.github.io/jeju-plan-b/AI연결구조.html |
+| AI 참고 자료 | https://baofei4.github.io/jeju-plan-b/AI참고자료.html |
 | 설문 리포트 | https://baofei4.github.io/jeju-plan-b/report.html |
 | 기획서 | https://baofei4.github.io/jeju-plan-b/기획서.html |
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
@@ -34,7 +41,14 @@ GitHub Pages로 공개한 문서입니다.
 
 | 파일 | 내용 |
 | --- | --- |
-| [docs/app/index.html](docs/app/index.html) | 서비스 화면: 원래 장소·날씨·동행을 고르면 대안 3곳 추천 |
+| [docs/app/index.html](docs/app/index.html) | 서비스 첫 버전: 원래 장소·날씨·동행을 고르면 대안 3곳 추천 |
+| [docs/app/mobile.html](docs/app/mobile.html) | **휴대폰 버전**: 최대 8곳 추천, 반나절 일정과 지도, AI 자리 2곳 |
+| [docs/app/places_more.js](docs/app/places_more.js) | 휴대폰 버전 추가 장소: 출발점 35곳, 대안 29곳 (확인 필요) |
+| [docs/app/reasons.js](docs/app/reasons.js) | 미리 써 둔 추천 이유 163개 |
+| [docs/app/ai.js](docs/app/ai.js), [config.example.js](docs/app/config.example.js) | AI 연결 (화면 쪽)과 설정 견본 (`config.js`는 GitHub에 올리지 않음) |
+| [prompts/system-prompt.md](prompts/system-prompt.md) | AI에게 매번 보내는 고정 지시 (추천 이유, 반나절 일정) |
+| [server/](server/) | 중계 서버 예시, 내 컴퓨터 AI 테스트 서버 |
+| [docs/AI연결구조.md](docs/AI연결구조.md), [docs/AI참고자료.md](docs/AI참고자료.md) | AI 연결 구조 그림과 AI 재료 정리 |
 | [docs/app/places.js](docs/app/places.js) | 장소 데이터 (대안 80곳, 원래 일정 20곳) |
 | [docs/app/places_en.js](docs/app/places_en.js) | 영어 화면용 장소 이름·소개, 권역·태그 영어 |
 | [docs/장소후보.xlsx](docs/장소후보.xlsx) | 장소 데이터 Excel 정리본 (권역별 개수 포함) |

@@ -1,4 +1,5 @@
-// 제주 플랜B 추가 대안 장소 (휴대폰 버전 mobile.html 에서만 씀, 첫 버전 index.html 은 그대로)
+// 제주 플랜B 추가 장소 (휴대폰 버전 mobile.html 에서만 씀, 첫 버전 index.html 은 그대로)
+// - 2026-12-17 추가: 첫 화면의 원래 일정(출발점) o21~o55 (권역마다 5곳, 35곳). 날씨에 영향을 받는 야외 명소 위주.
 // - 2026-12-17 추가: p81~p109 (29곳). 널리 알려진 관광지·숲길·식당 위주로 AI가 정리했습니다.
 // - 확인 필요: 지금도 운영하는지, 좌표(거리 계산용 대략 값), 영어 표기는 확인하지 않았습니다.
 //   운영 시간·요금·휴관일·예약 여부는 넣지 않았습니다. 방문 전에 공식 안내를 확인해야 합니다.
@@ -74,6 +75,58 @@
     { id: "p109", name: "제주허브동산", region: "서귀포 동부", lat: 33.340, lng: 126.810, tags: ["정원", "식물", "사진"], weather: FOG, intro: "허브 정원과 밤 조명이 있는 동산",
       en: ["Jeju Herb Garden", "Herb gardens with evening lights"] }
   ];
+  // 원래 일정(출발점): 권역마다 5곳씩 추가 (확인 필요: 좌표는 대략 값)
+  const ORIGINS = [
+    // 제주시 서부
+    { id: "o21", name: "금능 해변", region: "제주시 서부", lat: 33.390, lng: 126.235, tags: ["바다", "풍경", "아이"], intro: "비양도가 가깝게 보이는 얕은 해변", en: ["Geumneung Beach", "Shallow beach with Biyangdo close by"] },
+    { id: "o22", name: "곽지 해변", region: "제주시 서부", lat: 33.450, lng: 126.305, tags: ["바다", "풍경", "사진"], intro: "용천수 노천탕이 있는 애월의 해변", en: ["Gwakji Beach", "Aewol beach with an open-air spring-water bath"] },
+    { id: "o23", name: "비양도", region: "제주시 서부", lat: 33.407, lng: 126.228, tags: ["바다", "산책", "체험"], intro: "한림항에서 배로 들어가는 작은 섬", en: ["Biyangdo Island", "Small island reached by ferry from Hallim Port"] },
+    { id: "o24", name: "금오름", region: "제주시 서부", lat: 33.354, lng: 126.306, tags: ["오름", "풍경", "사진"], intro: "분화구 습지가 있는 서쪽 오름", en: ["Geum Oreum", "Western volcanic hill with a crater pond"] },
+    { id: "o25", name: "신창 풍차해안도로", region: "제주시 서부", lat: 33.345, lng: 126.175, tags: ["바다", "풍경", "사진"], intro: "바다 위 풍차를 따라가는 해안도로", en: ["Sinchang Windmill Coastal Road", "Coastal road along wind turbines in the sea"] },
+    // 제주시내
+    { id: "o26", name: "이호테우 해변", region: "제주시내", lat: 33.498, lng: 126.452, tags: ["바다", "풍경", "사진"], intro: "말 모양 등대가 서 있는 시내 가까운 해변", en: ["Iho Tewoo Beach", "Beach near the city with horse-shaped lighthouses"] },
+    { id: "o27", name: "도두봉", region: "제주시내", lat: 33.507, lng: 126.467, tags: ["오름", "풍경", "산책"], intro: "공항 활주로가 내려다보이는 작은 오름", en: ["Dodubong", "Small hill overlooking the airport runway"] },
+    { id: "o28", name: "사라봉", region: "제주시내", lat: 33.517, lng: 126.545, tags: ["오름", "산책", "풍경"], intro: "제주항과 노을이 보이는 시내 오름", en: ["Sarabong", "City hill with views of Jeju Port and sunsets"] },
+    { id: "o29", name: "삼양 검은모래해변", region: "제주시내", lat: 33.526, lng: 126.586, tags: ["바다", "자연", "산책"], intro: "검은 모래가 깔린 시내 동쪽 해변", en: ["Samyang Black Sand Beach", "Black-sand beach east of the city"] },
+    { id: "o30", name: "용연 구름다리", region: "제주시내", lat: 33.516, lng: 126.511, tags: ["자연", "풍경", "산책"], intro: "계곡 위에 놓인 출렁다리", en: ["Yongyeon Suspension Bridge", "Suspension bridge over a stream gorge"] },
+    // 제주시 동부
+    { id: "o31", name: "김녕 해변", region: "제주시 동부", lat: 33.558, lng: 126.759, tags: ["바다", "풍경", "아이"], intro: "흰 모래와 맑은 물빛의 구좌 해변", en: ["Gimnyeong Beach", "Gujwa beach of white sand and clear water"] },
+    { id: "o32", name: "세화 해변", region: "제주시 동부", lat: 33.525, lng: 126.861, tags: ["바다", "카페", "감성"], intro: "에메랄드빛 바다 앞에 작은 카페가 있는 해변", en: ["Sehwa Beach", "Emerald beach with small cafés"] },
+    { id: "o33", name: "용눈이오름", region: "제주시 동부", lat: 33.460, lng: 126.832, tags: ["오름", "풍경", "자연"], intro: "부드러운 능선이 이어지는 동쪽 오름", en: ["Yongnuni Oreum", "Eastern volcanic hill with soft ridgelines"] },
+    { id: "o34", name: "아부오름", region: "제주시 동부", lat: 33.441, lng: 126.773, tags: ["오름", "풍경", "자연"], intro: "둥근 분화구가 한눈에 보이는 낮은 오름", en: ["Abu Oreum", "Low hill with a round crater in full view"] },
+    { id: "o35", name: "동백동산", region: "제주시 동부", lat: 33.514, lng: 126.715, tags: ["숲", "산책", "자연"], intro: "선흘 곶자왈의 동백나무 숲길", en: ["Dongbaek Dongsan", "Camellia forest trail in the Seonheul gotjawal"] },
+    // 중산간
+    { id: "o36", name: "산굼부리", region: "중산간", lat: 33.434, lng: 126.692, tags: ["오름", "자연", "풍경"], intro: "넓은 분화구와 억새밭이 있는 곳", en: ["Sangumburi Crater", "Wide crater with silver grass fields"] },
+    { id: "o37", name: "절물자연휴양림", region: "중산간", lat: 33.440, lng: 126.628, tags: ["숲", "산책", "자연"], intro: "삼나무 숲 사이로 산책로가 난 휴양림", en: ["Jeolmul Recreational Forest", "Recreational forest with walks among cedars"] },
+    { id: "o38", name: "1100고지 습지", region: "중산간", lat: 33.357, lng: 126.462, tags: ["자연", "산책", "풍경"], intro: "1100도로 옆 고산 습지 탐방로", en: ["1100 Altitude Wetland", "High-altitude wetland trail by the 1100 Road"] },
+    { id: "o39", name: "한라산 영실 코스", region: "중산간", lat: 33.360, lng: 126.497, tags: ["산", "자연", "풍경"], intro: "병풍바위를 지나 오르는 한라산 코스", en: ["Hallasan Yeongsil Trail", "Hallasan trail past the folding-screen cliffs"] },
+    { id: "o40", name: "따라비오름", region: "중산간", lat: 33.390, lng: 126.762, tags: ["오름", "풍경", "사진"], intro: "세 개의 분화구와 억새로 알려진 오름", en: ["Ttarabi Oreum", "Volcanic hill known for three craters and silver grass"] },
+    // 서귀포 서부
+    { id: "o41", name: "용머리해안", region: "서귀포 서부", lat: 33.232, lng: 126.314, tags: ["바다", "자연", "풍경"], intro: "용암 층이 겹겹이 쌓인 해안 절벽 길", en: ["Yongmeori Coast", "Cliff path of layered volcanic rock"] },
+    { id: "o42", name: "중문 색달 해변", region: "서귀포 서부", lat: 33.245, lng: 126.411, tags: ["바다", "풍경", "체험"], intro: "파도타기를 즐기는 중문 관광단지 해변", en: ["Jungmun Saekdal Beach", "Surfing beach in the Jungmun resort area"] },
+    { id: "o43", name: "군산오름", region: "서귀포 서부", lat: 33.261, lng: 126.381, tags: ["오름", "풍경", "사진"], intro: "남쪽 바다와 산방산이 보이는 오름", en: ["Gunsan Oreum", "Hill with views of the south sea and Sanbangsan"] },
+    { id: "o44", name: "사계 해안", region: "서귀포 서부", lat: 33.225, lng: 126.303, tags: ["바다", "풍경", "사진"], intro: "형제섬과 산방산이 보이는 해안길", en: ["Sagye Coast", "Coastal road facing Hyeongje Islets and Sanbangsan"] },
+    { id: "o45", name: "가파도", region: "서귀포 서부", lat: 33.170, lng: 126.272, tags: ["바다", "산책", "체험"], intro: "청보리밭이 있는 평평한 섬, 배로 들어감", en: ["Gapado Island", "Flat island of green barley fields, reached by ferry"] },
+    // 서귀포 시내
+    { id: "o46", name: "외돌개", region: "서귀포 시내", lat: 33.240, lng: 126.545, tags: ["바다", "풍경", "산책"], intro: "바다 위에 홀로 선 바위와 해안 산책로", en: ["Oedolgae Rock", "Lone sea stack with a coastal walk"] },
+    { id: "o47", name: "새연교·새섬", region: "서귀포 시내", lat: 33.239, lng: 126.560, tags: ["바다", "산책", "풍경"], intro: "서귀포항 다리를 건너 걷는 섬 산책로", en: ["Saeyeongyo Bridge & Saeseom", "Island walk across a bridge at Seogwipo Port"] },
+    { id: "o48", name: "황우지 해안", region: "서귀포 시내", lat: 33.240, lng: 126.550, tags: ["바다", "자연", "체험"], intro: "바위로 둘러싸인 천연 수영장 해안", en: ["Hwangwooji Coast", "Natural rock pools by the sea"] },
+    { id: "o49", name: "칠십리 시공원", region: "서귀포 시내", lat: 33.250, lng: 126.556, tags: ["정원", "산책", "풍경"], intro: "천지연폭포가 내려다보이는 시내 공원", en: ["Chilsimni Poetry Park", "City park overlooking Cheonjiyeon Falls"] },
+    { id: "o50", name: "소정방폭포", region: "서귀포 시내", lat: 33.243, lng: 126.575, tags: ["자연", "바다", "풍경"], intro: "정방폭포 옆 바다로 떨어지는 작은 폭포", en: ["Sojeongbang Falls", "Small waterfall dropping into the sea near Jeongbang"] },
+    // 서귀포 동부
+    { id: "o51", name: "광치기 해변", region: "서귀포 동부", lat: 33.451, lng: 126.927, tags: ["바다", "풍경", "사진"], intro: "성산일출봉 앞 이끼 낀 바위 해변", en: ["Gwangchigi Beach", "Mossy rock beach facing Seongsan Ilchulbong"] },
+    { id: "o52", name: "표선 해변", region: "서귀포 동부", lat: 33.326, lng: 126.837, tags: ["바다", "아이", "산책"], intro: "썰물 때 넓은 모래밭이 드러나는 해변", en: ["Pyoseon Beach", "Beach with wide sand flats at low tide"] },
+    { id: "o53", name: "큰엉 해안경승지", region: "서귀포 동부", lat: 33.283, lng: 126.716, tags: ["바다", "산책", "풍경"], intro: "해안 절벽 위를 걷는 산책로", en: ["Keuneong Coast", "Walking path along coastal cliffs"] },
+    { id: "o54", name: "신풍 신천 바다목장", region: "서귀포 동부", lat: 33.330, lng: 126.866, tags: ["바다", "풍경", "산책"], intro: "바다와 목장이 맞닿은 해안길", en: ["Sinpung-Sincheon Seaside Ranch", "Coastal path where ranch meets the sea"] },
+    { id: "o55", name: "위미 동백나무 군락", region: "서귀포 동부", lat: 33.274, lng: 126.664, tags: ["정원", "식물", "사진"], intro: "돌담 따라 동백나무가 늘어선 마을", en: ["Wimi Camellia Grove", "Village of camellia trees along stone walls"] }
+  ];
+  const haveO = new Set(window.PLACES.origins.map(o => o.id));
+  for (const { en, ...o } of ORIGINS) {
+    if (haveO.has(o.id)) continue;
+    window.PLACES.origins.push(o);
+    if (window.PLACES_EN) window.PLACES_EN.names[o.id] = en;
+  }
+
   const have = new Set(window.PLACES.places.map(p => p.id));
   for (const { en, ...p } of MORE) {
     if (have.has(p.id)) continue;
