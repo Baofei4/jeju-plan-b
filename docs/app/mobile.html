@@ -244,6 +244,8 @@
 <script src="places.js"></script>
 <script src="places_en.js"></script>
 <script src="reasons.js"></script>
+<script src="config.js"></script>
+<script src="ai.js"></script>
 <script>
 (() => {
   const D = window.PLACES;
@@ -314,7 +316,9 @@
       from: n => `${n}에서`, mins: m => `약 ${m}분`,
       modeLabel: "이동 방법", car: "🚗 차·택시", bus: "🚌 버스",
       naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
-      note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>💬 추천 이유는 AI가 원래 장소와 대안 장소를 보고 미리 써 둔 문장이에요."
+      note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.",
+      aiNote: "💬 추천 이유는 AI가 원래 장소와 대안 장소를 보고 미리 써 둔 문장이에요.",
+      aiNoteLive: "💬 추천 이유는 AI가 지금 고른 날씨·동행에 맞춰 쓴 문장이에요. AI가 답하지 못하면 미리 써 둔 문장을 보여 드려요."
     },
     en: {
       brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
@@ -342,7 +346,9 @@
       from: n => `from ${n}`, mins: m => `~${m} min`,
       modeLabel: "Getting there", car: "🚗 Car / taxi", bus: "🚌 Bus",
       naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",
-      note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>💬 The reasons were written in advance by AI, based on your original plan and each alternative.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings."
+      note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings.",
+      aiNote: "💬 The reasons were written in advance by AI, based on your original plan and each alternative.",
+      aiNoteLive: "💬 The reasons are written by AI for the weather and group you picked. If AI can't answer, you'll see the ones written in advance."
     }
   };
   const pickLang = () => {
@@ -613,10 +619,49 @@
         ${same}
         <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(nm(s.p))}</h3>
         <p class="meta">${esc(rg(s.p.region))} · <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span>${fit}</p></div></div>
-        <p class="why">${esc(whyOf(o, s.p))}</p>
+        <p class="why" data-id="${s.p.id}">${esc(whyOf(o, s.p))}</p>
         <div class="btns">${order.map(k => maps[k]).join("")}</div>
       </article>`;
     }).join("");
+    fillAIReasons(o, list, cLabel);
+  }
+
+  // ---------- AI 추천 이유 (config.js 에서 연결했을 때만) ----------
+  // 1) 화면은 먼저 기본 문장(reasons.js → 장소 소개)으로 그려 둡니다.
+  // 2) AI가 연결되어 있으면 요청을 보내고, 검사를 통과한 문장만 해당 카드에 바꿔 넣습니다.
+  // 3) 연결 안 함·시간 초과·오류·빈 문장이면 아무것도 바꾸지 않습니다 (기본 문장 그대로).
+  let aiSeq = 0;
+  function buildAIRequest(o, list, cLabel) {
+    const w = wxT(state.weather), c = cmT(state.companion);
+    return {
+      version: 1,
+      task: "recommend_reasons",
+      lang,
+      choice: {
+        origin: o.isHere
+          ? { type: "here", name: t("hereName"), region: rg(o.region) }
+          : { type: "place", id: o.id, name: nm(o), region: rg(o.region), tags: o.tags.map(tg), intro: introOf(o) },
+        weather: { key: state.weather, name: w.name, title: w.title },
+        companion: c ? { key: state.companion, label: cLabel } : null
+      },
+      places: list.map((s, i) => ({
+        id: s.p.id, rank: i + 1, name: nm(s.p), region: rg(s.p.region),
+        tags: s.p.tags.map(tg), intro: introOf(s.p),
+        sharedTags: s.shared.map(tg), fitsCompanion: !!(c && s.boosted.length),
+        baseReason: whyOf(o, s.p)
+      }))
+    };
+  }
+  async function fillAIReasons(o, list, cLabel) {
+    if (!window.PlanBAI || !PlanBAI.isOn("reasons")) return;
+    const seq = ++aiSeq;
+    const got = await PlanBAI.reasons(buildAIRequest(o, list, cLabel));
+    // 기다리는 사이 다른 결과로 바뀌었으면 버립니다
+    if (!got || seq !== aiSeq || state.step !== 4) return;
+    document.querySelectorAll("#cards .why[data-id]").forEach(el => {
+      const text = got[el.dataset.id];
+      if (text) { el.textContent = text; el.classList.add("ai"); }
+    });
   }
   $("mode").addEventListener("click", e => {
     const b = e.target.closest("button[data-m]"); if (!b) return;
@@ -638,7 +683,7 @@
     $("slogan").textContent = t("slogan");
     $("q").placeholder = t("searchPh"); $("q").setAttribute("aria-label", t("searchAria"));
     $("go").textContent = t("go"); $("restart").textContent = t("restart"); $("prev").textContent = t("prev"); $("prev2").textContent = t("prev");
-    $("note").innerHTML = t("note"); $("footTxt").textContent = t("foot");
+    $("note").innerHTML = t("note") + "<br>" + esc(t(window.PlanBAI && PlanBAI.isOn("reasons") ? "aiNoteLive" : "aiNote")); $("footTxt").textContent = t("foot");
     renderPlaces($("q").value); renderWx(); renderCm();
     const [h, s] = HEAD[state.step](); $("headline").innerHTML = h; $("subline").textContent = s;
     $("count").textContent = state.step <= 3 ? `${state.step} / 3` : t("count4");

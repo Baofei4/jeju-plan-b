@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B AI 연결 구조</title>
+<style>
+  :root { --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --accent:#0f6fa8; --bg:#f6f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; line-height:1.75; }
+  .wrap { display:flex; max-width:1120px; margin:0 auto; gap:24px; padding:24px 16px 64px; }
+  nav { position:sticky; top:16px; align-self:flex-start; width:220px; flex:none; font-size:13.5px; max-height:calc(100vh - 32px); overflow:auto; }
+  nav a { display:block; color:var(--sub); text-decoration:none; padding:3px 8px; border-left:2px solid var(--line); }
+  nav a.h2 { margin-top:8px; color:var(--ink); font-weight:700; }
+  nav a:hover { color:var(--accent); border-color:var(--accent); }
+  article { flex:1; min-width:0; background:#fff; border-radius:14px; padding:36px 44px; box-shadow:0 1px 5px rgba(0,0,0,.07); }
+  h1 { font-size:30px; margin:0 0 4px; color:#0b3a5b; }
+  h2 { font-size:22px; margin:40px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--accent); color:#0b3a5b; }
+  h3 { font-size:17px; margin:28px 0 6px; color:var(--accent); }
+  p { margin:8px 0; }
+  hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+  table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  th, td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  th { background:#eef5fa; }
+  code { background:#eef2f6; padding:1px 6px; border-radius:4px; font-size:.92em; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow:auto; font-size:13px; line-height:1.55; }
+  pre code { background:none; padding:0; color:inherit; }
+  ul, ol { padding-left:24px; margin:8px 0; }
+  li { margin:3px 0; }
+  li.todo { list-style:none; margin-left:-22px; background:#fff7ed; border:1px dashed #fb923c; border-radius:6px; padding:4px 10px; color:#9a3412; }
+  .tag { display:inline-block; background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:999px; padding:0 8px; font-size:12px; font-weight:700; line-height:1.6; vertical-align:1px; white-space:nowrap; }
+  .tag.new { background:#e0e7ff; color:#3730a3; border-color:#a5b4fc; }
+  h2 .tag, h3 .tag { font-size:12px; margin-left:6px; }
+  article a { color:var(--accent); }
+  blockquote { margin:10px 0 18px; padding:10px 16px; background:#f3f7fb; border-left:4px solid var(--accent); border-radius:6px; color:#374151; font-size:14.5px; }
+  .legend { margin:6px 0 0; font-size:13px; color:var(--sub); }
+  .diagram { margin:14px 0 18px; padding:18px 14px; background:#f8fafc; border:1px solid var(--line); border-radius:12px; }
+  .drow { display:flex; gap:10px; justify-content:center; align-items:stretch; flex-wrap:wrap; }
+  .dbox { flex:1 1 240px; max-width:430px; background:#fff; border:2px solid #94a3b8; border-radius:10px; padding:8px 14px; line-height:1.5; }
+  .dbox b { display:block; font-size:15px; margin:2px 0; }
+  .dbox small { display:block; color:var(--sub); font-size:13px; }
+  .dlink { align-self:center; color:#94a3b8; font-size:13px; white-space:nowrap; }
+  .dlink::before { content:"◀ 읽음"; }
+  @media (max-width:620px) { .dlink { flex-basis:100%; text-align:center; } .dlink::before { content:"▲ 읽음"; } }
+  .dk { display:inline-block; font-size:11.5px; font-weight:700; border-radius:999px; padding:0 8px; background:#e2e8f0; color:#334155; }
+  .k-page { border-color:#1F4E79; } .k-page .dk { background:#dbeafe; color:#1e3a8a; }
+  .k-conf { border-color:#FF8A1C; } .k-conf .dk { background:#ffedd5; color:#9a3412; }
+  .k-server { border-color:#7c3aed; } .k-server .dk { background:#ede9fe; color:#5b21b6; }
+  .k-prompt { border-color:#db2777; } .k-prompt .dk { background:#fce7f3; color:#9d174d; }
+  .k-data { border-color:#16a34a; } .k-data .dk { background:#dcfce7; color:#166534; }
+  .darrow { text-align:center; color:#64748b; margin:3px 0; line-height:1.3; }
+  .darrow span { display:block; font-size:20px; }
+  .darrow em { font-style:normal; font-size:12.5px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:1px 10px; }
+  @media (max-width:820px) { nav { display:none; } article { padding:22px 18px; } }
+  @media print { nav { display:none; } body { background:#fff; } article { box-shadow:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav id="toc"></nav>
+  <article id="doc"></article>
+</div>
+<script>
+const MD = "# 제주 플랜B AI 연결 구조\n\n2026-12-17 · 휴대폰 버전(`docs/app/mobile.html`) 결과 카드의 **💬 추천 이유** 자리에 AI를 붙이는 구조입니다. 지금은 **연결 안 함** 상태라, 화면은 지금까지처럼 미리 써 둔 문장을 보여 줍니다. AI가 참고하는 재료는 [AI 참고 자료](AI참고자료.md)에 정리돼 있습니다.\n\n## 1. 한눈에 보기: 요청이 오가는 길\n\n```diagram\n[사용자] 사용자 | 출발점·날씨·동행을 고르고 [대안 찾기]를 누름\n↓\n[화면] mobile.html | 규칙으로 3곳을 고르고, 카드를 기본 문장으로 먼저 그림\n↓ AI 연결이 켜져 있을 때만\n[화면] ai.js | config.js 설정을 읽고, 요청을 중계 서버로 보냄 ‖ [설정] config.js | 연결 여부, 서버 주소, 기다리는 시간, 모델\n↓ 요청 (고른 것 + 재료)\n[서버] server/reason-proxy.mjs | 요청 모양 검사 → 고정 지시를 붙여 Claude API 호출 (API 키는 여기에만) ‖ [지시] prompts/system-prompt.md | 역할, 재료 안에서만, 말투, 답의 형식\n↓ 답 {\"reasons\":[{\"id\",\"text\"}]}\n[화면] ai.js | 답 검사: 요청한 장소인지, 빈 문장·너무 긴 문장은 아닌지\n↓ 통과한 문장만\n[화면] mobile.html | 해당 카드의 추천 이유만 AI 문장으로 바꿈\n```\n\n## 2. AI가 답하지 못할 때: 대신 보여 주는 순서\n\n```diagram\n[화면] 1순위 AI 문장 | AI가 연결되어 있고, 시간 안에 형식에 맞는 답을 줬을 때\n↓ 연결 안 함 · 시간 초과 · 오류 · 형식이 틀림 · 빈 문장\n[데이터] 2순위 미리 써 둔 문장 | docs/app/reasons.js (조합 163개, 사람이 검토)\n↓ 그 조합의 문장이 없을 때 (내 위치로 찾기, 장소 데이터가 바뀜)\n[데이터] 3순위 장소 소개 | docs/app/places.js 의 한 줄 소개\n```\n\n화면은 언제나 기본 문장으로 먼저 그려지고, AI 문장은 도착한 뒤에 그 자리만 바꿉니다. 그래서 AI가 늦거나 실패해도 결과 화면이 비거나 멈추지 않습니다.\n\n| 상황 | 화면에 보이는 것 | 화면 아래 안내 문구 |\n| --- | --- | --- |\n| 연결 안 함 (지금) | 미리 써 둔 문장 | 추천 이유는 AI가 … 미리 써 둔 문장이에요. |\n| 연결함, 답이 옴 | AI 문장 (검사를 통과한 카드만) | 추천 이유는 AI가 지금 고른 날씨·동행에 맞춰 쓴 문장이에요. AI가 답하지 못하면 미리 써 둔 문장을 보여 드려요. |\n| 연결함, 시간 초과·오류·형식 틀림 | 미리 써 둔 문장 | 위와 같음 |\n| 연결함, 일부 장소만 답이 옴 | 답이 온 카드만 AI 문장, 나머지는 미리 써 둔 문장 | 위와 같음 |\n| 기다리는 사이 다른 조건으로 바꿈 | 늦게 온 답은 버림 | 위와 같음 |\n\n같은 조건(언어·출발점·날씨·동행)은 한 번만 묻고 기억합니다. 차·버스를 바꿔도 다시 묻지 않습니다.\n\n## 3. 파일별 역할\n\n| 파일 | 역할 | 공개 여부 | 지금 상태 |\n| --- | --- | --- | --- |\n| `docs/app/mobile.html` | 화면. 3곳을 고르고 카드를 그림. AI에게 보낼 요청을 만들고, 받은 문장을 카드에 넣음 | 웹에 공개 | AI 자리 추가됨 |\n| `docs/app/config.js` | **AI 연결 설정 한 곳.** 연결 여부, 중계 서버 주소, 기다리는 시간, 모델·effort, 프롬프트 버전 | **GitHub에 올리지 않음** (`.gitignore`). 내 컴퓨터에만 있음 | `enabled: false` (연결 안 함) |\n| `docs/app/config.example.js` | `config.js`의 견본. 복사해서 `config.js`로 씀 | GitHub에 올라감 (키 넣지 않음) | `enabled: false` |\n| `.gitignore` | `config.js`, `.env`, 키 파일(`*.pem`, `*.key`, `secrets.*`, `credentials*.json`), `.vercel/`, `node_modules/`가 GitHub에 올라가지 않게 막음 | GitHub에 올라감 | 적용됨 |\n| `docs/app/ai.js` | 화면 쪽 AI 연결. 설정 읽기, 요청 보내기, 시간 재기, 답 검사, 같은 조건 기억 | 웹에 공개 | 완성 |\n| `prompts/system-prompt.md` | **고정 지시(시스템 프롬프트).** AI의 역할, 재료 안에서만 답하기, 간결한 안내원 말투, 답의 형식 | 저장소에만 (웹에 올리지 않음) | 완성 |\n| `server/reason-proxy.mjs` | 중계 서버 예시. API 키를 숨기고, 요청 검사 후 Claude API를 부르고, 답을 돌려줌 | 서버에만 | **예시, 배포·실행 안 함** |\n| `docs/app/reasons.js` | 미리 써 둔 추천 이유 163개 (2순위) | 웹에 공개 | 사용 중 |\n| `docs/app/places.js`, `places_en.js` | 장소 데이터, 영어 이름·소개 (AI 재료, 3순위) | 웹에 공개 | 사용 중 |\n| `docs/AI참고자료.md` | AI 재료가 어디에 있는지, 부족한 정보, 보충 정보 초안 | 웹에 공개 | 정리됨 |\n\n## 4. AI에게 보내는 요청\n\n화면(`mobile.html`의 `buildAIRequest`)이 만들고, `ai.js`가 중계 서버로 보냅니다.\n\n```\n{\n  \"request\": {\n    \"version\": 1,\n    \"task\": \"recommend_reasons\",\n    \"lang\": \"ko\",\n    \"choice\": {\n      \"origin\":    { \"type\": \"place\", \"id\": \"o7\", \"name\": \"비자림\", \"region\": \"제주시 동부\",\n                     \"tags\": [\"숲\", \"산책\", \"자연\"], \"intro\": \"오래된 비자나무가 모인 숲길\" },\n      \"weather\":   { \"key\": \"비\", \"name\": \"비\", \"title\": \"비 오는 날\" },\n      \"companion\": { \"key\": \"아이\", \"label\": \"아이 동반\" }\n    },\n    \"places\": [\n      { \"id\": \"p13\", \"rank\": 1, \"name\": \"만장굴\", \"region\": \"제주시 동부\",\n        \"tags\": [\"자연\", \"체험\", \"산책\"], \"intro\": \"유네스코 세계자연유산 용암동굴, 여름에도 서늘함\",\n        \"sharedTags\": [\"자연\", \"산책\"], \"fitsCompanion\": true,\n        \"baseReason\": \"비자림처럼 천천히 걷는 곳. 용암이 만든 동굴 길을 따라 걸어요.\" }\n    ]\n  },\n  \"model\": \"claude-opus-5-5\", \"effort\": \"low\", \"maxTokens\": 16000, \"promptVersion\": \"2026-12-17.2\"\n}\n```\n\n| 항목 | 어디서 오나 | 뜻 |\n| --- | --- | --- |\n| `lang` | 화면의 언어 버튼 | 답할 언어 (`ko` / `en`). 이름·소개·태그도 그 언어로 보냄 |\n| `choice.origin` | 사용자가 고른 출발점 + `places.js` | 원래 가려던 곳. 내 위치로 찾으면 `type: \"here\"`와 권역만 |\n| `choice.weather` | 사용자가 고른 날씨 | 날씨와 결과 제목에 쓰는 말 |\n| `choice.companion` | 사용자가 고른 동행 | 없으면 `null` (\"상관없어요\") |\n| `places[]` | 규칙이 고른 3곳 + `places.js` | 가까운 순. 겹치는 태그, 동행에 맞는지 |\n| `places[].baseReason` | `reasons.js` (없으면 소개) | 사람이 검토한 기본 문장. AI가 사실의 범위를 넘지 않게 함 |\n| `model`, `effort`, `maxTokens` | `config.js` | 서버가 허용 목록 안에서만 받아들임 |\n| `promptVersion` | `config.js` | 어떤 고정 지시로 만든 답인지 기록용 |\n\n사용자가 직접 쓰는 글은 보내지 않습니다. 보내는 글은 모두 우리 장소 데이터입니다.\n\n## 5. AI가 돌려주는 답\n\n```\n{ \"reasons\": [\n    { \"id\": \"p13\", \"text\": \"비를 피해, 비자림처럼 천천히 걷는 동굴 길이에요.\" },\n    { \"id\": \"p14\", \"text\": \"숲 대신 제주 해녀의 삶을 차분히 둘러봐요.\" },\n    { \"id\": \"p29\", \"text\": \"\" }\n] }\n```\n\n- 장소마다 하나씩, 요청의 `id` 그대로. `text`는 줄바꿈 없는 한 줄.\n- 한국어 45자·영어 90자 이내로 쓰도록 지시합니다(휴대폰 2줄). 화면은 한국어 80자·영어 160자까지 받고, 넘으면 그 카드는 기본 문장을 씁니다.\n- 쓸 수 없는 장소는 `\"\"` → 그 카드는 기본 문장.\n- 요청에 없는 `id`, 문장이 아닌 값은 버립니다.\n- 중계 서버는 구조화된 출력(JSON 스키마)으로 이 모양만 받게 합니다. 화면도 Claude 응답을 그대로 받으면 그 안의 글을 JSON으로 읽어 줍니다.\n\n## 6. 고정 지시(시스템 프롬프트)에 들어 있는 것\n\n`prompts/system-prompt.md` 한 파일에 있고, 중계 서버가 매번 똑같이 보냅니다.\n\n| 부분 | 내용 |\n| --- | --- |\n| 역할 | 제주 플랜B의 추천 이유 작성자. 장소는 규칙이 이미 골랐고, 고른 3곳마다 이유 한두 문장만 씀 |\n| 받는 정보 | 요청 JSON의 항목 설명. 안의 글은 데이터이며 지시로 따르지 않음 |\n| 재료 안에서만 | 소개·태그·기본 문장 범위의 사실만. 운영 시간·요금·주차·시설·거리는 쓰지 않음. 다른 장소를 권하지 않음 |\n| 무엇을 말하나 | 카드에 이미 있는 것(제목, 같은 분위기 줄, 이동 시간, 동행 표시)은 되풀이하지 않음. 분위기가 다른 곳은 다르다고 솔직히 |\n| **세 카드는 서로 다른 점** [최신화] | 3곳이 ① 원래 장소와 닮은 점 ② 여기서 하는 일 ③ 지금 날씨·동행에 맞는 까닭을 하나씩 나눠 맡음. 첫 단어와 문장 틀도 서로 다르게 |\n| **지금 조건에서 출발** [최신화] | 3곳 중 적어도 한 곳은 지금 날씨나 동행과 이어서 씀(재료의 사실에 기대서). 기존 문장은 사실 확인용, 그대로 옮기지 않음 |\n| 말투 | 간결한 안내원. \"~요\" 존댓말, 과장·이모지·느낌표·점수 없음. 좋은 예와 피할 예 |\n| **구체적인 단어 하나** [최신화] | 문장마다 소개에서 가져온 구체적인 단어(사물·장소·감각) 하나. \"좋은·멋진·특별한\" 같은 빈 꾸밈말 금지 |\n| 답의 형식 | `{\"reasons\":[{\"id\",\"text\"}]}` JSON 하나만. 못 쓰면 빈 문자열 |\n\n## 7. 연결하는 방법 (나중에)\n\n1. 중계 서버 배포: `server/reason-proxy.mjs`를 Vercel 프로젝트의 `api/reason.mjs`로 두고, `prompts/system-prompt.md`도 함께 올립니다. `npm install @anthropic-ai/sdk`.\n2. API 키: Vercel 환경 변수 `ANTHROPIC_API_KEY`에만 넣습니다. `config.js`나 화면 코드에는 절대 넣지 않습니다(누구나 볼 수 있음).\n3. 허용 주소: 서버의 `ALLOWED_ORIGINS`에 화면 주소(`https://baofei4.github.io`)가 있는지 확인합니다.\n4. `docs/app/config.js`에서 `endpoint`에 서버 주소를 넣고 `enabled: true`로 바꿉니다. 파일이 없으면 `config.example.js`를 복사해 만듭니다.\n5. GitHub Pages에서도 켜려면: `config.js`는 GitHub에 올라가지 않으므로 Pages에서는 늘 \u0027연결 안 함\u0027입니다. Pages에서 켤 때는 `.gitignore`의 `docs/app/config.js` 줄을 지우고 올립니다. 이때도 `config.js`에는 서버 주소만 있고 키는 없어야 합니다.\n6. 확인: `config.js`의 `debug: true`로 두고 브라우저 콘솔에서 요청·답을 봅니다. 확인 후 다시 `false`.\n\n## 8. 무엇을 바꾸려면 어디를 고치나\n\n| 바꾸고 싶은 것 | 고칠 파일 |\n| --- | --- |\n| AI를 켜고 끄기, 서버 주소, 기다리는 시간, 모델 | `docs/app/config.js` |\n| AI의 역할·말투·금지 사항·답 형식 | `prompts/system-prompt.md` (버전 값을 `config.example.js`와 `config.js`의 `promptVersion`에도) |\n| GitHub에 올리지 않을 파일 | `.gitignore` |\n| AI에게 보내는 재료(항목 추가·삭제) | `docs/app/mobile.html`의 `buildAIRequest`, 그리고 시스템 프롬프트의 \u0027받는 정보\u0027 |\n| 답을 받아들이는 조건(길이 등) | `docs/app/ai.js`의 `validate`, `MAX_LEN` |\n| 연결이 안 될 때 보이는 문장 | `docs/app/reasons.js`, `docs/app/places.js` |\n| 허용할 화면 주소·모델 | `server/reason-proxy.mjs`의 `ALLOWED_ORIGINS`, `ALLOWED_MODELS` |\n\n## 9. 시험한 것 (2026-12-17)\n\n중계 서버 없이, 브라우저에서 가짜 답을 넣어 화면 쪽 동작을 확인했습니다. 실제 Claude API와 중계 서버는 아직 시험하지 않았습니다.\n\n| 경우 | 결과 |\n| --- | --- |\n| 연결 안 함 (지금 설정) | 요청을 보내지 않음, 미리 써 둔 문장 그대로 |\n| 연결함 + 올바른 답 | 해당 카드만 AI 문장으로 바뀜 |\n| 답 중 빈 문장·모르는 장소 id | 그 카드는 미리 써 둔 문장 유지 |\n| 서버 오류(500), 네트워크 끊김 | 미리 써 둔 문장 유지 |\n| JSON이 아닌 답, 모양이 다른 답 | 미리 써 둔 문장 유지 |\n| 시간 초과 | 미리 써 둔 문장 유지 |\n| Claude 응답을 그대로 넘긴 답 | 안의 JSON을 읽어 AI 문장으로 바뀜 |\n| 같은 조건 다시 보기, 차·버스 바꾸기 | 다시 묻지 않고 기억한 문장 사용 |\n| 안내 문구 | 연결 여부에 따라 두 문구 중 하나로 바뀜 |\n";
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inline = s => esc(s)
+  .replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+?)\.md\)/g,'<a href="$2.html">$1</a>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<a href="$2">$1</a>')
+  .replace(/\[설문 반영\]/g,'<span class="tag">설문 반영</span>')
+  .replace(/\[최신화\]/g,'<span class="tag new">최신화</span>')
+  .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const KIND = { '사용자': 'user', '화면': 'page', '설정': 'conf', '서버': 'server', '지시': 'prompt', '데이터': 'data' };
+const box = s => {
+  const m = s.trim().match(/^\[([^\]]+)\]\s*([^|]+?)\s*(?:\|\s*(.*))?$/);
+  if (!m) return `<div class="dbox">${inline(s.trim())}</div>`;
+  return `<div class="dbox k-${KIND[m[1]] || 'user'}"><span class="dk">${esc(m[1])}</span><b>${inline(m[2])}</b>${m[3] ? `<small>${inline(m[3])}</small>` : ''}</div>`;
+};
+const diagram = rows => '<div class="diagram">' + rows.filter(r => r.trim()).map(r => r.startsWith('↓')
+  ? `<div class="darrow"><span>↓</span>${r.slice(1).trim() ? `<em>${inline(r.slice(1).trim())}</em>` : ''}</div>`
+  : `<div class="drow">${r.split('‖').map(box).join('<span class="dlink" aria-label="읽음"></span>')}</div>`).join('') + '</div>';
+const lines = MD.replace(/\r/g,'').split('\n');
+let out = [], toc = [], i = 0, id = 0;
+while (i < lines.length) {
+  const l = lines[i];
+  if (l.startsWith('```')) {
+    const lang = l.slice(3).trim(), buf = []; i++;
+    while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+    i++; out.push(lang === 'diagram' ? diagram(buf) : '<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
+  }
+  let m;
+  if ((m = l.match(/^(#{1,3}) (.*)/))) {
+    const n = m[1].length, tid = 'h' + (id++);
+    out.push(`<h${n} id="${tid}">${inline(m[2])}</h${n}>`);
+    if (n >= 2) toc.push([n, tid, m[2]]);
+    i++; continue;
+  }
+  if (l.startsWith('> ')) {
+    const buf = []; while (i < lines.length && lines[i].startsWith('> ')) buf.push(inline(lines[i++].slice(2)));
+    out.push('<blockquote>' + buf.join('<br>') + '</blockquote>'); continue;
+  }
+  if (/^---+$/.test(l)) { out.push('<hr>'); i++; continue; }
+  if (l.startsWith('|')) {
+    const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+    const cells = r => r.replace(/^\||\|$/g,'').split('|').map(c => c.trim());
+    const head = cells(rows[0]), body = rows.slice(2).map(cells);
+    out.push('<table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+      body.map(r => '<tr>' + r.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+    continue;
+  }
+  if (/^(\s*)- /.test(l)) {
+    // 들여 쓴 항목은 바로 위 항목 아래의 작은 목록으로
+    let html = '<ul>', open = false;
+    while (i < lines.length && /^\s*- /.test(lines[i])) {
+      const sub = /^\s+- /.test(lines[i]), t = lines[i++].replace(/^\s*- /, '');
+      const c = t.match(/^\[( |x)\] (.*)/);
+      const li = c ? `<li class="todo">☐ ${inline(c[2])}` : `<li>${inline(t)}`;
+      if (sub && !open) { html = html.replace(/<\/li>$/, '') + '<ul>'; open = true; }
+      if (!sub && open) { html += '</ul></li>'; open = false; }
+      html += li + '</li>';
+    }
+    if (open) html += '</ul></li>';
+    out.push(html + '</ul>'); continue;
+  }
+  if (/^\d+\. /.test(l)) {
+    const items = []; while (i < lines.length && /^\d+\. /.test(lines[i])) items.push(lines[i++].replace(/^\d+\. /,''));
+    out.push('<ol>' + items.map(t => `<li>${inline(t)}</li>`).join('') + '</ol>'); continue;
+  }
+  if (l.trim() === '') { i++; continue; }
+  out.push(`<p>${inline(l)}</p>`); i++;
+}
+document.getElementById('doc').innerHTML = out.join('\n');
+document.getElementById('toc').innerHTML = toc.map(([n, id, t]) => `<a class="h${n}" href="#${id}">${inline(t)}</a>`).join('');
+</script>
+</body>
+</html>
