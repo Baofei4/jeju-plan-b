@@ -156,7 +156,7 @@
   .fail { text-align:center; padding:40px 8px; }
   .fail p { font-size:15px; color:var(--ink); margin:0 0 16px; }
   .empty button { display:block; margin:12px auto 0; min-height:44px; }
-  .card .why { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:10px 0 10px; font-size:15px; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:16px; padding:12px 14px; position:relative; }
+  .card .why { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.5; margin:10px 0 10px; font-size:15px; background:color-mix(in srgb, var(--rc) 9%, #fff); border-radius:16px; padding:12px 14px; position:relative; }
   .card .why::before { content:"💬"; position:absolute; top:-12px; right:12px; font-size:18px; }
   .card .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px; }
   .card .tag { font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px; background:#f2f3f7; color:#4b5168; }
@@ -243,6 +243,7 @@
 
 <script src="places.js"></script>
 <script src="places_en.js"></script>
+<script src="reasons.js"></script>
 <script>
 (() => {
   const D = window.PLACES;
@@ -255,6 +256,9 @@
     return;
   }
   const EN = window.PLACES_EN || { regions: {}, tags: {}, names: {} };
+  // AI가 미리 써 둔 추천 이유 ("출발점id|장소id": [한국어, English]). 없으면 장소 소개로 대신해요.
+  const AI = window.PLANB_REASONS || {};
+  const whyOf = (o, p) => { const r = !o.isHere && AI[o.id + "|" + p.id]; return r ? r[lang === "en" ? 1 : 0] : introOf(p); };
   const WEATHERS = [
     { key: "비",   icon: "🌧", desc: "비가 오거나 올 예정",   phrase: "비를 맞지 않고",       title: "비 오는 날", cheer: "비가 와도 괜찮아요",
       en: { name: "Rain", desc: "Raining or rain on the way", phrase: "out of the rain", title: "Rainy day", cheer: "Rain is no problem" } },
@@ -310,7 +314,7 @@
       from: n => `${n}에서`, mins: m => `약 ${m}분`,
       modeLabel: "이동 방법", car: "🚗 차·택시", bus: "🚌 버스",
       naver: "네이버 지도", kakao: "카카오맵", google: "구글 지도",
-      note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>추천 문구는 지금은 규칙으로 만들고, AI 문구는 다음 단계에서 연결할 예정이에요."
+      note: "이동 시간은 직선거리로 계산한 대략값이에요. 버스는 차로 걸리는 시간의 2배에 기다리는 시간 10분을 더한 어림값이에요. 운영 시간과 휴관일은 지도 앱에서 확인해 주세요.<br>💬 추천 이유는 AI가 원래 장소와 대안 장소를 보고 미리 써 둔 문장이에요."
     },
     en: {
       brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
@@ -338,7 +342,7 @@
       from: n => `from ${n}`, mins: m => `~${m} min`,
       modeLabel: "Getting there", car: "🚗 Car / taxi", bus: "🚌 Bus",
       naver: "Naver Map", kakao: "KakaoMap", google: "Google Maps",
-      note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings."
+      note: "Travel times are rough estimates from straight-line distance. Bus time is about twice the driving time plus 10 minutes of waiting. Please check opening hours in a map app.<br>💬 The reasons were written in advance by AI, based on your original plan and each alternative.<br>Google Maps may not show driving routes in Korea; Naver Map has an English mode. English place names may differ from official spellings."
     }
   };
   const pickLang = () => {
@@ -609,7 +613,7 @@
         ${same}
         <div class="top2"><span class="rank">${i + 1}</span><div><h3>${esc(nm(s.p))}</h3>
         <p class="meta">${esc(rg(s.p.region))} · <span class="time">${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}</span>${fit}</p></div></div>
-        <p class="why">${esc(introOf(s.p))}</p>
+        <p class="why">${esc(whyOf(o, s.p))}</p>
         <div class="btns">${order.map(k => maps[k]).join("")}</div>
       </article>`;
     }).join("");

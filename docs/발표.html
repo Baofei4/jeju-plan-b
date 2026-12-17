@@ -173,9 +173,9 @@
     <div class="card c-or"><h3>1. 문제</h3><p>제주 날씨와 여행자가 겪는 불편</p><p class="tiny">설문 8문항 · 가상 응답 50건</p></div>
     <div class="card c-bl"><h3>2. 사람</h3><p>대표 그룹 4개, 페르소나 4명, 공동 타깃</p><p class="tiny">윤서진 · 오하린 · 한정우 · 김도윤</p></div>
     <div class="card c-pu"><h3>3. 콘셉트</h3><p>"날씨는 바뀌어도, 분위기는 그대로"</p><p class="tiny">질문 7개로 정한 방향</p></div>
-    <div class="card c-gr"><h3>4. 서비스</h3><p>단계별 화면, 날씨 반응 배경, 규칙 추천</p><p class="tiny">장소 80곳 · 내 위치 · 영어 · 버스 · 휴대폰 버전</p></div>
+    <div class="card c-gr"><h3>4. 서비스</h3><p>단계별 화면, 날씨 반응 배경, 규칙 추천, AI 추천 이유</p><p class="tiny">장소 80곳 · 내 위치 · 영어 · 버스 · 휴대폰 버전</p></div>
     <div class="card"><h3>5. 검증</h3><p>이용 흐름도 3가지와 헤맬 만한 지점</p><p class="tiny">화면 목록 S1~S5 · 페르소나·UI 점검</p></div>
-    <div class="card c-rd"><h3>6. 다음</h3><p>남은 과제와 기대 효과</p><p class="tiny">실제 설문 · AI 문구 · 데이터 보강</p></div>
+    <div class="card c-rd"><h3>6. 다음</h3><p>남은 과제와 기대 효과</p><p class="tiny">실제 설문 · 실시간 AI · 데이터 보강</p></div>
   </div>
   <div class="foot"><span>제주 플랜B</span><span>2</span></div>
 </section>
@@ -447,8 +447,8 @@
   </div>
   <div class="formula">점수 = <em>겹치는 분위기 태그</em> × 2 + <em>동행에 맞는 태그</em> × 1.5 + <em>같은 권역</em> × 1 − <em>이동 분</em> ÷ 6</div>
   <div class="grid2">
-    <div class="card c-gr"><h3>지은 장소가 나오지 않는다</h3><p class="small">후보는 정리한 장소 데이터 안에서만 고른다. 다음 단계에서 AI를 붙여도 이 목록 안에서만 고르게 한다.</p></div>
-    <div class="card c-or"><h3>추천 이유도 규칙으로</h3><p class="small">겹치는 태그로 문장을 만든다. "비자림에서 제주의 자연과 천천히 걷는 시간을 기대하셨다면…" AI 문구는 다음 단계.</p></div>
+    <div class="card c-gr"><h3>지은 장소가 나오지 않는다</h3><p class="small">후보는 정리한 장소 데이터 안에서만 고른다. AI는 장소를 고르지 않고, 고른 장소의 이유만 쓴다.</p></div>
+    <div class="card c-or"><h3>추천 이유는 AI가 미리 쓴다</h3><p class="small">출발점·장소 조합 163개마다 AI가 쓴 문장을 파일에 담았다. "비자림처럼 천천히 걷는 곳. 용암이 만든 동굴 길을 따라 걸어요." 키·서버 없이 동작.</p></div>
   </div>
   <p class="tiny" style="margin-top:14px">확인: 원래 장소 20곳 × 날씨 6가지 = 120가지 조합 모두 3곳이 나온다. 가장 먼 곳은 비·강풍·안개·폭염 25분, 실내만 남는 폭설·황사 40분 안쪽. 폭설 때는 산간 도로 통제를 고려해 중산간 장소를 뺀다.</p>
   <div class="foot"><span>기획서 4.4 · index.html</span><span>17</span></div>
@@ -629,7 +629,7 @@
   <div class="grid3 fill">
     <div class="card c-rd"><h3>근거 다지기</h3><ul class="small"><li>실제 여행자 설문 받기 (지금은 가상 응답 50건)</li><li>기상청 강수일수 · 강풍특보 수치 넣기</li><li>지인 사용 테스트로 헤맬 지점 확인</li></ul></div>
     <div class="card c-or"><h3>화면 고치기</h3><ul class="small"><li>동행에 맞는 곳을 먼저</li><li>오전에 고른 곳은 오후 추천에서 빼기</li><li>다른 3곳 더 보기</li><li>첫 버전 · 휴대폰 버전 하나로 정리</li></ul><p class="tiny">휴대폰 버전에서 해결: [대안 찾기] 고정 · "같은 분위기" 줄</p></div>
-    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>권역마다 아이와 갈 실내 장소 보강</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>Claude API로 추천 문구</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
+    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>권역마다 아이와 갈 실내 장소 보강</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>실시간 AI 문구 (날씨·동행까지 반영)</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
   </div>
   <div class="foot"><span>기획서 8장 · 화면목록.md</span><span>27</span></div>
 </section>
