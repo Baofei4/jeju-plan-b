@@ -366,7 +366,7 @@
   <div class="grid3" style="margin-top:36px;color:var(--ink)">
     <div class="card"><h3>① 원래 장소</h3><p>또는 📍 지금 내 위치</p></div>
     <div class="card"><h3>② 지금 날씨</h3><p>비 · 강풍 · 안개 · 폭염 · 폭설 · 황사·미세먼지</p></div>
-    <div class="card"><h3>③ 동행 → 결과</h3><p>최대 8곳 + 이유 + 지도 버튼</p></div>
+    <div class="card"><h3>③ 동행 → 결과</h3><p>최대 8곳 + 이유 + 지도 버튼 → 담아서 반나절 일정</p></div>
   </div>
   <p class="sub" style="margin-top:28px;font-size:22px">👉 baofei4.github.io/jeju-plan-b/app/ &nbsp;·&nbsp; 📱 휴대폰 버전 /app/mobile.html</p>
   <div class="foot"><span>docs/app/index.html</span><span>14</span></div>
@@ -487,7 +487,7 @@
     <div class="card c-or"><h3>📍 내 위치 기준 추천</h3><p class="small">원래 장소 대신 지금 위치에서 가까운 순. 제주 밖이거나 위치를 막으면 장소 고르기로 안내.</p><p class="tiny">확인: 애월 근처 → 하이엔드 제주 5분 · 아르떼뮤지엄 15분 · 넥슨컴퓨터박물관 30분</p></div>
     <div class="card c-bl"><h3>🌐 언어 전환 [EN / 한국어]</h3><p class="small">휴대폰 언어에 따라 자동 선택. 장소 100곳(대안 80 · 원래 일정 20) 영어 이름·소개, 영어 추천 문구, 영어로 검색.</p><p class="tiny">주소 끝에 ?lang=en</p></div>
     <div class="card c-gr"><h3>🚌 이동 방법 [차·택시 / 버스]</h3><p class="small">버스는 차 시간 × 2 + 기다림 10분으로 어림. 운전하지 않는 여행자를 위해.</p></div>
-    <div class="card c-pu"><h3>🗺 지도 버튼 3개</h3><p class="small">네이버 지도 · 카카오맵 · 구글 지도. 영어 화면에서는 구글 지도가 맨 앞.</p></div>
+    <div class="card c-pu"><h3>🗺 지도 버튼 3개 · 🗓️ 반나절 일정</h3><p class="small">네이버 지도 · 카카오맵 · 구글 지도. 영어 화면에서는 구글 지도가 맨 앞. 2~4곳을 담으면 순서 · 시각 · 지도가 있는 반나절 일정.</p></div>
   </div>
   <div class="foot"><span>기획서 4.1</span><span>19</span></div>
 </section>
@@ -591,7 +591,7 @@
     <div class="card c-rd"><h3>페르소나 점검 · 윤서진</h3>
       <p class="small">비자림(오전) → 월정리(오후), 비, 아이 동반으로 하루 일정 찾기</p>
       <ul class="small"><li>아이 동반인데 오후 결과 3곳 중 2곳이 카페</li><li>오후를 찾으면 오전 결과가 사라짐</li><li>오전에 고른 만장굴이 오후 1위로 또 나옴</li><li>여는 시간 · 유모차 · 주차 정보 없음</li></ul>
-      <p class="tiny">→ 데이터 보강과 오늘 일정(S5)이 필요. 다음 과제로</p></div>
+      <p class="tiny">→ 데이터 보강과 오늘 일정(S5)이 필요. 반나절 일정으로 먼저 만듦</p></div>
     <div class="card c-gr"><h3>UI 점검 → 휴대폰 버전에 반영</h3>
       <ul class="small"><li>결과 카드 태그 대비 2.6:1 → <b>4.9:1 이상</b></li><li>44px보다 작은 버튼 5종류 → <b>모두 44px 이상</b></li><li>가장 작은 글자 11.5px → <b>13px</b></li><li>첫 화면에 1위 카드만 → <b>2위 이름까지</b></li><li>데이터 실패 화면 없음 → <b>[다시 시도] 화면</b></li><li>맞는 곳이 부족해도 말없음 → <b>"3곳 중 2곳만 맞아요"</b></li><li>카드 맨 위 <b>"비자림과 같은 분위기: 자연 · 산책"</b>, 첫 화면 슬로건</li></ul></div>
   </div>
@@ -629,7 +629,7 @@
   <div class="grid3 fill">
     <div class="card c-rd"><h3>근거 다지기</h3><ul class="small"><li>실제 여행자 설문 받기 (지금은 가상 응답 50건)</li><li>기상청 강수일수 · 강풍특보 수치 넣기</li><li>지인 사용 테스트로 헤맬 지점 확인</li></ul></div>
     <div class="card c-or"><h3>화면 고치기</h3><ul class="small"><li>동행에 맞는 곳을 먼저</li><li>오전에 고른 곳은 오후 추천에서 빼기</li><li>다른 3곳 더 보기</li><li>첫 버전 · 휴대폰 버전 하나로 정리</li></ul><p class="tiny">휴대폰 버전에서 해결: [대안 찾기] 고정 · "같은 분위기" 줄</p></div>
-    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>권역마다 아이와 갈 실내 장소 보강</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>실시간 AI 문구 (날씨·동행까지 반영)</li><li>다음 버전: 오늘 일정(S5), 혼잡도</li></ul></div>
+    <div class="card c-bl"><h3>데이터와 AI</h3><ul class="small"><li>좌표 · 영어 이름 공식 확인</li><li>권역마다 아이와 갈 실내 장소 보강</li><li>운영 시간 · 유모차 · 주차 · 영어 안내</li><li>실시간 AI 문구 (날씨·동행까지 반영)</li><li>다음 버전: 오전 · 오후 일정 저장 · 공유, 혼잡도 (반나절 일정은 휴대폰 버전에 만듦)</li></ul></div>
   </div>
   <div class="foot"><span>기획서 8장 · 화면목록.md</span><span>27</span></div>
 </section>
