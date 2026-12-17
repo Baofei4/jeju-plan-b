@@ -48,7 +48,7 @@ const client = new Anthropic(); // ANTHROPIC_API_KEY 환경 변수를 읽습니�
 function checkRequest(r) {
   if (!r || r.task !== "recommend_reasons" || !["ko", "en"].includes(r.lang)) return false;
   if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
-  if (!Array.isArray(r.places) || r.places.length < 1 || r.places.length > 3) return false;
+  if (!Array.isArray(r.places) || r.places.length < 1 || r.places.length > 8) return false;
   return r.places.every(p => p && typeof p.id === "string" && typeof p.name === "string");
 }
 

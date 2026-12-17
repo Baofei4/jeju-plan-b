@@ -28,11 +28,11 @@ window.PLANB_AI_CONFIG = {
 
   // 중계 서버에 함께 보내는 값. 서버가 허용 목록 안에서만 받아들입니다.
   model: "claude-opus-5-5",     // 기본 모델
-  effort: "low",                // 짧은 문장 3개라 low (low | medium | high)
+  effort: "low",                // 짧은 문장 몇 개라 low (low | medium | high)
   maxTokens: 16000,             // 답 길이 상한 (생각하는 데 쓰는 토큰 포함)
 
   promptFile: "prompts/system-prompt.md",  // 고정 지시(시스템 프롬프트) 파일. 중계 서버가 읽습니다
-  promptVersion: "2026-12-17.2",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
+  promptVersion: "2026-12-17.3",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
 
   debug: false                  // true면 브라우저 콘솔에 요청·답·대신 보여 준 이유를 남깁니다
 };
