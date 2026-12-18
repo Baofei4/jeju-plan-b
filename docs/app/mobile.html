@@ -17,6 +17,7 @@
   body[data-weather="폭염"] { --sky1:#ff4e50; --sky2:#ffc837; --accent:#ff4e50; --accent2:#ff9f1c; --soft:#fff0e6; }
   body[data-weather="폭설"] { --sky1:#5b7fb5; --sky2:#d9ecff; --accent:#3d6fd1; --accent2:#7fb3ff; --soft:#eaf3ff; }
   body[data-weather="황사"] { --sky1:#b5893f; --sky2:#ecd9a4; --accent:#b07216; --accent2:#d9a441; --soft:#fbf2dd; }
+  body[data-weather="태풍"] { --sky1:#2b3a55; --sky2:#5f7a99; --accent:#3a5a85; --accent2:#5d8bc4; --soft:#e8eef6; }
 
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; min-height:100%; }
@@ -109,6 +110,21 @@
   .wt[data-k="폭염"] { background:linear-gradient(150deg,#ff4e50,#f59a1b); }
   .wt[data-k="폭설"] { background:linear-gradient(150deg,#4f74b0,#7fb0f0); }
   .wt[data-k="황사"] { background:linear-gradient(150deg,#a87a30,#c9a04f); }
+  .wt[data-k="태풍"] { background:linear-gradient(150deg,#2b3a55,#557499); grid-column:1 / -1; min-height:0; display:grid; grid-template-columns:auto 1fr; column-gap:14px; align-items:center; }
+  .wt[data-k="태풍"] .ic { grid-row:span 2; }
+  .wt[data-k="태풍"] b, .wt[data-k="태풍"] small { grid-column:2; justify-self:start; }
+  .wt[data-k="태풍"] b { margin-top:0; }
+  .wt:nth-child(7) .ic { animation:spin 3s linear infinite; }
+  @keyframes spin { to { transform:rotate(-360deg); } }
+  .safe { font-size:14px; font-weight:600; color:#1d3557; background:#e8eef6; border-left:4px solid #3a5a85; border-radius:14px; padding:11px 14px; margin:0 0 14px; }
+  .safe[hidden] { display:none; }
+  .share { display:flex; gap:8px; margin:0 0 14px; }
+  .share[hidden] { display:none; }
+  .share button { flex:1; min-height:46px; border:0; border-radius:14px; font:inherit; font-size:15px; font-weight:800; color:#fff; background:var(--accent); cursor:pointer; }
+  .share-msg { font-size:13px; font-weight:700; color:var(--sub); margin:-6px 0 12px; text-align:center; }
+  .share-msg:empty { display:none; }
+  .share-box { width:100%; box-sizing:border-box; font:inherit; font-size:13px; border:1px solid #d5dbe6; border-radius:12px; padding:10px; margin:0 0 12px; resize:none; }
+  @media (prefers-reduced-motion: reduce) { .wt:nth-child(7) .ic { animation:none; } }
   .wt.sel { animation:jelly .5s; box-shadow:0 0 0 4px #fff, 0 0 0 8px var(--accent); }
   @keyframes jelly { 0% { transform:scale(1); } 30% { transform:scale(1.08,.92); } 50% { transform:scale(.95,1.05); } 70% { transform:scale(1.03,.97); } 100% { transform:scale(1); } }
 
@@ -273,6 +289,7 @@
       <div class="summary" id="summary"></div>
       <div class="mode" id="mode" role="group"></div>
       <p class="lack" id="lack" role="status" hidden></p>
+      <p class="safe" id="safe" role="note" hidden></p>
       <p class="aistat" id="aiStat" role="status" aria-live="polite" hidden></p>
       <div id="cards"></div>
       <div class="planbar" id="planbar"><span id="planbarTxt"></span><button id="planGo" disabled></button></div>
@@ -289,6 +306,8 @@
       <div class="routes" id="routes" hidden></div>
       <ol class="timeline" id="timeline"></ol>
       <p class="lack" id="tight" role="status" hidden></p>
+      <div class="share" id="shareRow" hidden><button id="shareBtn" type="button">📤 일정 공유하기</button></div>
+      <p class="share-msg" id="shareMsg" role="status" aria-live="polite"></p>
       <div class="btnrow"><button class="ghost" id="prev5">결과로 돌아가기</button><button class="ghost" id="restart5">처음부터 다시</button></div>
       <p class="note" id="planNote"></p>
     </section>
@@ -340,8 +359,16 @@
     { key: "폭설", icon: "🌨️", desc: "눈이 많이 와서 길이 미끄러워요", phrase: "눈길 걱정을 덜고", title: "눈 오는 날", cheer: "눈이 와도 괜찮아요",
       en: { name: "Heavy snow", desc: "Lots of snow, slippery roads", phrase: "without long drives on snowy roads", title: "Snowy day", cheer: "Snow is no problem" } },
     { key: "황사", name: "황사·미세먼지", icon: "😷", desc: "누런 먼지·미세먼지로 공기가 나빠요", phrase: "먼지를 피해 실내에서", title: "공기가 탁한 날", cheer: "공기가 탁해도 괜찮아요",
-      en: { name: "Yellow / fine dust", desc: "Dusty air, poor air quality", phrase: "indoors, away from the dust", title: "Dusty day", cheer: "Dusty air is no problem" } }
+      en: { name: "Yellow / fine dust", desc: "Dusty air, poor air quality", phrase: "indoors, away from the dust", title: "Dusty day", cheer: "Dusty air is no problem" } },
+    { key: "태풍", icon: "🌀", desc: "태풍이 오거나 지나가는 중이에요", phrase: "태풍을 피해 가까운 실내에서", title: "태풍 오는 날", cheer: "태풍이 와도 가까운 곳에서 쉬어 가요",
+      en: { name: "Typhoon", desc: "A typhoon is coming or passing", phrase: "close by and indoors, away from the typhoon", title: "Typhoon day", cheer: "Stay close and indoors" } }
   ];
+  // 태풍: 장소 데이터에 따로 표시하지 않고, 비와 강풍에 모두 갈 수 있는 실내 중에서
+  // 해안(바다 태그)과 중산간을 뺀 곳만 써요. 섬(우도·비양도·가파도)은 배가 끊기기 쉬워 따로 알려요.
+  const fitsWeather = (p, k) => k === "태풍"
+    ? p.weather.includes("비") && p.weather.includes("강풍") && p.region !== "중산간" && !p.tags.includes("바다")
+    : p.weather.includes(k);
+  const ISLANDS = ["o12", "o23", "o45"];
   const COMPANIONS = [
     { key: "혼자",   icon: "🚶", desc: "조용히 머물 곳",   boost: ["조용함", "책", "예술", "카페"],
       en: { label: "Solo", desc: "Somewhere quiet", fit: "solo travel" } },
@@ -378,6 +405,14 @@
       h4here: w => `${w}<br>지금 계신 곳 근처`, h4: (w, n) => `${w}<br>${n} 대신`,
       s4: n => `가까운 순서로 ${n}곳을 골랐어요. 오늘도 즐거운 여행!`, count4: "추천 결과",
       snowNote: "눈 오는 날은 산간 도로가 통제될 수 있어 중산간 장소는 뺐어요.",
+      typhoonNote: "태풍이라 해안·중산간은 빼고 가까운 실내만 골랐어요.",
+      typhoonSafe: "🌀 태풍 때는 외출을 줄이고 숙소 가까이에 머무는 게 가장 안전해요. 가기 전에 문을 여는지 꼭 확인하고, 재난문자와 기상특보를 챙겨 보세요.",
+      islandSafe: n => `⛴️ 강한 바람이 불면 ${n}로 가는 배가 자주 결항돼요. 출발 전에 배 운항 여부를 먼저 확인하세요. 아래는 섬 근처 본섬 쪽 대안이에요.`,
+      share: "📤 일정 공유하기", shareTitle: "제주 플랜B 반나절 일정",
+      shareHead: (o, w) => `${o} 대신, ${w}`, shareFoot: "아래 링크를 누르면 같은 일정을 열 수 있어요.",
+      shareCopied: "일정과 링크를 복사했어요. 카카오톡 등에 붙여 넣어 보내세요.",
+      shareManual: "아래 내용을 길게 눌러 복사해 보내세요.",
+      sharedIn: "공유받은 일정이에요.", sharedNow: "시작 시각은 지금 기준으로 다시 계산했어요.",
       anyone: "상관없어요", compAny: "동행 상관없음",
       go: "대안 찾기", restart: "처음부터 다시", prev: "이전 페이지로", foot: () => `대안 장소 ${D.places.length}곳`,
       from: n => `${n}에서`, mins: m => `약 ${m}분`,
@@ -429,6 +464,14 @@
       h4here: w => `${w}<br>near you`, h4: (w, n) => `${w}<br>instead of ${n}`,
       s4: n => `${n} picks, closest first. Enjoy your trip!`, count4: "Results",
       snowNote: "Mountain roads may close in snow, so mid-mountain places are left out.",
+      typhoonNote: "Typhoon: coastal and mid-mountain places are left out; only nearby indoor places.",
+      typhoonSafe: "🌀 In a typhoon, the safest plan is to go out less and stay near your lodging. Check that places are open before you go, and watch emergency alerts and weather warnings.",
+      islandSafe: n => `⛴️ Ferries to ${n} are often cancelled in strong wind. Check the ferry schedule before you set out. Below are options on the main island nearby.`,
+      share: "📤 Share this plan", shareTitle: "Jeju Plan B half-day plan",
+      shareHead: (o, w) => `Instead of ${o}, ${w}`, shareFoot: "Open the link below to see the same plan.",
+      shareCopied: "Plan and link copied. Paste them into a chat to send.",
+      shareManual: "Press and hold the text below to copy it.",
+      sharedIn: "This is a shared plan.", sharedNow: "The start time is recalculated from now.",
       anyone: "Doesn't matter", compAny: "Anyone",
       go: "Find alternatives", restart: "Start over", prev: "Previous page", foot: () => `${D.places.length} alternative places`,
       from: n => `from ${n}`, mins: m => `~${m} min`,
@@ -528,7 +571,7 @@
     const o = originId === "here" ? state.here : D.origins.find(x => x.id === originId);
     const want = new Set(o.tags.flatMap(t => EXPAND[t] || [t]));
     const boost = (cmOf(companion) || { boost: [] }).boost;
-    const scored = D.places.filter(p => p.weather.includes(weather)).map(p => {
+    const scored = D.places.filter(p => fitsWeather(p, weather)).map(p => {
       const min = minutes(o, p);
       const shared = p.tags.filter(t => want.has(t));
       const boosted = p.tags.filter(t => boost.includes(t));
@@ -536,9 +579,10 @@
       const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
       return { p, min, shared, boosted, score };
     });
-    let pool = scored.filter(s => s.min <= 40);
+    // 태풍이면 30분 안을 먼저 찾아요 (멀리 이동하지 않게)
+    let pool = scored.filter(s => s.min <= (weather === "태풍" ? 30 : 40));
     // 최대 8곳: 40분 안에 8곳이 안 되면 60분까지, 그래도 3곳이 안 되면 전체에서 골라요
-    if (pool.length < MAX_PICKS) pool = scored.filter(s => s.min <= 60);
+    if (pool.length < MAX_PICKS) pool = scored.filter(s => s.min <= (weather === "태풍" ? 45 : 60));
     if (pool.length < 3) pool = scored;
     const top = pool.sort((a, b) => b.score - a.score).slice(0, MAX_PICKS);
     return { o, list: top.sort((a, b) => a.min - b.min) };
@@ -583,7 +627,7 @@
     1: () => [`${t("h1")} ${em("🗺️")}`, t("s1")],
     2: () => [`${t("h2", esc(nm(origin())))} ${em("🌦️")}`, t("s2")],
     3: () => [`${t("h3")} ${em("🙌")}`, t("s3", wxT(state.weather).cheer)],
-    4: () => [(state.origin === "here" ? t("h4here", wxT(state.weather).title) : t("h4", wxT(state.weather).title, esc(nm(origin())))) + " " + em("✨"), t("s4", recommend(state.origin, state.weather, state.companion).list.length) + (state.weather === "폭설" ? " " + t("snowNote") : "")],
+    4: () => [(state.origin === "here" ? t("h4here", wxT(state.weather).title) : t("h4", wxT(state.weather).title, esc(nm(origin())))) + " " + em("✨"), t("s4", recommend(state.origin, state.weather, state.companion).list.length) + (state.weather === "폭설" ? " " + t("snowNote") : state.weather === "태풍" ? " " + t("typhoonNote") : "")],
     5: () => [`${t("h5")} ${em("🗓️")}`, t("s5", state.plan.length)]
   };
   const origin = () => state.origin === "here" ? state.here : D.origins.find(x => x.id === state.origin);
@@ -667,7 +711,7 @@
   function setWeather(k) {
     state.weather = k;
     document.body.dataset.weather = k;
-    const meta = { "비": "#18222f", "강풍": "#1f4249", "안개": "#8a96a3", "폭염": "#e8692c", "폭설": "#5b7fb5", "황사": "#b5893f" };
+    const meta = { "비": "#18222f", "강풍": "#1f4249", "안개": "#8a96a3", "폭염": "#e8692c", "폭설": "#5b7fb5", "황사": "#b5893f", "태풍": "#2b3a55" };
     document.querySelector('meta[name="theme-color"]').content = meta[k] || "#2f80b7";
     sky.set(k);
   }
@@ -720,6 +764,11 @@
     const lackMsg = c && fitN < Math.min(3, list.length) ? t("lackFit", fitN, cLabel, list.length)
       : !o.isHere && moodN === 0 ? t("lackMood", nm(o)) : "";
     $("lack").textContent = lackMsg; $("lack").hidden = !lackMsg;
+    // 안전 안내: 태풍이면 외출 자제, 섬(배로 가는 곳)에 강풍·태풍이면 결항 확인
+    const windy = state.weather === "강풍" || state.weather === "태풍";
+    const safeMsg = [state.weather === "태풍" ? t("typhoonSafe") : "",
+      windy && !o.isHere && ISLANDS.includes(o.id) ? t("islandSafe", nm(o)) : ""].filter(Boolean).join(" ");
+    $("safe").textContent = safeMsg; $("safe").hidden = !safeMsg;
     $("cards").innerHTML = list.map((s, i) => {
       const q = encodeURIComponent(s.p.name);
       const gq = encodeURIComponent((EN.names[s.p.id] ? EN.names[s.p.id][0] : s.p.name) + ", Jeju");
@@ -824,7 +873,8 @@
     if (i >= 0) state.plan.splice(i, 1); else if (state.plan.length < PLAN_MAX) state.plan.push(b.dataset.add);
     syncPlanUI();
   });
-  $("planGo").onclick = () => { planDropped = 0; go(5); };
+  const clearShare = () => { $("shareMsg").textContent = ""; const b = $("shareBox"); if (b) b.remove(); };
+  $("planGo").onclick = () => { planDropped = 0; clearShare(); go(5); };
   $("prev5").onclick = () => go(4);
   $("restart5").onclick = () => $("restart").onclick();
 
@@ -884,6 +934,87 @@
     const route = plan.stops.map(st => byId[st.id].p);
     drawRoutes(o, route);
     drawMap(o, route);
+    setShare(o, plan, byId, travel, start, cur);
+  }
+  // ---------- 일정 공유 ----------
+  // 링크에는 고른 조건(출발점·날씨·동행·담은 곳·시작·시간·이동 방법)만 담아요. 받은 사람은 같은 조건으로 일정을 다시 그려요.
+  let shareData = null;
+  function shareUrl(o, ids) {
+    const q = new URLSearchParams();
+    if (o.isHere) { q.set("from", "here"); q.set("at", o.lat.toFixed(3) + "," + o.lng.toFixed(3)); }
+    else q.set("from", o.id);
+    q.set("w", state.weather);
+    if (state.companion) q.set("c", state.companion);
+    q.set("p", ids.join("."));
+    q.set("s", state.win.start); q.set("h", state.win.hours); q.set("m", state.mode);
+    if (lang === "en") q.set("lang", "en");
+    return location.origin + location.pathname + "?" + q.toString();
+  }
+  function setShare(o, plan, byId, travel, start, end) {
+    const icon = state.mode === "bus" ? "🚌" : "🚗";
+    const lines = [`🍊 ${t("shareTitle")}`, t("shareHead", o.isHere ? t("hereName") : nm(o), wxT(state.weather).title)];
+    if (plan.summary) lines.push(plan.summary);
+    lines.push("", `📍 ${t("depart", o.isHere ? t("hereName") : nm(o), clock(start))}`);
+    let cur = start, prev = null;
+    plan.stops.forEach((st, i) => {
+      const mv = prev ? travel[prev][st.id] : travel.start[st.id];
+      cur += mv; const leave = cur + st.stay; prev = st.id;
+      lines.push(`${icon} ${t("mins", mv)}`, `${i + 1}. ${nm(byId[st.id].p)} · ${clock(cur)}–${clock(leave)}`);
+      cur = leave;
+    });
+    lines.push(`🏁 ${t("endAt", clock(end))}`, "", t("shareFoot"));
+    shareData = { text: lines.join("\n"), url: shareUrl(o, plan.stops.map(st => st.id)) };
+    $("shareBtn").textContent = t("share");
+    $("shareRow").hidden = false;
+  }
+  $("shareBtn").onclick = async () => {
+    if (!shareData) return;
+    const msg = $("shareMsg"), old = $("shareBox");
+    msg.textContent = ""; if (old) old.remove();
+    // 휴대폰: 공유 시트(카카오톡·문자 등)를 열어요. 안 되면 복사, 그것도 안 되면 직접 복사할 칸을 보여 줘요.
+    if (navigator.share) {
+      try { await navigator.share({ title: t("shareTitle"), text: shareData.text, url: shareData.url }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const all = shareData.text + "\n" + shareData.url;
+    try { await navigator.clipboard.writeText(all); msg.textContent = t("shareCopied"); }
+    catch (e) {
+      msg.textContent = t("shareManual");
+      const box = document.createElement("textarea");
+      box.id = "shareBox"; box.className = "share-box"; box.readOnly = true; box.rows = 8; box.value = all;
+      box.setAttribute("aria-label", t("shareTitle"));
+      msg.after(box); box.focus(); box.select();
+    }
+  };
+  // 공유 링크로 들어왔으면: 조건을 채우고 결과 → 일정 화면으로 바로 가요. 맞지 않는 값이면 첫 화면 그대로.
+  function openShared() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get("p")) return false;
+    const w = q.get("w"), c = q.get("c") || "", from = q.get("from");
+    if (!wxOf(w) || (c && !cmOf(c))) return false;
+    if (from === "here") {
+      const [lat, lng] = (q.get("at") || "").split(",").map(Number);
+      if (!inJeju(lat, lng)) return false;
+      const near = D.places.map(p => ({ p, m: minutes({ lat, lng }, p) })).sort((a, b) => a.m - b.m)[0].p;
+      state.here = { isHere: true, name: "지금 계신 곳", lat, lng, region: near.region, tags: [] };
+      state.origin = "here";
+    } else if (D.origins.some(x => x.id === from)) state.origin = from;
+    else return false;
+    state.companion = c; picked = true; setWeather(w);
+    const s = q.get("s"), h = +q.get("h"), m = q.get("m");
+    state.win = { start: ["now", "10", "14"].includes(s) ? s : "now", hours: [3, 4, 5].includes(h) ? h : 4 };
+    if (m === "car" || m === "bus") state.mode = m;
+    const ids = recommend(state.origin, state.weather, state.companion).list.map(x => x.p.id);
+    state.plan = [...new Set(q.get("p").split("."))].filter(id => ids.includes(id)).slice(0, PLAN_MAX);
+    if (state.plan.length < 2) { state.origin = ""; state.plan = []; setWeather(""); return false; }
+    renderPlaces(); renderWx(); renderCm();
+    // 주소창은 깔끔하게 (언어만 남김). 뒤로 가기를 누르면 결과 화면으로 가요.
+    const keep = q.get("lang") === "en" ? "?lang=en" : "";
+    history.replaceState({ step: 4 }, "", location.pathname + keep + "#s4");
+    state.step = 4;
+    go(5);
+    $("shareMsg").textContent = t("sharedIn") + (state.win.start === "now" ? " " + t("sharedNow") : "");
+    return true;
   }
   // ---------- 일정 지도 ----------
   // Leaflet + OpenStreetMap 지도 (API 키 없음). 일정 화면을 처음 열 때만 불러오고, 못 불러오면 지도 칸을 숨겨요.
@@ -1043,6 +1174,7 @@
   $("prev2").onclick = () => go(1); // 날씨 단계에서 장소 고르기로
   $("restart").onclick = () => {
     Object.assign(state, { origin: "", weather: "", companion: "", plan: [] }); picked = false; planDropped = 0;
+    clearShare();
     $("q").value = ""; renderPlaces();
     document.querySelectorAll(".wt, .ct").forEach(x => x.classList.remove("sel"));
     go(1);
@@ -1126,13 +1258,16 @@
     }
     addEventListener("resize", resize);
     resize(); frame();
-    return { set(k) { mode = k; seed(); if (still) frame(); } };
+    // 태풍은 비 효과를 그대로 써요
+    return { set(k) { mode = k === "태풍" ? "비" : k; seed(); if (still) frame(); } };
   })();
 
   window.addEventListener("popstate", e => go((e.state && e.state.step) || 1, false));
   applyLang();
-  history.replaceState({ step: 1 }, "", location.search + "#s1");
-  go(1, false);
+  if (!openShared()) {
+    history.replaceState({ step: 1 }, "", location.search + "#s1");
+    go(1, false);
+  }
 })();
 </script>
 </body>
