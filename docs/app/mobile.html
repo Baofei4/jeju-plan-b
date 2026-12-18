@@ -428,7 +428,7 @@
     ko: {
       brand: "제주 플랜B", langBtn: "EN", langAria: "English", back: "이전 단계",
       hereB: "지금 내 위치 근처로 찾기", hereS: "원래 장소를 모를 때, 지금 계신 곳 기준으로", slogan: "날씨는 바뀌어도, 분위기는 그대로",
-      same: (n, tags) => `${josa(n, "과", "와")} 같은 분위기: ${tags}`, diff: "분위기는 다르지만 가까운 곳", nearHere: "지금 계신 곳에서 가까운 곳",
+      same: (n, tags) => `${josa(n, "과", "와")} 같은 분위기: ${tags}`, diff: "분위기는 다르지만 가까운 곳", diffFar: "분위기도 다르고 조금 먼 곳", diffFar2: "분위기도 다르고 먼 곳", nearHere: "지금 계신 곳에서 가까운 곳", nearHereFar: "지금 계신 곳에서 조금 먼 곳", nearHereFar2: "지금 계신 곳에서 먼 곳",
       fit: c => `${c}에 맞아요`, clear: "검색어 지우기",
       more: (n, left) => `다른장소보기 (${n}곳 더${left > n ? ", 남은 " + left + "곳" : ""})`, moreNote: "여기부터는 추천 순위 밖이에요. 분위기가 덜 닮았거나 조금 더 멀 수 있어요.",
       lackFit: (n, c, total) => n ? `가까운 곳에 ${c}에 맞는 곳이 적어요. ${total}곳 중 ${n}곳만 맞아요.` : `가까운 곳에 ${c}에 맞는 곳이 없어, 분위기와 거리로 골랐어요.`,
@@ -526,7 +526,7 @@
     en: {
       brand: "Jeju Plan B", langBtn: "한국어", langAria: "한국어로 보기", back: "Back",
       hereB: "Search near my location", hereS: "If you have no original plan, use where you are now", slogan: "Weather changes. The mood stays.",
-      same: (n, tags) => `Same mood as ${n}: ${tags}`, diff: "Different mood, but close by", nearHere: "Close to where you are",
+      same: (n, tags) => `Same mood as ${n}: ${tags}`, diff: "Different mood, but close by", diffFar: "Different mood, and a bit far", diffFar2: "Different mood, and far away", nearHere: "Close to where you are", nearHereFar: "A bit far from where you are", nearHereFar2: "Far from where you are",
       fit: c => `Good for ${c}`, clear: "Clear search",
       more: (n, left) => `See other places (${n} more${left > n ? ", " + left + " left" : ""})`, moreNote: "From here on, they rank lower: less similar in mood or a bit farther.",
       lackFit: (n, c, total) => n ? `Few places nearby suit ${c}: only ${n} of ${total} do.` : `No places nearby suit ${c}, so these were picked by mood and distance.`,
@@ -676,6 +676,8 @@
   const cmT = k => { const c = cmOf(k); if (!c) return null; return lang === "en" ? { ...c, ...c.en } : { ...c, label: c.label || c.key }; };
   // 버스는 차 시간 x2 + 기다리는 시간 10분 (어림값)
   const tripMin = carMin => state.mode === "bus" ? Math.round((carMin * 2 + 10) / 5) * 5 : carMin;
+  const FAR_MIN = 30;   // 화면에 보이는 이동 시간이 이 값을 넘으면 "가까운 곳"이라고 쓰지 않아요
+  const far = s => tripMin(s.min) > FAR_MIN;
 
   // ---------- 추천 로직 (규칙) ----------
   function minutes(a, b) {
@@ -717,12 +719,12 @@
     const words = s.shared.map(x => PHRASE_EN[x]).filter(Boolean).slice(0, 2);
     let first;
     if (o.isHere) {
-      first = s.min <= 15 ? `Close to where you are now: a place to spend time ${w}.`
+      first = !far(s) && s.min <= 15 ? `Close to where you are now: a place to spend time ${w}.`
                           : `A bit farther from where you are, but a good place to spend time ${w}.`;
     } else if (words.length) {
       first = `If you were looking forward to ${words.join(" and ")} at ${nm(o)}, this keeps a similar feel ${w}.`;
     } else {
-      first = `Different from ${nm(o)}, but close by: a place to spend time ${w}.`;
+      first = far(s) ? `Different from ${nm(o)}, and a longer trip: a place to spend time ${w}.` : `Different from ${nm(o)}, but close by: a place to spend time ${w}.`;
     }
     let tail = introOf(s.p) + ".";
     if (companion && s.boosted.length) tail += ` Also a good fit for ${cmT(companion).fit}.`;
@@ -734,13 +736,13 @@
     const words = s.shared.map(t => PHRASE[t]).filter(Boolean).slice(0, 2);
     let first;
     if (o.isHere) {
-      first = s.min <= 15 ? `지금 계신 곳에서 가까워서, ${w} 바로 들를 수 있는 곳이에요.`
+      first = !far(s) && s.min <= 15 ? `지금 계신 곳에서 가까워서, ${w} 바로 들를 수 있는 곳이에요.`
                           : `지금 계신 곳에서 조금 이동해야 하지만, ${w} 시간을 보내기 좋은 곳이에요.`;
     } else if (words.length) {
       const joined = words.length === 2 ? josa(words[0], "과", "와") + " " + words[1] : words[0];
       first = `${o.name}에서 ${josa(joined, "을", "를")} 기대하셨다면, ${w} 비슷한 느낌을 이어 갈 수 있는 곳이에요.`;
     } else {
-      first = `${josa(o.name, "과는", "와는")} 분위기가 다르지만, 가까운 곳에서 ${w} 시간을 보낼 수 있어요.`;
+      first = far(s) ? `${josa(o.name, "과는", "와는")} 분위기가 다르고 이동 시간이 긴 편이지만, ${w} 시간을 보낼 수 있어요.` : `${josa(o.name, "과는", "와는")} 분위기가 다르지만, 가까운 곳에서 ${w} 시간을 보낼 수 있어요.`;
     }
     let tail = s.p.intro + ".";
     if (companion && s.boosted.length) { const c = cmOf(companion); tail += ` ${c.label || c.key + " 여행"}에도 잘 맞아요.`; }
@@ -904,9 +906,9 @@
         google: `<a class="google" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">${t("google")}</a>`
       };
       const order = lang === "en" ? ["google", "naver", "kakao"] : ["naver", "kakao", "google"];
-      const same = o.isHere ? `<p class="same">${esc(t("nearHere"))}</p>`
+      const same = o.isHere ? `<p class="same">${esc(t(far(s) ? "nearHereFar" + (tripMin(s.min) > 60 ? "2" : "") : "nearHere"))}</p>`
         : s.shared.length ? `<p class="same">${esc(t("same", nm(o), s.shared.slice(0, 3).map(tg).join(" · ")))}</p>`
-        : `<p class="same diff">${esc(t("diff"))}</p>`;
+        : `<p class="same diff">${esc(t(far(s) ? "diffFar" + (tripMin(s.min) > 60 ? "2" : "") : "diff"))}</p>`;
       const fit = c && s.boosted.length ? ` <span class="fit">${esc(t("fit", cLabel))}</span>` : "";
       const sep = i === base ? `<p class="moresep" role="note">${esc(t("moreNote"))}</p>` : "";
       return `${sep}<article class="card" style="${rc(s.p.region)}">

@@ -120,10 +120,17 @@
 
   // 중계 서버에 묻기. 검사를 통과한 답이면 그 값을, 아니면 null
   // 대화(chat)는 질문마다 달라서 기억해 두지 않습니다
+  const inflight = new Map();   // 같은 요청의 답을 기다리는 중이면 새로 보내지 않고 같은 답을 기다려요 (크레딧 낭비 방지)
   async function ask(feature, req, check) {
     if (!isOn(feature)) { log(feature, "연결 안 함: 기본 화면을 보여 줍니다"); return null; }
     const key = feature === "chat" ? null : keyOf(req);
     if (key && cache.has(key)) return cache.get(key);
+    if (key && inflight.has(key)) return inflight.get(key);
+    const p = send(feature, req, check, key);
+    if (key) { inflight.set(key, p); p.finally(() => inflight.delete(key)); }
+    return p;
+  }
+  async function send(feature, req, check, key) {
     const c = cfg();
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), c.timeoutMs);
