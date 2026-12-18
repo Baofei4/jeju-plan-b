@@ -251,6 +251,13 @@
   .chat-form input { flex:1; min-width:0; font:inherit; font-size:16px; border:2px solid var(--line); border-radius:14px; padding:10px 12px; }
   .chat-form button { flex:none; font:inherit; font-weight:900; border:0; border-radius:14px; background:var(--accent); color:#fff; padding:0 16px; min-height:46px; cursor:pointer; }
   .chat-form button:disabled { opacity:.5; cursor:default; }
+  .here.talk { border-color:color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .msg.cards { align-self:stretch; max-width:100%; background:none; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .mini { display:flex; align-items:center; gap:10px; text-align:left; font:inherit; border:2px solid var(--line); border-left:5px solid var(--rc, var(--accent)); background:#fff; border-radius:14px; padding:8px 12px; min-height:52px; cursor:pointer; color:var(--ink); }
+  .mini b { flex:none; width:26px; height:26px; border-radius:50%; background:var(--rc, var(--accent)); color:#fff; display:grid; place-items:center; font-size:13px; }
+  .mini strong { display:block; font-size:14px; }
+  .mini small { display:block; font-size:12px; color:var(--sub); }
+  .seeall { font:inherit; font-weight:900; font-size:14px; border:0; border-radius:14px; background:var(--accent); color:#fff; min-height:46px; cursor:pointer; }
   .card.hl { box-shadow:0 0 0 3px var(--accent), 0 12px 30px -12px rgba(0,0,0,.35); }
   /* 일정 지도 (Leaflet + OpenStreetMap) */
   .pmap { height:240px; border-radius:20px; overflow:hidden; margin:0 0 8px; background:#e8eef3; position:relative; z-index:0; }
@@ -291,6 +298,7 @@
       <input class="search" id="q" type="search" placeholder="장소 이름 검색 (예: 협재)" aria-label="장소 검색">
       <button class="here" id="here"><span class="ic">📍</span><span><b>지금 내 위치 근처로 찾기</b><small>원래 장소를 모를 때, 지금 계신 곳 기준으로</small></span></button>
       <p class="here-msg" id="hereMsg" role="status"></p>
+      <button class="here talk" id="agentGo" type="button"><span class="ic">💬</span><span><b>대화로 찾기</b><small>장소·날씨·동행을 말로 알려 주시면 찾아 드려요</small></span></button>
       <div id="placeList"></div>
     </section>
 
@@ -444,6 +452,26 @@
       shareCopied: "일정과 링크를 복사했어요. 카카오톡 등에 붙여 넣어 보내세요.",
       shareManual: "아래 내용을 길게 눌러 복사해 보내세요.",
       sharedIn: "공유받은 일정이에요.", sharedNow: "시작 시각은 지금 기준으로 다시 계산했어요.",
+      agentGoB: "대화로 찾기", agentGoS: "장소·날씨·동행을 말로 알려 주시면 찾아 드려요",
+      agHello: "안녕하세요! 플랜B 안내원이에요. 날씨 때문에 못 가게 된 곳을 알려 주시면, 분위기가 비슷한 가까운 대안을 찾아 드릴게요.",
+      agAskOrigin: "원래 어디 가려고 하셨어요? 장소 이름을 말씀해 주세요. 예: 협재 해변, 성산일출봉",
+      agAskWeather: o => `${o}에 못 가게 된 날씨는 어떤가요? 비·바람·안개·더위·눈·황사·태풍 중에서 말씀해 주세요.`,
+      agAskComp: "누구랑 여행 중이세요? 혼자·커플·아이·부모님·단체 중에서요. 상관없으면 '상관없어요'라고 해 주세요.",
+      agGotOrigin: n => `${n}, 알겠어요.`, agGotWeather: w => `날씨는 ${josa(w, "으로", "로")} 할게요.`,
+      agGotComp: c => c ? `${josa(c, "으로", "로")} 찾을게요.` : "동행은 상관없이 찾을게요.",
+      agMany: names => `이름이 비슷한 곳이 여럿 있어요. ${names} 중 어디인가요?`,
+      agNotFound: q => q ? `'${q}'에 맞는 장소는 제가 가진 원래 일정 목록에 없어요. 지어내서 찾지 않을게요.` : "말씀하신 장소는 제가 가진 원래 일정 목록에 없어요. 지어내서 찾지 않을게요.",
+      agNear: names => `자료에 있는 가까운 후보로 ${josa(names, "이", "가")} 있어요. 이 중에 있나요?`,
+      agNearNone: "아래 권역별 장소에서 고르시거나, 목록에서 직접 골라 주세요.", agPickList: "📋 목록에서 직접 고르기",
+      agNoWeather: "날씨를 알아듣지 못했어요. 아래에서 골라 주세요.", agNoComp: "동행을 알아듣지 못했어요. 아래에서 골라 주세요.",
+      agResult: (w, o, n) => `${w}, ${o} 대신 가까운 대안 ${n}곳을 찾았어요.`,
+      agFitFew: (c, n) => `${c}에 맞는 곳은 ${n}곳뿐이라, 나머지는 날씨에 맞는 가까운 곳으로 채웠어요.`,
+      agFitNone: c => `${c}에 맞는 곳은 이 근처에 없어요. 대신 날씨에 맞는 가까운 곳을 골랐어요.`,
+      agMoodNone: o => `${josa(o, "과", "와")} 분위기가 같은 곳은 근처에 없어서, 가까운 곳 위주로 골랐어요.`,
+      agFar: "가까운 곳이 적어 조금 먼 곳까지 넓혀 찾았어요.",
+      agNext: "카드를 누르면 결과 화면에서 자세히 볼 수 있어요. 더 궁금한 건 물어보세요. 장소 자료에 없는 건 모른다고 말씀드려요.",
+      agSeeAll: "결과 화면에서 모두 보기", agChanged: "조건을 바꿔 다시 찾았어요.",
+      agUnknown: "그 정보는 제가 가진 자료에 없어서 알 수 없어요. 실제 날씨는 기상청 예보로 확인해 주세요.",
       chatOpen: "대화로 물어보기", chatFab: "물어보기", chatTitle: "💬 플랜B에게 물어보기", chatClose: "닫기", chatPh: "예: 아이랑 가기 좋은 곳은?", chatSend: "보내기", chatInAria: "질문 입력",
       chatHello4: n => `안녕하세요! 플랜B 안내원이에요. 지금 결과 ${n}곳 안에서 골라 드리거나, 일정에 담고 이동 방법을 바꿔 드릴게요. 자료에 없는 건 모른다고 말씀드려요.`,
       chatHello5: "안녕하세요! 플랜B 안내원이에요. 일정의 시작 시각·시간·이동 방법을 바꾸거나, 결과의 다른 곳을 담고 뺄 수 있어요. 자료에 없는 건 모른다고 말씀드려요.",
@@ -521,6 +549,26 @@
       shareCopied: "Plan and link copied. Paste them into a chat to send.",
       shareManual: "Press and hold the text below to copy it.",
       sharedIn: "This is a shared plan.", sharedNow: "The start time is recalculated from now.",
+      agentGoB: "Find by chat", agentGoS: "Tell me the place, weather and who you're with",
+      agHello: "Hi! I'm the Plan B guide. Tell me where the weather stopped you from going, and I'll find nearby places with a similar feel.",
+      agAskOrigin: "Where were you planning to go? Tell me the place name, e.g. Hyeopjae Beach or Seongsan Ilchulbong.",
+      agAskWeather: o => `What's the weather keeping you from ${o}? Rain, wind, fog, heat, snow, dust or typhoon?`,
+      agAskComp: "Who are you traveling with? Solo, couple, kids, parents or a group. Or say 'doesn't matter'.",
+      agGotOrigin: n => `${n}, got it.`, agGotWeather: w => `Weather: ${w}.`,
+      agGotComp: c => c ? `Looking for places for ${c}.` : "Searching for anyone.",
+      agMany: names => `A few places have similar names: ${names}. Which one?`,
+      agNotFound: q => q ? `'${q}' isn't in my list of planned places, so I won't guess.` : "That place isn't in my list of planned places, so I won't guess.",
+      agNear: names => `Nearby options in my data: ${names}. Is it one of these?`,
+      agNearNone: "Pick an area below, or choose from the full list.", agPickList: "📋 Choose from the list",
+      agNoWeather: "I didn't catch the weather. Please pick one below.", agNoComp: "I didn't catch who you're with. Please pick one below.",
+      agResult: (w, o, n) => `${w}: ${n} nearby alternatives instead of ${o}.`,
+      agFitFew: (c, n) => `Only ${n} suit ${c}, so the rest are nearby places that fit the weather.`,
+      agFitNone: c => `No places nearby suit ${c}, so these are nearby places that fit the weather.`,
+      agMoodNone: o => `Nothing nearby has the same feel as ${o}, so these are mostly the closest.`,
+      agFar: "Few places were close, so I searched a bit farther.",
+      agNext: "Tap a card to see it in the results. Ask me anything else; if it's not in my data, I'll say I don't know.",
+      agSeeAll: "See all in results", agChanged: "Changed the conditions and searched again.",
+      agUnknown: "I don't have that information. Please check the official weather forecast for real conditions.",
       chatOpen: "Ask in chat", chatFab: "Ask", chatTitle: "💬 Ask Plan B", chatClose: "Close", chatPh: "e.g. Which ones suit kids?", chatSend: "Send", chatInAria: "Your question",
       chatHello4: n => `Hi! I'm the Plan B guide. I can pick from these ${n} results, add places to your plan, or switch how you travel. If it's not in my data, I'll say I don't know.`,
       chatHello5: "Hi! I'm the Plan B guide. I can change the start time, length or travel mode, or add and remove places from your results. If it's not in my data, I'll say I don't know.",
@@ -641,7 +689,7 @@
     const scored = D.places.filter(p => fitsWeather(p, weather)).map(p => {
       const min = minutes(o, p);
       const shared = p.tags.filter(t => want.has(t));
-      const boosted = p.tags.filter(t => boost.includes(t));
+      const boosted = companion === "아이" && /맥주|양조|와인|술/.test(p.name + p.intro) ? [] : p.tags.filter(t => boost.includes(t));
       // 분위기가 겹칠수록 +, 동행에 맞을수록 +, 같은 권역이면 +, 멀수록 - (설문 1위 요구: 가까운 대안)
       const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
       return { p, min, shared, boosted, score };
@@ -1264,25 +1312,190 @@
     $("chatLog").appendChild(p); $("chatLog").scrollTop = $("chatLog").scrollHeight;
     return p;
   }
+  // ---------- Agent: 인사 → 필요한 조건 되묻기 → 결과를 카드로 ----------
+  // 조건 세 가지(원래 장소·날씨·동행)가 다 모일 때까지 하나씩 되물어요. 화면에서 이미 고른 조건은 다시 묻지 않아요.
+  // 말에서 조건을 찾는 건 규칙(parseSlots)이 먼저 하고, 못 찾으면 AI(연결됐을 때)에게 물어요.
+  // 자료에 없는 장소면 지어내지 않고 없다고 말한 뒤, 자료에 있는 가까운 후보를 알려 줘요.
+  const complete = () => !!(state.origin && state.weather && picked);
+  const stage = () => state.step >= 4 || complete() ? "done" : !state.origin ? "origin" : !state.weather ? "weather" : "companion";
+  const originName = () => { const o = origin(); return o ? (o.isHere ? t("hereName") : nm(o)) : ""; };
+  function askNext() {
+    const s = stage();
+    return s === "origin" ? t("agAskOrigin") : s === "weather" ? t("agAskWeather", originName()) : s === "companion" ? t("agAskComp") : "";
+  }
   function chatReset() {
     chatHist = []; $("chatLog").innerHTML = "";
-    addMsg("bot", state.step === 5 ? t("chatHello5") : t("chatHello4", curList().length));
+    if (stage() === "done") addMsg("bot", state.step === 5 ? t("chatHello5") : t("chatHello4", curList().length));
+    else {
+      addMsg("bot", t("agHello"));
+      const known = [state.origin ? t("agGotOrigin", originName()) : "", state.weather ? t("agGotWeather", wxT(state.weather).name) : ""].filter(Boolean).join(" ");
+      addMsg("bot", (known ? known + " " : "") + askNext());
+    }
     if (!chatOn()) addMsg("note", t("chatAiOff"));
   }
+  let chipOverride = null;   // "어디인가요?"처럼 고를 후보를 칩으로 보여 줄 때
   function renderChips() {
-    $("chatChips").innerHTML = t(state.step === 5 ? "chatChips5" : "chatChips4").map(c => `<button type="button">${esc(c)}</button>`).join("");
+    const s = stage();
+    let list;
+    if (chipOverride) list = chipOverride;
+    else if (s === "origin") list = [...D.regions.map(r => D.origins.find(o => o.region === r)).filter(Boolean).map(o => nm(o)), { label: t("agPickList"), act: "list" }];
+    else if (s === "weather") list = WEATHERS.map(w => `${w.icon} ${wxT(w.key).name}`);
+    else if (s === "companion") list = [...COMPANIONS.map(c => `${c.icon} ${cmT(c.key).label}`), t("anyone")];
+    else list = t(state.step === 5 ? "chatChips5" : "chatChips4");
+    $("chatChips").innerHTML = list.map(c => typeof c === "string"
+      ? `<button type="button">${esc(c)}</button>` : `<button type="button" data-act="${c.act}">${esc(c.label)}</button>`).join("");
+  }
+
+  // 말에서 조건 찾기 (자료에 있는 이름과 낱말만)
+  const GENERIC = new Set(["해변", "해수욕장", "해안", "해안도로", "오름", "폭포", "공원", "코스", "산책로", "마을", "거리", "시장", "카페", "박물관", "제주", "섬", "jeju", "beach", "island"]);
+  const PARTICLE = /(에서는|에서|에는|으로|이랑|하고|까지|부터|에|로|을|를|이|가|은|는|도|랑|요|예요|이에요|인데|였는데|이었는데|쪽|근처)$/;
+  const REGION_HINT = { "애월": "제주시 서부", "한림": "제주시 서부", "한경": "제주시 서부", "공항": "제주시내", "제주시": "제주시내", "구좌": "제주시 동부", "조천": "제주시 동부",
+    "중문": "서귀포 서부", "안덕": "서귀포 서부", "대정": "서귀포 서부", "모슬포": "서귀포 서부", "서귀포": "서귀포 시내", "성산": "서귀포 동부", "표선": "서귀포 동부", "남원": "서귀포 동부",
+    "한라산": "중산간", "교래": "중산간", "중산간": "중산간", "서쪽": "제주시 서부", "동쪽": "제주시 동부", "남쪽": "서귀포 시내" };
+  const WX_RE = [["태풍", /태풍|typhoon/i], ["폭설", /폭설|눈이|눈 와|눈와|눈 오|눈오|눈길|^눈$|snow/i], ["강풍", /강풍|바람|결항|wind/i], ["안개", /안개|fog/i],
+    ["폭염", /폭염|더워|더운|더위|덥|무더|heat|hot/i], ["황사", /황사|미세먼지|먼지|dust/i], ["비", /^비$|비가|비와|비 와|비오|비 오|비 내|비 예보|비소식|우천|장마|소나기|rain/i]];
+  const CM_RE = [["아이", /아이 ?동반|아이랑|아이와|아이들|^아이$|아기|애기|애들|어린이|자녀|kid|child|baby/i], ["부모님", /부모|엄마|아빠|어머니|아버지|어르신|parent/i],
+    ["커플", /커플|연인|애인|남친|여친|남자친구|여자친구|데이트|부부|아내|남편|couple|partner/i], ["단체", /단체|친구들|여럿|모임|group|friends/i],
+    ["혼자", /혼자|솔로|alone|solo/i], ["", /상관없|아무나|동행 없|no one|anyone|doesn'?t matter/i]];
+  // 여러 개가 맞으면 말 속에서 가장 뒤에 나온 것 (예: "아이 말고 부모님이랑" → 부모님)
+  const lastHit = (rules, s) => {
+    let best = null, at = -1;
+    for (const [k, re] of rules) { const m = s.match(new RegExp(re.source, re.flags.replace("g", "") + "g")); if (m) { const i = s.lastIndexOf(m[m.length - 1]); if (i > at) { at = i; best = k; } } }
+    return best;
+  };
+  function parseSlots(text) {
+    const words = text.replace(/[^\p{L}\p{N}\s·]/gu, " ").split(/\s+/).filter(Boolean).map(w => w.replace(PARTICLE, "")).filter(w => w.length >= 2);
+    const lowWords = words.map(w => w.toLowerCase());
+    // 원래 장소: 이름(띄어쓰기 없이 비교)이 그대로 있으면 바로, 아니면 낱말이 이름에 들어 있는 곳 (흔한 낱말은 빼고)
+    const flat = text.replace(/\s/g, "").toLowerCase();
+    let exact = D.origins.filter(o => flat.includes(o.name.replace(/\s/g, "").toLowerCase()) || (EN.names[o.id] && flat.includes(EN.names[o.id][0].replace(/\s/g, "").toLowerCase())));
+    exact = exact.filter(o => !exact.some(x => x !== o && x.name.length > o.name.length && x.name.includes(o.name)));
+    const usedWords = new Set();
+    let cands = exact;
+    if (!cands.length) {
+      const score = o => lowWords.reduce((s, w) => !GENERIC.has(w) && (o.name.toLowerCase().includes(w) || (EN.names[o.id] && w.length >= 3 && EN.names[o.id][0].toLowerCase().includes(w))) ? (usedWords.add(w), s + w.length) : s, 0);
+      const scored = D.origins.map(o => ({ o, s: score(o) })).filter(x => x.s >= 2);
+      const top = Math.max(0, ...scored.map(x => x.s));
+      cands = scored.filter(x => x.s === top).map(x => x.o);
+    } else exact.forEach(o => o.name.split(/\s/).forEach(w => usedWords.add(w.toLowerCase())));
+    // 날씨·동행은 장소 이름(비자림·비양도의 "비" 등)을 지운 말에서 찾아요
+    let rt = " " + text + " ";
+    D.origins.flatMap(o => [o.name, ...o.name.split(/\s/)]).filter(n => n.length >= 2 && !GENERIC.has(n)).sort((a, b) => b.length - a.length)
+      .forEach(n => { rt = rt.split(n).join(" "); });
+    const weather = lastHit(WX_RE, rt.trim()) || rt.split(/\s+/).map(w => lastHit(WX_RE, w)).filter(Boolean).pop() || null;
+    const compRaw = lastHit(CM_RE, rt.trim()); const companion = compRaw === null ? undefined : compRaw;
+    // 자료에 없는 장소일 때 알려 줄 가까운 후보: 지역 낱말이 있으면 그 권역의 원래 일정 장소
+    const hintRegion = words.map(w => REGION_HINT[w] || D.regions.find(r => r.replace(/\s/g, "") === w)).find(Boolean);
+    return { cands, weather, companion: companion === undefined ? null : companion, hintRegion, words };
+  }
+
+  // 조건이 다 모이면: 화면을 결과로 옮기고, 대화창에도 결과 카드를 보여 줘요 (맞는 곳이 적으면 솔직하게)
+  function showAgentResult(prefix) {
+    renderPlaces(); renderWx(); renderCm();
+    go(4, state.step !== 4);   // 이미 결과 화면이면 기록은 남기지 않고 다시 그려요
+    const { o, list } = recommend(state.origin, state.weather, state.companion);
+    const c = cmT(state.companion), cLabel = compLabel();
+    const lines = [prefix, t("agResult", wxT(state.weather).title.replace(/\s*$/, ""), o.isHere ? t("hereName") : nm(o), list.length)].filter(Boolean);
+    const fitN = list.filter(s => s.boosted.length).length, moodN = list.filter(s => s.shared.length).length;
+    if (c && fitN === 0) lines.push(t("agFitNone", cLabel));
+    else if (c && fitN < Math.min(3, list.length)) lines.push(t("agFitFew", cLabel, fitN));
+    if (!o.isHere && moodN === 0) lines.push(t("agMoodNone", nm(o)));
+    if (list.length && list[0].min > 40) lines.push(t("agFar"));
+    if (state.weather === "태풍") lines.push(t("typhoonNote"));
+    addMsg("bot", lines.join(" "));
+    const box = document.createElement("div");
+    box.className = "msg cards";
+    box.innerHTML = list.map((s, i) => `<button type="button" class="mini" data-id="${s.p.id}" style="${rc(s.p.region)}"><b>${i + 1}</b><span><strong>${esc(nm(s.p))}</strong>` +
+      `<small>${esc(rg(s.p.region))} · ${state.mode === "bus" ? "🚌" : "🚗"} ${esc(t("mins", tripMin(s.min)))}${c && s.boosted.length ? " · " + esc(t("fit", cLabel)) : ""}</small></span></button>`).join("") +
+      `<button type="button" class="seeall">${esc(t("agSeeAll"))}</button>`;
+    $("chatLog").appendChild(box); $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    addMsg("bot", t("agNext"));
+    chatKey = [state.origin, state.weather, state.companion, lang].join("|");
+    return lines.join(" ");
+  }
+  $("chatLog").addEventListener("click", e => {
+    const b = e.target.closest(".mini, .seeall"); if (!b) return;
+    closeChat(false);
+    if (state.step !== 4) go(4);
+    if (b.dataset.id) setTimeout(() => {
+      const w = document.querySelector(`#cards .why[data-id="${b.dataset.id}"]`), card = w && w.closest(".card");
+      document.querySelectorAll("#cards .card.hl").forEach(x => x.classList.remove("hl"));
+      if (card) { card.classList.add("hl"); card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    }, 350);
+  });
+
+  // 조건 모으기 한 턴. 돌려주는 값: 답 문장 (결과까지 갔으면 showAgentResult 가 카드도 붙여요)
+  function setOrigin(o) { state.origin = o.id; renderPlaces(); }
+  function setComp(k) { state.companion = k; picked = true; renderCm(); }
+  async function agentTurn(text) {
+    chipOverride = null;
+    const before = stage(), got = parseSlots(text), said = [];
+    // 지금 실제 날씨·교통·운영처럼 자료에 없는 걸 묻는 말이면 조건으로 받지 않고 모른다고 해요
+    if (/날씨 ?(어때|어떤가|어떠|알려|좋)|기온|몇 ?도|비 ?(와|오)(요|나요|니)\?|예보|weather (like|today|now)|forecast/i.test(text)) return t("agUnknown") + " " + askNext();
+    const sameOrigin = got.cands.length === 1 && got.cands[0].id === state.origin;
+    if (sameOrigin) got.cands = [];
+    if (got.cands.length === 1) { setOrigin(got.cands[0]); said.push(t("agGotOrigin", nm(got.cands[0]))); }
+    if (got.weather) { setWeather(got.weather); renderWx(); said.push(t("agGotWeather", wxT(got.weather).name)); }
+    if (got.companion !== null) { setComp(got.companion); said.push(t("agGotComp", got.companion ? compLabel() : "")); }
+    // 후보가 여럿이면 어디인지 되물어요
+    if (got.cands.length > 1 && before === "origin" && !said.length) {
+      chipOverride = got.cands.slice(0, 6).map(o => nm(o));
+      return t("agMany", got.cands.slice(0, 6).map(o => nm(o)).join(", "));
+    }
+    // 규칙으로 아무것도 못 찾았으면: 자료에 없는 질문인지 보고, AI가 있으면 AI에게, 없으면 솔직하게 되물어요
+    if (!said.length) {
+      if (UNKNOWN.test(text)) return t("agUnknown") + " " + askNext();
+      if (chatOn()) {
+        const ans = await PlanBAI.chat(buildSetupRequest(text));
+        if (ans) {
+          const did = [];
+          for (const a of ans.actions) {
+            if (a.type === "origin") { const o = D.origins.find(x => x.id === a.value); if (o) { setOrigin(o); did.push(1); } }
+            else if (a.type === "weather" && wxOf(a.value)) { setWeather(a.value); renderWx(); did.push(1); }
+            else if (a.type === "companion") { setComp(a.value); did.push(1); }
+          }
+          if (complete()) { showAgentResult(ans.reply); return ""; }
+          const alts = (ans.actions.find(a => a.type === "suggest") || {}).ids || [];
+          if (alts.length) chipOverride = alts.map(id => nm(D.origins.find(o => o.id === id)));
+          return ans.reply;
+        }
+        addMsg("note", t("chatAiFail"));
+      }
+      if (before === "origin") {
+        // 자료에 없는 장소: 지어내지 않고, 자료에 있는 가까운 후보를 알려 줘요
+        const q = got.hintRegion ? "" : (got.words[0] || "").slice(0, 20);
+        const near = got.hintRegion ? D.origins.filter(o => o.region === got.hintRegion).slice(0, 5) : [];
+        chipOverride = near.length ? [...near.map(o => nm(o)), { label: t("agPickList"), act: "list" }] : null;
+        return t("agNotFound", q) + " " + (near.length ? t("agNear", near.map(o => nm(o)).join(", ")) : t("agNearNone"));
+      }
+      return t(before === "weather" ? "agNoWeather" : "agNoComp");
+    }
+    if (complete()) { showAgentResult(said.join(" ")); return ""; }
+    return said.join(" ") + " " + askNext();
+  }
+  function buildSetupRequest(text) {
+    return {
+      version: 1, task: "chat", lang, screen: "setup", choice: null, places: [], plan: null,
+      known: { origin: state.origin && state.origin !== "here" ? state.origin : (state.origin ? "here" : ""), weather: state.weather, companion: picked ? state.companion : null },
+      options: {
+        origins: D.origins.map(o => ({ id: o.id, name: nm(o), region: rg(o.region) })),
+        weathers: WEATHERS.map(w => ({ key: w.key, name: wxT(w.key).name })),
+        companions: COMPANIONS.map(c => ({ key: c.key, label: cmT(c.key).label }))
+      },
+      history: chatHist.slice(-6), message: text
+    };
   }
   function chatLang() {
+    $("agentGo").querySelector("b").textContent = t("agentGoB"); $("agentGo").querySelector("small").textContent = t("agentGoS");
     $("chatFab").setAttribute("aria-label", t("chatOpen")); $("chatFabTxt").textContent = t("chatFab"); $("chatTitle").textContent = t("chatTitle");
     $("chatClose").setAttribute("aria-label", t("chatClose")); $("chatIn").placeholder = t("chatPh");
     $("chatIn").setAttribute("aria-label", t("chatInAria")); $("chatSend").textContent = t("chatSend");
     if (!$("chat").hidden) renderChips();
   }
-  // 화면이 바뀔 때마다 (go 에서 부름): 결과·일정 화면에서만 💬 버튼을 보여 줘요
+  // 화면이 바뀔 때마다 (go 에서 부름): 모든 화면에서 💬 버튼을 보여 줘요 (대화창이 열려 있으면 숨김)
+  const syncKey = () => { chatKey = [state.origin, state.weather, state.companion, lang].join("|"); };
   function syncChat() {
-    const show = state.step >= 4;
-    if (!show) closeChat(false);
-    $("chatFab").hidden = !show || !$("chat").hidden;
+    $("chatFab").hidden = !$("chat").hidden;
     if (!$("chat").hidden) renderChips();
   }
   function openChat() {
@@ -1294,13 +1507,18 @@
   function closeChat(focusFab = true) {
     if ($("chat").hidden) return;
     $("chat").hidden = true; $("chatFab").setAttribute("aria-expanded", "false");
-    $("chatFab").hidden = state.step < 4;
-    if (focusFab && !$("chatFab").hidden) $("chatFab").focus();
+    $("chatFab").hidden = false;
+    if (focusFab) $("chatFab").focus();
   }
   $("chatFab").onclick = openChat;
+  $("agentGo").onclick = openChat;
   $("chatClose").onclick = () => closeChat();
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("chat").hidden) closeChat(); });
-  $("chatChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) sendChat(b.textContent); });
+  $("chatChips").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.act === "list") { closeChat(false); go(1); $("q").focus(); return; }   // 목록에서 직접 고르기
+    sendChat(b.textContent);
+  });
   $("chatForm").addEventListener("submit", e => { e.preventDefault(); const v = $("chatIn").value; $("chatIn").value = ""; sendChat(v); });
 
   function buildChatRequest(text) {
@@ -1408,7 +1626,7 @@
       const cards = shows.map(id => { const w = document.querySelector(`#cards .why[data-id="${id}"]`); return w && w.closest(".card"); }).filter(Boolean);
       cards.forEach(c => c.classList.add("hl"));
       if (cards[0]) cards[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-      out.push(t("actShow", cards.length));
+      if (cards.length) out.push(t("actShow", cards.length));
     }
     return out;
   }
@@ -1419,6 +1637,31 @@
     chatBusy = true; $("chatSend").disabled = true;
     addMsg("me", text);
     const busy = addMsg("bot busy", t("chatBusy"));
+    // 처음부터 다시
+    if (/처음부터|다시 시작|새로 찾|start over|reset/i.test(text)) {
+      busy.remove(); $("restart").onclick(); syncKey(); chipOverride = null;
+      addMsg("bot", t("agHello") + " " + askNext()); renderChips();
+      chatBusy = false; $("chatSend").disabled = false; return;
+    }
+    // Agent: 조건이 덜 모였거나, 결과를 본 뒤 "폭염으로 바꿔"처럼 조건을 바꾸면 조건 모으기로 처리해요
+    const slots = stage() === "done" && /바꿔|바꾸|변경|말고|대신|로 해|으로 해|다시 찾|change|switch|instead/i.test(text) ? parseSlots(text) : null;
+    const changing = slots && (slots.cands.length === 1 || slots.weather || slots.companion !== null);
+    if (stage() !== "done" || changing) {
+      let reply;
+      if (changing) {
+        if (slots.cands.length === 1) state.origin = slots.cands[0].id;
+        if (slots.weather) setWeather(slots.weather);
+        if (slots.companion !== null) { state.companion = slots.companion; picked = true; }
+        busy.remove(); reply = showAgentResult(t("agChanged"));
+      } else {
+        reply = await agentTurn(text);
+        busy.remove();
+        if (reply) addMsg("bot", reply);
+      }
+      chatHist.push({ role: "user", text }, { role: "assistant", text: reply || "" });
+      syncKey(); renderChips();
+      chatBusy = false; $("chatSend").disabled = false; return;
+    }
     const on = chatOn();
     let ans = on ? await PlanBAI.chat(buildChatRequest(text)) : null, note = "";
     if (!ans) { ans = ruleChat(text); if (on) note = t("chatAiFail"); }
@@ -1427,6 +1670,7 @@
     if (note) addMsg("note", note);
     chatHist.push({ role: "user", text }, { role: "assistant", text: ans.reply });
     applyActions(ans.actions).forEach(s => addMsg("act", s));
+    syncKey(); renderChips();
     chatBusy = false; $("chatSend").disabled = false;
   }
 

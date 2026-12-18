@@ -34,7 +34,7 @@ window.PLANB_AI_CONFIG = {
   maxTokens: 16000,             // 답 길이 상한 (생각하는 데 쓰는 토큰 포함)
 
   promptFile: "prompts/system-prompt.md",  // 고정 지시(시스템 프롬프트) 파일. 중계 서버가 읽습니다
-  promptVersion: "2026-12-18.6",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
+  promptVersion: "2026-12-18.7",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
 
   debug: false                  // true면 브라우저 콘솔에 요청·답·대신 보여 준 이유를 남깁니다
 };

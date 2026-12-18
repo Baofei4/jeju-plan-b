@@ -82,6 +82,7 @@
   }
 
   // 대화 답 검사: {"reply","actions":[{"type","id","value","ids"}]}
+  // - 조건 모으기(setup)에서는 origin·weather·companion·suggest 동작을, 요청의 options 에 있는 값만 받습니다
   // - reply 가 비었거나 너무 길면 답 전체를 버립니다 (화면은 규칙으로 답함)
   // - 동작은 정해진 종류만, 장소 id 는 요청의 places 에 있는 것만, 값은 허용 목록 안에서만 받습니다
   const MAX_REPLY = { ko: 300, en: 600 };
@@ -96,7 +97,15 @@
     for (const a of Array.isArray(data.actions) ? data.actions : []) {
       if (!a || typeof a.type !== "string") continue;
       const v = a.value == null ? "" : String(a.value);
-      if (a.type === "show") {
+      const opt = req.options || null;   // 조건 모으기(screen: setup)일 때만 있음
+      if (a.type === "origin" || a.type === "weather" || a.type === "companion") {
+        const ok = opt && (a.type === "origin" ? opt.origins.some(o => o.id === v)
+          : a.type === "weather" ? opt.weathers.some(w => w.key === v) : (v === "" || opt.companions.some(c => c.key === v)));
+        if (ok) actions.push({ type: a.type, value: v });
+      } else if (a.type === "suggest") {
+        const ids = opt ? (Array.isArray(a.ids) ? a.ids : []).filter(id => opt.origins.some(o => o.id === id)).slice(0, 6) : [];
+        if (ids.length) actions.push({ type: "suggest", ids });
+      } else if (a.type === "show") {
         const ids = (Array.isArray(a.ids) ? a.ids : [a.id]).filter(id => known.has(id));
         if (ids.length) actions.push({ type: "show", ids });
       } else if (a.type === "add" || a.type === "remove") {

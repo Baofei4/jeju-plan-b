@@ -73,7 +73,7 @@ const CHAT_SCHEMA = {
       items: {
         type: "object",
         properties: {
-          type: { type: "string", enum: ["show", "add", "remove", "mode", "start", "hours", "plan"] },
+          type: { type: "string", enum: ["show", "add", "remove", "mode", "start", "hours", "plan", "origin", "weather", "companion", "suggest"] },
           id: { type: "string" }, value: { type: "string" },
           ids: { type: "array", items: { type: "string" } }
         },
@@ -87,7 +87,7 @@ const CHAT_SCHEMA = {
 };
 // 일마다 받을 장소 수와 답의 형식
 const TASKS = {
-  chat: { min: 1, max: 8, schema: CHAT_SCHEMA, ok: d => typeof d.reply === "string", pick: d => ({ reply: d.reply, actions: d.actions }) },
+  chat: { min: 0, max: 8, schema: CHAT_SCHEMA, ok: d => typeof d.reply === "string", pick: d => ({ reply: d.reply, actions: d.actions }) },
   recommend_reasons: { min: 1, max: 8, schema: REASONS_SCHEMA, ok: d => Array.isArray(d.reasons), pick: d => ({ reasons: d.reasons }) },
   half_day_plan: { min: 2, max: 4, schema: PLAN_SCHEMA, ok: d => Array.isArray(d.stops), pick: d => ({ summary: d.summary, stops: d.stops }) }
 };
@@ -98,7 +98,10 @@ const client = new Anthropic(); // ANTHROPIC_API_KEY 환경 변수를 읽습니�
 function checkRequest(r) {
   const task = r && TASKS[r.task];
   if (!task || !["ko", "en"].includes(r.lang)) return false;
-  if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
+  // 대화의 조건 모으기(screen: setup)는 아직 조건이 없어서 choice 대신 options 를 받습니다
+  if (r.task === "chat" && r.screen === "setup") {
+    if (!r.options || !Array.isArray(r.options.origins) || r.options.origins.length > 80) return false;
+  } else if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
   if (!Array.isArray(r.places) || r.places.length < task.min || r.places.length > task.max) return false;
   if (r.task === "half_day_plan" && (!r.window || !r.travel || !r.draft)) return false;
   // 대화: 질문은 한 줄 300자까지, 앞선 대화는 6개까지만 받습니다 (비용과 남용을 막기 위해)
