@@ -1,12 +1,12 @@
 // 제주 플랜B AI 연결 (화면 쪽)
 // - 설정은 config.js(window.PLANB_AI_CONFIG) 한 곳에서 읽습니다.
 // - 화면(mobile.html)이 만든 요청을 중계 서버로 보내고, 받은 답을 검사해 돌려줍니다.
-// - 자리 두 곳: 추천 이유(reasons, 결과 카드)와 반나절 일정(plan, 일정 화면). 요청의 task 로 구분합니다.
+// - 자리 세 곳: 추천 이유(reasons, 결과 카드), 반나절 일정(plan, 일정 화면), 대화창(chat). 요청의 task 로 구분합니다.
 // - 연결 안 함, 시간 초과, 오류, 형식이 틀린 답이면 null 을 돌려주고, 화면은 기본 문장을 그대로 둡니다.
 // - API 키는 다루지 않습니다. 키는 중계 서버에만 있습니다.
 (() => {
   const DEFAULTS = {
-    enabled: false, endpoint: "", timeoutMs: 8000, features: { reasons: true, plan: true },
+    enabled: false, endpoint: "", timeoutMs: 8000, features: { reasons: true, plan: true, chat: true },
     model: "claude-opus-5-5", effort: "low", maxTokens: 16000, promptVersion: "", debug: false
   };
   // 한 장소 문장의 최대 길이 (프롬프트는 한국어 45자·영어 90자를 요구하고, 여기서는 넉넉히 받습니다)
@@ -81,11 +81,49 @@
     return { summary: summary.length <= (MAX_SUM[req.lang] || MAX_SUM.ko) ? summary : "", stops };
   }
 
+  // 대화 답 검사: {"reply","actions":[{"type","id","value","ids"}]}
+  // - 조건 모으기(setup)에서는 origin·weather·companion·suggest 동작을, 요청의 options 에 있는 값만 받습니다
+  // - reply 가 비었거나 너무 길면 답 전체를 버립니다 (화면은 규칙으로 답함)
+  // - 동작은 정해진 종류만, 장소 id 는 요청의 places 에 있는 것만, 값은 허용 목록 안에서만 받습니다
+  const MAX_REPLY = { ko: 300, en: 600 };
+  const ACT_VALUES = { mode: ["car", "bus"], start: ["now", "10", "14"], hours: ["3", "4", "5"] };
+  function validateChat(req, data) {
+    data = unwrap(data, "actions");
+    if (!data) return null;
+    const reply = clean(data.reply);
+    if (!reply || reply.length > (MAX_REPLY[req.lang] || MAX_REPLY.ko)) return null;
+    const known = new Set(req.places.map(p => p.id));
+    const actions = [];
+    for (const a of Array.isArray(data.actions) ? data.actions : []) {
+      if (!a || typeof a.type !== "string") continue;
+      const v = a.value == null ? "" : String(a.value);
+      const opt = req.options || null;   // 조건 모으기(screen: setup)일 때만 있음
+      if (a.type === "origin" || a.type === "weather" || a.type === "companion") {
+        const ok = opt && (a.type === "origin" ? opt.origins.some(o => o.id === v)
+          : a.type === "weather" ? opt.weathers.some(w => w.key === v) : (v === "" || opt.companions.some(c => c.key === v)));
+        if (ok) actions.push({ type: a.type, value: v });
+      } else if (a.type === "suggest") {
+        const ids = opt ? (Array.isArray(a.ids) ? a.ids : []).filter(id => opt.origins.some(o => o.id === id)).slice(0, 6) : [];
+        if (ids.length) actions.push({ type: "suggest", ids });
+      } else if (a.type === "show") {
+        const ids = (Array.isArray(a.ids) ? a.ids : [a.id]).filter(id => known.has(id));
+        if (ids.length) actions.push({ type: "show", ids });
+      } else if (a.type === "add" || a.type === "remove") {
+        if (known.has(a.id)) actions.push({ type: a.type, id: a.id });
+      } else if (ACT_VALUES[a.type]) {
+        if (ACT_VALUES[a.type].includes(v)) actions.push({ type: a.type, value: v });
+      } else if (a.type === "plan") actions.push({ type: "plan" });
+      if (actions.length >= 4) break;
+    }
+    return { reply, actions };
+  }
+
   // 중계 서버에 묻기. 검사를 통과한 답이면 그 값을, 아니면 null
+  // 대화(chat)는 질문마다 달라서 기억해 두지 않습니다
   async function ask(feature, req, check) {
     if (!isOn(feature)) { log(feature, "연결 안 함: 기본 화면을 보여 줍니다"); return null; }
-    const key = keyOf(req);
-    if (cache.has(key)) return cache.get(key);
+    const key = feature === "chat" ? null : keyOf(req);
+    if (key && cache.has(key)) return cache.get(key);
     const c = cfg();
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), c.timeoutMs);
@@ -101,7 +139,7 @@
       log("답", data);
       const ok = check(req, data);
       if (!ok) throw new Error("답의 형식이 맞지 않음");
-      cache.set(key, ok);
+      if (key) cache.set(key, ok);
       return ok;
     } catch (e) {
       log(feature, "AI를 쓰지 못해 기본 화면을 보여 줍니다:", e.name === "AbortError" ? "시간 초과" : e.message);
@@ -116,5 +154,8 @@
   // 반나절 일정: 성공하면 { summary, stops }, 아니면 null
   const plan = req => ask("plan", req, validatePlan);
 
-  window.PlanBAI = { isOn, reasons, plan, validate, validatePlan, config: cfg };
+  // 대화창: 성공하면 { reply, actions }, 아니면 null
+  const chat = req => ask("chat", req, validateChat);
+
+  window.PlanBAI = { isOn, reasons, plan, chat, validate, validatePlan, validateChat, config: cfg };
 })();

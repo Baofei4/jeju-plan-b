@@ -5,6 +5,7 @@
 //   요청의 task 에 맞는 형식의 답을 돌려줍니다. API 키는 이 서버의 환경 변수에만 둡니다.
 //   - recommend_reasons (결과 카드 추천 이유): {"reasons":[{"id","text"}]}
 //   - half_day_plan (반나절 일정): {"summary","stops":[{"id","stay","text"}]}
+//   - chat (대화창): {"reply","actions":[{"type","id","value","ids"}]}
 //
 // 쓰는 방법 (Vercel 기준)
 //   1. 이 파일을 Vercel 프로젝트의 api/reason.mjs 로 두고, prompts/system-prompt.md 도 함께 올립니다.
@@ -62,8 +63,31 @@ const PLAN_SCHEMA = {
   required: ["summary", "stops"],
   additionalProperties: false
 };
+// 대화창 답의 형식 (동작은 화면이 한 번 더 검사합니다)
+const CHAT_SCHEMA = {
+  type: "object",
+  properties: {
+    reply: { type: "string" },
+    actions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          type: { type: "string", enum: ["show", "add", "remove", "mode", "start", "hours", "plan", "origin", "weather", "companion", "suggest"] },
+          id: { type: "string" }, value: { type: "string" },
+          ids: { type: "array", items: { type: "string" } }
+        },
+        required: ["type", "id", "value", "ids"],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ["reply", "actions"],
+  additionalProperties: false
+};
 // 일마다 받을 장소 수와 답의 형식
 const TASKS = {
+  chat: { min: 0, max: 8, schema: CHAT_SCHEMA, ok: d => typeof d.reply === "string", pick: d => ({ reply: d.reply, actions: d.actions }) },
   recommend_reasons: { min: 1, max: 8, schema: REASONS_SCHEMA, ok: d => Array.isArray(d.reasons), pick: d => ({ reasons: d.reasons }) },
   half_day_plan: { min: 2, max: 4, schema: PLAN_SCHEMA, ok: d => Array.isArray(d.stops), pick: d => ({ summary: d.summary, stops: d.stops }) }
 };
@@ -74,9 +98,15 @@ const client = new Anthropic(); // ANTHROPIC_API_KEY 환경 변수를 읽습니�
 function checkRequest(r) {
   const task = r && TASKS[r.task];
   if (!task || !["ko", "en"].includes(r.lang)) return false;
-  if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
+  // 대화의 조건 모으기(screen: setup)는 아직 조건이 없어서 choice 대신 options 를 받습니다
+  if (r.task === "chat" && r.screen === "setup") {
+    if (!r.options || !Array.isArray(r.options.origins) || r.options.origins.length > 80) return false;
+  } else if (!r.choice || !r.choice.origin || !r.choice.weather) return false;
   if (!Array.isArray(r.places) || r.places.length < task.min || r.places.length > task.max) return false;
   if (r.task === "half_day_plan" && (!r.window || !r.travel || !r.draft)) return false;
+  // 대화: 질문은 한 줄 300자까지, 앞선 대화는 6개까지만 받습니다 (비용과 남용을 막기 위해)
+  if (r.task === "chat" && (typeof r.message !== "string" || !r.message.trim() || r.message.length > 300
+    || !Array.isArray(r.history) || r.history.length > 6)) return false;
   return r.places.every(p => p && typeof p.id === "string" && typeof p.name === "string");
 }
 
