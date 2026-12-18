@@ -24,7 +24,8 @@ window.PLANB_AI_CONFIG = {
   // AI가 맡을 자리 (켜면 AI 답을, 끄거나 실패하면 기본 화면을 보여 줌)
   features: {
     reasons: true,               // 결과 카드의 💬 추천 이유
-    plan: true                   // 반나절 일정 화면 (순서·머무는 시간·설명)
+    plan: true,                  // 반나절 일정 화면 (순서·머무는 시간·설명)
+    chat: true                   // 결과·일정 화면의 💬 대화창 (끄면 규칙으로 간단히 답함)
   },
 
   // 중계 서버에 함께 보내는 값. 서버가 허용 목록 안에서만 받아들입니다.
@@ -33,7 +34,7 @@ window.PLANB_AI_CONFIG = {
   maxTokens: 16000,             // 답 길이 상한 (생각하는 데 쓰는 토큰 포함)
 
   promptFile: "prompts/system-prompt.md",  // 고정 지시(시스템 프롬프트) 파일. 중계 서버가 읽습니다
-  promptVersion: "2026-12-18.5",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
+  promptVersion: "2026-12-18.6",           // 시스템 프롬프트를 고치면 이 값도 바꿔 주세요
 
   debug: false                  // true면 브라우저 콘솔에 요청·답·대신 보여 준 이유를 남깁니다
 };
