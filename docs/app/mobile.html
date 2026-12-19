@@ -1875,14 +1875,14 @@
     guestB: "로그인 없이 쓰기", guestS: "바로 시작해요. 기록은 남지 않아요.",
     loginB: "로그인하고 쓰기", loginS: "추천받은 기록을 '내 기록'에 저장해요.",
     checking: "연결을 확인하고 있어요",
-    noServer: "로그인은 내 컴퓨터 테스트 서버에서만 쓸 수 있어요. 지금은 로그인 없이 써 주세요.",
+    noServer: "이 주소에서는 로그인을 쓸 수 없어요. jeju-plan-b.vercel.app 에서 쓰거나, 지금은 로그인 없이 써 주세요.",
     loginH: "로그인", signupH: "가입하기", idLabel: "아이디", idHint: "영문 소문자·숫자·_ 4–20자", pwLabel: "비밀번호", pwHint: "8자 이상",
     loginGo: "로그인", signupGo: "가입하고 시작하기", toSignup: "처음이세요? 가입하기", toLogin: "이미 가입하셨어요? 로그인", authBack: "← 처음 화면으로",
     errId: "아이디는 영문 소문자·숫자·_로 4–20자예요.", errPw: "비밀번호는 8자 이상, 64자 이하예요.",
     errTaken: "이미 쓰고 있는 아이디예요. 다른 아이디를 골라 주세요.", errWrong: "아이디 또는 비밀번호가 맞지 않아요.",
     errLocked: "여러 번 틀려서 1분 동안 로그인할 수 없어요. 잠시 뒤에 다시 해 주세요.", errServer: "서버에서 문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
     myRec: "📒 내 기록", loginBtn: "로그인", close: "닫기", recsH: "📒 내 기록", recsWho: u => `${u} 님의 추천 기록`, logout: "로그아웃",
-    loading: "불러오고 있어요", recErr: "기록을 불러오지 못했어요. 테스트 서버가 켜져 있는지 확인해 주세요.",
+    loading: "불러오고 있어요", recErr: "기록을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
     recEmpty: "아직 기록이 없어요. 추천을 받으면 여기에 쌓여요.", recGone: "이 기록은 이미 지워졌어요.", expired: "로그인이 끝났어요. 다시 로그인해 주세요.",
     recCount: n => `${n}곳 추천`, recPlan: n => `일정 ${n}곳`, recWhen: "언제", recFrom: "원래 가려던 곳", recCond: "조건",
     recPicks: "추천받은 곳", recPlanH: "짠 일정", recMin: m => `이동 ${m}분`,
@@ -1890,21 +1890,21 @@
     recBack: "목록으로", recReopen: "이 조건으로 다시 보기", recDel: "지우기",
     recDelQ: "이 기록을 지울까요? 지우면 되돌릴 수 없어요.", recDelYes: "지우기", recDelNo: "취소", recDeleted: "기록을 지웠어요.",
     recSaved: "📒 내 기록에 저장했어요", recSavedPlan: "📒 일정까지 내 기록에 저장했어요",
-    recFail: "기록을 저장하지 못했어요. 테스트 서버가 켜져 있는지 확인해 주세요."
+    recFail: "기록을 저장하지 못했어요. 잠시 뒤에 다시 해 주세요."
   });
   Object.assign(T.en, {
     gateH: "How would you like to start?", gateS: "Sign in to keep your recommendations and see them again later.",
     guestB: "Use without signing in", guestS: "Start right away. Nothing is saved.",
     loginB: "Sign in and use", loginS: "Your recommendations are saved to My history.",
     checking: "Checking the connection",
-    noServer: "Sign-in only works on the test server on your computer. Please continue without signing in.",
+    noServer: "Sign-in isn't available at this address. Use jeju-plan-b.vercel.app, or continue without signing in.",
     loginH: "Sign in", signupH: "Sign up", idLabel: "Username", idHint: "4–20 lowercase letters, numbers or _", pwLabel: "Password", pwHint: "At least 8 characters",
     loginGo: "Sign in", signupGo: "Sign up and start", toSignup: "New here? Sign up", toLogin: "Have an account? Sign in", authBack: "← Back",
     errId: "Usernames are 4–20 lowercase letters, numbers or _.", errPw: "Passwords are 8 to 64 characters.",
     errTaken: "That username is taken. Please pick another.", errWrong: "The username or password is wrong.",
     errLocked: "Too many tries. Please wait a minute and try again.", errServer: "Something went wrong on the server. Please try again soon.",
     myRec: "📒 My history", loginBtn: "Sign in", close: "Close", recsH: "📒 My history", recsWho: u => `Recommendations for ${u}`, logout: "Sign out",
-    loading: "Loading", recErr: "Couldn't load your history. Check that the test server is running.",
+    loading: "Loading", recErr: "Couldn't load your history. Please try again soon.",
     recEmpty: "Nothing here yet. Your recommendations will show up here.", recGone: "This record was already deleted.", expired: "You've been signed out. Please sign in again.",
     recCount: n => `${n} places`, recPlan: n => `plan with ${n}`, recWhen: "When", recFrom: "Original plan", recCond: "Choices",
     recPicks: "Recommended places", recPlanH: "Your plan", recMin: m => `${m} min away`,
@@ -1912,7 +1912,7 @@
     recBack: "Back to list", recReopen: "See these results again", recDel: "Delete",
     recDelQ: "Delete this record? This can't be undone.", recDelYes: "Delete", recDelNo: "Cancel", recDeleted: "Record deleted.",
     recSaved: "📒 Saved to My history", recSavedPlan: "📒 Saved with your plan to My history",
-    recFail: "Couldn't save this. Check that the test server is running."
+    recFail: "Couldn't save this. Please try again soon."
   });
 
   const acct = { token: "", user: "", guest: false, signup: false, recs: new Map(), q: Promise.resolve() };
