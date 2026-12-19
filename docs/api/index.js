@@ -1,16 +1,18 @@
 // 제주 플랜B 가입·로그인·내 기록 서버 (Vercel 함수)
 //
 // 내 컴퓨터용 server/local-test/app-server.ps1 과 같은 API를 Vercel에서 제공합니다.
-//   GET  /api/health          저장소가 연결되어 있으면 { ok: true }
+//   GET  /api/health          저장소(Supabase 표)에 닿으면 { ok: true }
 //   POST /api/signup, /api/login, /api/logout     GET /api/me
 //   GET/POST /api/records     GET/PUT/DELETE /api/records/{id}
 // docs/vercel.json 이 /api/... 요청을 모두 이 파일로 보냅니다(?path=...).
 //
-// 저장소: Vercel에서 연결한 Upstash Redis. 주소와 토큰은 Vercel 환경 변수에만 있고, 이 파일에는 없습니다.
-//   user:{아이디}     가입자 (비밀번호는 PBKDF2-SHA256 해시와 salt만)
-//   sess:{토큰 해시}  로그인 상태 (12시간 뒤 자동으로 사라짐. 토큰 원본은 저장하지 않음)
-//   recs:{사용자 id}  그 사람의 추천 기록 (기록 id → 기록 JSON)
-//   fail:{아이디}     비밀번호 틀린 횟수 (5번 틀리면 1분 쉬기)
+// 저장소: Vercel에서 연결한 Supabase(Postgres). 표는 server/supabase-setup.sql 로 한 번 만듭니다.
+//   planb_users        가입자 (비밀번호는 PBKDF2-SHA256 해시와 salt만)
+//   planb_sessions     로그인 상태 (토큰 원본은 저장하지 않고 해시만, 12시간 뒤 만료)
+//   planb_records      추천 기록 (user_id 로 주인을 구분)
+//   planb_login_fails  비밀번호 틀린 횟수 (5번 틀리면 1분 쉬기)
+// 주소와 키(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)는 Vercel 환경 변수에만 있고, 이 파일에는 없습니다.
+// 이 키는 모든 표를 다룰 수 있으므로 서버(이 함수)에서만 쓰고, 화면 코드로 보내지 않습니다.
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
 const pbkdf2 = promisify(crypto.pbkdf2);
@@ -22,25 +24,27 @@ const MAX_BODY = 32768;
 const WEATHERS = ["비", "강풍", "안개", "폭염", "폭설", "황사", "태풍"];
 const COMPANIONS = ["", "혼자", "커플", "아이", "부모님", "단체"];
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const SB_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
+const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
 
-async function redis(...cmd) {
-  const r = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd)
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error("store " + r.status + " " + (j.error || ""));
-  return j.result;
+// Supabase 표 읽고 쓰기 (PostgREST)
+async function db(method, table, query = "", body, prefer) {
+  const headers = { apikey: SB_KEY, "Content-Type": "application/json" };
+  if (SB_KEY.startsWith("eyJ")) headers.Authorization = "Bearer " + SB_KEY;   // 예전 형식(JWT) 키일 때만
+  if (prefer) headers.Prefer = prefer;
+  const r = await fetch(`${SB_URL}/rest/v1/${table}${query ? "?" + query : ""}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  return { status: r.status, ok: r.ok, data };
 }
+async function must(p) { const r = await p; if (!r.ok) throw new Error("db " + r.status + " " + JSON.stringify(r.data).slice(0, 200)); return r.data; }
 
 const hex = n => crypto.randomBytes(n).toString("hex");
 const sha256 = s => crypto.createHash("sha256").update(s).digest("hex");
 const hashPw = async (pw, salt, iter) => pbkdf2(pw, salt, iter, 32, "sha256");
 const DUMMY_SALT = crypto.randomBytes(16);
-const nowIso = () => new Date(Date.now() + 9 * 3600e3).toISOString().replace(/\.\d+Z$/, "+09:00");   // 한국 시간
+const kst = d => new Date(new Date(d).getTime() + 9 * 3600e3).toISOString().replace(/\.\d+Z$/, "+09:00");   // 한국 시간
+const nowIso = () => kst(Date.now());
 
 // 기록 검사: 정해진 모양과 값만 받아요 (내 컴퓨터 서버와 같은 규칙)
 function cleanRecord(b) {
@@ -69,14 +73,15 @@ function cleanRecord(b) {
   }
   return { lang, mode, origin: { id: oid, name: oname }, weather, companion, picks, plan };
 }
+const fromRow = row => ({ id: row.id, createdAt: kst(row.created_at), updatedAt: kst(row.updated_at), ...row.data });
 const summary = r => ({ id: r.id, createdAt: r.createdAt, updatedAt: r.updatedAt, origin: r.origin, weather: r.weather, companion: r.companion,
   mode: r.mode, count: r.picks.length, planCount: r.plan ? r.plan.length : 0 });
 
-async function allRecords(uid) {
-  const flat = (await redis("HGETALL", "recs:" + uid)) || [];
-  const out = [];
-  for (let i = 1; i < flat.length; i += 2) { try { out.push(JSON.parse(flat[i])); } catch (e) {} }
-  return out.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));   // 최신순
+async function newSession(user) {
+  const tok = crypto.randomBytes(32).toString("base64url");
+  await must(db("POST", "planb_sessions", "", { token_hash: sha256(tok), user_id: user.id, expires_at: new Date(Date.now() + SESSION_SEC * 1000).toISOString() }, "return=minimal"));
+  await db("DELETE", "planb_sessions", "expires_at=lt." + encodeURIComponent(new Date().toISOString()));   // 끝난 로그인 정리
+  return tok;
 }
 
 module.exports = async (req, res) => {
@@ -86,8 +91,11 @@ module.exports = async (req, res) => {
   const path = "/" + String((req.query && req.query.path) || "").replace(/^\/+/, "");
   const method = req.method;
   try {
-    if (path === "/health" && method === "GET") return send(200, { ok: !!(REDIS_URL && REDIS_TOKEN) });
-    if (!REDIS_URL || !REDIS_TOKEN) return err(503, "no_store");
+    if (!SB_URL || !SB_KEY) return path === "/health" ? send(200, { ok: false, error: "no_store" }) : err(503, "no_store");
+    if (path === "/health" && method === "GET") {
+      const r = await db("GET", "planb_users", "select=id&limit=1");
+      return send(200, r.ok ? { ok: true } : { ok: false, error: "no_table" });   // 표를 아직 안 만들었으면 no_table
+    }
     if (method !== "GET" && method !== "DELETE" && !String(req.headers["content-type"] || "").startsWith("application/json")) return err(415, "json_only");
     let body = null;
     if (method === "POST" || method === "PUT") {
@@ -104,68 +112,81 @@ module.exports = async (req, res) => {
 
       if (path === "/signup") {
         const salt = crypto.randomBytes(16);
-        const user = { id: "u_" + hex(6), username: un, passwordHash: (await hashPw(pw, salt, ITER)).toString("base64"),
-          salt: salt.toString("base64"), iterations: ITER, createdAt: nowIso() };
-        const ok = await redis("SET", "user:" + un, JSON.stringify(user), "NX");   // 같은 아이디가 있으면 저장하지 않아요
-        if (ok !== "OK") return err(409, "taken");
+        const user = { id: "u_" + hex(6), username: un, password_hash: (await hashPw(pw, salt, ITER)).toString("base64"),
+          salt: salt.toString("base64"), iterations: ITER, created_at: new Date().toISOString() };
+        const r = await db("POST", "planb_users", "", user, "return=minimal");
+        if (r.status === 409) return err(409, "taken");   // 같은 아이디가 이미 있어요 (username 은 unique)
+        if (!r.ok) throw new Error("db " + r.status);
         return send(200, { ok: true, token: await newSession(user), username: un });
       }
 
-      if (Number((await redis("GET", "fail:" + un)) || 0) >= 5) return err(429, "locked");
-      const raw = await redis("GET", "user:" + un);
-      const user = raw ? JSON.parse(raw) : null;
+      const now = Date.now();
+      const f = (await must(db("GET", "planb_login_fails", "select=count,until&username=eq." + un)))[0];
+      const fresh = f && f.until && new Date(f.until).getTime() > now;
+      if (fresh && f.count >= 5) return err(429, "locked");
+      const user = (await must(db("GET", "planb_users", "select=id,username,password_hash,salt,iterations&username=eq." + un)))[0];
       let good = false;
       if (user) {
         const h = await hashPw(pw, Buffer.from(user.salt, "base64"), user.iterations);
-        const want = Buffer.from(user.passwordHash, "base64");
+        const want = Buffer.from(user.password_hash, "base64");
         good = h.length === want.length && crypto.timingSafeEqual(h, want);
       } else await hashPw(pw, DUMMY_SALT, ITER);   // 없는 아이디도 같은 시간이 걸리게
       if (!good) {
-        await redis("INCR", "fail:" + un); await redis("EXPIRE", "fail:" + un, 60);
+        await must(db("POST", "planb_login_fails", "on_conflict=username",
+          { username: un, count: (fresh ? f.count : 0) + 1, until: new Date(now + 60e3).toISOString() }, "resolution=merge-duplicates,return=minimal"));
         return err(401, "wrong");   // 아이디가 없는지 비밀번호가 틀렸는지는 알려 주지 않아요
       }
-      await redis("DEL", "fail:" + un);
+      if (f) await db("DELETE", "planb_login_fails", "username=eq." + un);
       return send(200, { ok: true, token: await newSession(user), username: un });
     }
 
     // ---------- 여기부터는 로그인해야 해요 ----------
     const auth = String(req.headers.authorization || "");
     const tok = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-    const sraw = tok ? await redis("GET", "sess:" + sha256(tok)) : null;
-    if (!sraw) return err(401, "login");
-    const sess = JSON.parse(sraw), uid = sess.uid;
+    if (!/^[A-Za-z0-9_-]{20,100}$/.test(tok)) return err(401, "login");
+    const th = sha256(tok);
+    const sess = (await must(db("GET", "planb_sessions", `select=user_id&token_hash=eq.${th}&expires_at=gt.${encodeURIComponent(new Date().toISOString())}`)))[0];
+    if (!sess) return err(401, "login");
+    const uid = sess.user_id, mine = `user_id=eq.${uid}`;
 
-    if (path === "/logout" && method === "POST") { await redis("DEL", "sess:" + sha256(tok)); return send(200, { ok: true }); }
-    if (path === "/me" && method === "GET") return send(200, { ok: true, username: sess.un });
+    if (path === "/logout" && method === "POST") { await must(db("DELETE", "planb_sessions", "token_hash=eq." + th)); return send(200, { ok: true }); }
+    if (path === "/me" && method === "GET") {
+      const u = (await must(db("GET", "planb_users", "select=username&id=eq." + uid)))[0];
+      return u ? send(200, { ok: true, username: u.username }) : err(401, "login");
+    }
 
     if (path === "/records") {
-      if (method === "GET") return send(200, { ok: true, records: (await allRecords(uid)).map(summary) });
+      if (method === "GET") {
+        const rows = await must(db("GET", "planb_records", `select=id,created_at,updated_at,data&${mine}&order=created_at.desc`));
+        return send(200, { ok: true, records: rows.map(fromRow).map(summary) });
+      }
       if (method === "POST") {
         const c = cleanRecord(body); if (!c) return err(400, "bad_record");
-        const now = nowIso(), r = { id: "r_" + hex(6), createdAt: now, updatedAt: now, ...c };
-        await redis("HSET", "recs:" + uid, r.id, JSON.stringify(r));
-        if (Number(await redis("HLEN", "recs:" + uid)) > MAX_RECORDS) {
-          const old = (await allRecords(uid)).slice(MAX_RECORDS).map(x => x.id);
-          if (old.length) await redis("HDEL", "recs:" + uid, ...old);
-        }
-        return send(200, { ok: true, id: r.id });
+        const now = new Date().toISOString(), id = "r_" + hex(6);
+        await must(db("POST", "planb_records", "", { id, user_id: uid, created_at: now, updated_at: now, data: c }, "return=minimal"));
+        const old = await must(db("GET", "planb_records", `select=id&${mine}&order=created_at.desc&offset=${MAX_RECORDS}`));
+        if (old.length) await must(db("DELETE", "planb_records", `${mine}&id=in.(${old.map(x => x.id).join(",")})`));
+        return send(200, { ok: true, id });
       }
       return err(405, "method");
     }
 
     const m = path.match(/^\/records\/(r_[0-9a-f]{12})$/);
     if (m) {
-      const raw = await redis("HGET", "recs:" + uid, m[1]);
-      if (!raw) return err(404, "not_found");   // 다른 사람의 기록도 자기 목록(recs:{내 id})에 없으니 '없음'
-      const r = JSON.parse(raw);
-      if (method === "GET") return send(200, { ok: true, record: r });
+      const one = `${mine}&id=eq.${m[1]}`;   // 늘 "내 것" 조건을 함께 걸어서, 다른 사람의 기록은 '없음'이 돼요
+      if (method === "GET") {
+        const row = (await must(db("GET", "planb_records", "select=id,created_at,updated_at,data&" + one)))[0];
+        return row ? send(200, { ok: true, record: fromRow(row) }) : err(404, "not_found");
+      }
       if (method === "PUT") {
         const c = cleanRecord(body); if (!c) return err(400, "bad_record");
-        const n = { id: r.id, createdAt: r.createdAt, updatedAt: nowIso(), ...c };
-        await redis("HSET", "recs:" + uid, r.id, JSON.stringify(n));
-        return send(200, { ok: true, id: r.id });
+        const rows = await must(db("PATCH", "planb_records", one, { data: c, updated_at: new Date().toISOString() }, "return=representation"));
+        return rows.length ? send(200, { ok: true, id: m[1] }) : err(404, "not_found");
       }
-      if (method === "DELETE") { await redis("HDEL", "recs:" + uid, r.id); return send(200, { ok: true }); }
+      if (method === "DELETE") {
+        const rows = await must(db("DELETE", "planb_records", one, undefined, "return=representation"));
+        return rows.length ? send(200, { ok: true }) : err(404, "not_found");
+      }
       return err(405, "method");
     }
     return err(404, "no_api");
@@ -174,9 +195,3 @@ module.exports = async (req, res) => {
     return err(500, "server");
   }
 };
-
-async function newSession(user) {
-  const tok = crypto.randomBytes(32).toString("base64url");
-  await redis("SET", "sess:" + sha256(tok), JSON.stringify({ uid: user.id, un: user.username }), "EX", SESSION_SEC);
-  return tok;
-}
