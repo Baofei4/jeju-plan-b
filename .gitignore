@@ -27,3 +27,7 @@ server/local-test/queue/
 
 # 내 컴퓨터 테스트 서버의 가입자·기록 파일 (비밀번호 해시와 사용 기록이 들어 있어요)
 server/local-test/data/
+
+# AI 콘텐츠 스튜디오에서 내려받은 원본 (정리본은 docs/media/promo)
+/*.zip
+/ai-studio_*.png

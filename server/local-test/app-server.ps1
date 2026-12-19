@@ -231,7 +231,7 @@ function Invoke-Api($ctx, [string]$path, [string]$method) {
 
 # ---------- 서버 ----------
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.css' = 'text/css; charset=utf-8';
-  '.md' = 'text/plain; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.svg' = 'image/svg+xml' }
+  '.md' = 'text/plain; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.svg' = 'image/svg+xml'; '.mp4' = 'video/mp4'; '.mp3' = 'audio/mpeg' }
 $l = New-Object Net.HttpListener; $l.Prefixes.Add("http://127.0.0.1:$Port/"); $l.Start()
 Write-Host "테스트 서버 시작: http://127.0.0.1:$Port/app/mobile.html  (가입자 $($users.Count)명, 기록 $($records.Count)건)"
 while ($l.IsListening) {
@@ -247,9 +247,26 @@ while ($l.IsListening) {
     if ($rel -eq '' -or $rel.EndsWith('/')) { $rel += 'index.html' }
     $f = [IO.Path]::GetFullPath((Join-Path $root $rel))
     if (-not $f.StartsWith($root) -or -not (Test-Path $f -PathType Leaf)) { $c.Response.StatusCode = 404; $c.Response.Close(); continue }
-    $b = [IO.File]::ReadAllBytes($f); $ext = [IO.Path]::GetExtension($f).ToLower()
+    $ext = [IO.Path]::GetExtension($f).ToLower()
     $c.Response.ContentType = $(if ($types[$ext]) { $types[$ext] } else { 'application/octet-stream' })
     $c.Response.Headers['Cache-Control'] = 'no-store'
+    if ($ext -eq '.mp4' -or $ext -eq '.mp3') {
+      # 영상·소리는 1MB씩 잘라 보냄: 브라우저가 조금씩 받아 가도 서버가 멈추지 않게
+      $fs = [IO.File]::OpenRead($f); $len = $fs.Length; $start = 0
+      $m = [regex]::Match([string]$c.Request.Headers['Range'], 'bytes=(\d+)-(\d*)')
+      if ($m.Success) { $start = [long]$m.Groups[1].Value }
+      $end = [Math]::Min($len - 1, $start + 1048575)
+      if ($m.Success -and $m.Groups[2].Value) { $end = [Math]::Min($end, [long]$m.Groups[2].Value) }
+      $n = [int]($end - $start + 1); $b = New-Object byte[] $n
+      $fs.Position = $start; [void]$fs.Read($b, 0, $n); $fs.Close()
+      $c.Response.StatusCode = 206
+      $c.Response.Headers['Accept-Ranges'] = 'bytes'
+      $c.Response.Headers['Content-Range'] = "bytes $start-$end/$len"
+      $c.Response.ContentLength64 = $n
+      $c.Response.OutputStream.Write($b, 0, $n); $c.Response.Close()
+      continue
+    }
+    $b = [IO.File]::ReadAllBytes($f)
     $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close()
   } catch { try { $c.Response.Close() } catch {} }
 }

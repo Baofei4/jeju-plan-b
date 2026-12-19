@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B 홍보 영상</title>
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#0f1530; color:#fff; font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:12px; }
+  .frame { position:relative; width:min(100%, calc((100vh - 110px) * 16 / 9)); aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  .frame img, .frame video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .frame video { opacity:0; transition:opacity .35s; }
+  .frame video.on { opacity:1; }
+  .cap { position:absolute; left:50%; bottom:4.5%; transform:translateX(-50%); max-width:88%; padding:.45em .9em; border-radius:12px;
+    background:rgba(10,14,35,.62); font-size:clamp(12px, 2.3vw, 28px); font-weight:800; line-height:1.4; text-align:center; letter-spacing:-.3px;
+    opacity:0; transition:opacity .3s; word-break:keep-all; }
+  .cap.on { opacity:1; }
+  .cover, .end { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6em; text-align:center;
+    background:linear-gradient(180deg, rgba(15,21,48,.15), rgba(15,21,48,.7)); }
+  .end { background:linear-gradient(160deg, #ff9417, #ffb84a 55%, #ffd88a); color:#3b1d00; opacity:0; visibility:hidden; transition:opacity .6s; }
+  .end.on { opacity:1; visibility:visible; }
+  .end img { position:static; width:clamp(56px, 11vw, 120px); height:auto; }
+  .end h1 { margin:0; font-size:clamp(26px, 5.4vw, 64px); letter-spacing:-1.5px; }
+  .end p { margin:0; font-size:clamp(14px, 2.4vw, 26px); font-weight:800; }
+  .end a { color:#3b1d00; font-size:clamp(12px, 1.8vw, 20px); font-weight:800; }
+  .play { width:clamp(64px, 11vw, 112px); height:clamp(64px, 11vw, 112px); border-radius:50%; border:0; cursor:pointer;
+    background:#ff9417; color:#fff; font-size:clamp(26px, 4.6vw, 46px); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+  .play:hover { background:#ff7a00; }
+  .cover h1 { margin:0; font-size:clamp(22px, 4.6vw, 54px); letter-spacing:-1px; text-shadow:0 2px 12px rgba(0,0,0,.5); }
+  .cover p { margin:0; font-size:clamp(12px, 2vw, 22px); font-weight:700; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center; font-size:14px; color:#c9cde0; }
+  .bar button { background:#1f2850; color:#fff; border:1px solid #39437a; border-radius:999px; padding:9px 16px; font-size:14px; font-weight:700; cursor:pointer; min-height:44px; }
+  .bar button:hover { background:#2b3670; }
+  .dots { display:flex; gap:6px; }
+  .dots i { width:26px; height:6px; border-radius:3px; background:#39437a; }
+  .dots i.on { background:#ff9417; }
+  .note { font-size:12.5px; color:#9aa1bf; text-align:center; }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <img id="poster" src="media/promo/s1.jpg" alt="협재 바다를 바라보는 가족">
+  <video id="v0" muted playsinline preload="auto"></video>
+  <video id="v1" muted playsinline preload="auto"></video>
+  <div class="cap" id="cap"></div>
+  <div class="cover" id="cover">
+    <h1>제주 플랜B</h1>
+    <p>날씨 때문에 틀어진 하루, 40초 홍보 영상</p>
+    <button class="play" id="play" aria-label="홍보 영상 재생">▶</button>
+  </div>
+  <div class="end" id="end">
+    <img src="favicon.svg" alt="">
+    <h1>제주 플랜B</h1>
+    <p>날씨는 바뀌어도, 분위기는 그대로</p>
+    <a href="app/mobile.html" target="_top">jeju-plan-b.vercel.app 에서 써 보기 →</a>
+  </div>
+</div>
+<div class="bar">
+  <button id="again" type="button">↺ 처음부터</button>
+  <button id="mute" type="button">🔊 소리 켜짐</button>
+  <div class="dots" id="dots"></div>
+</div>
+<p class="note">그림·영상·내레이션·배경음악은 AI 콘텐츠 스튜디오에서 AI로 만들었어요 (그림 GPT Image, 영상 Wan, 목소리 ElevenLabs, 음악 Lyria).</p>
+
+<audio id="bgm" src="media/promo/bgm.mp3" preload="auto"></audio>
+<audio id="nar" preload="auto"></audio>
+
+<script>
+(() => {
+  const SCENES = [
+    { v: "s1.mp4", n: "n1.mp3", t: "제주 여행 둘째 날. 오늘은 협재 바다에 가기로 했어요." },
+    { v: "s2.mp4", n: "n2.mp3", t: "그런데 갑자기 비가 쏟아집니다. 오늘 계획, 이대로 끝일까요?" },
+    { v: "s3.mp4", n: "n3.mp3", t: "이럴 땐 제주 플랜B. 원래 가려던 곳과 지금 날씨만 고르면," },
+    { v: "s4.mp4", n: "n4.mp3", t: "분위기가 비슷한 곳을 가까운 순서로, 이유와 함께 찾아 드려요." },
+    { v: "s5.mp4", n: "n5.mp3", t: "아이와 함께라면 아이에게 맞는 곳으로. 반나절 일정과 지도까지 한 번에." },
+    { v: "s6.mp4", n: "n6.mp3", t: "날씨는 바뀌어도, 분위기는 그대로. 제주 플랜B." },
+  ];
+  const DIR = "media/promo/";
+  const BGM_VOL = 0.22, BGM_DUCK = 0.12;
+  const $ = id => document.getElementById(id);
+  const vids = [$("v0"), $("v1")], bgm = $("bgm"), nar = $("nar"), cap = $("cap");
+  const dots = $("dots");
+  SCENES.forEach(() => dots.appendChild(document.createElement("i")));
+  let k = -1, cur = 0, run = 0, muted = false;
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function fade(el, to, ms) {
+    const from = el.volume, t0 = performance.now();
+    return new Promise(res => {
+      (function step(t) {
+        const p = Math.min((t - t0) / ms, 1);
+        el.volume = from + (to - from) * p;
+        p < 1 ? requestAnimationFrame(step) : res();
+      })(t0);
+    });
+  }
+  function load(el, i) { el.src = DIR + SCENES[i].v; el.load(); }
+  function setDots() { [...dots.children].forEach((d, i) => d.classList.toggle("on", i <= k)); }
+
+  async function scene(i, id) {
+    k = i; setDots();
+    const v = vids[cur], other = vids[1 - cur];
+    v.currentTime = 0;
+    try { await v.play(); } catch (e) {}
+    v.classList.add("on"); other.classList.remove("on");
+    if (i + 1 < SCENES.length) load(other, i + 1);
+    cap.textContent = SCENES[i].t; cap.classList.add("on");
+    await wait(400); if (id !== run) return;
+    nar.src = DIR + SCENES[i].n; nar.muted = muted;
+    fade(bgm, BGM_DUCK, 300);
+    try { await nar.play(); } catch (e) {}
+    await new Promise(r => { nar.onended = r; setTimeout(r, 9000); });
+    if (id !== run) return;
+    fade(bgm, BGM_VOL, 400);
+    const left = (v.duration || 7) - v.currentTime - 0.25;
+    if (left > 0) await wait(Math.min(left, 3) * 1000);
+    if (id !== run) return;
+    cap.classList.remove("on");
+    cur = 1 - cur;
+  }
+
+  async function start() {
+    const id = ++run;
+    $("cover").style.display = "none"; $("end").classList.remove("on");
+    $("poster").style.opacity = 0;
+    cur = 0; load(vids[0], 0);
+    bgm.currentTime = 0; bgm.volume = 0; bgm.muted = muted;
+    try { await bgm.play(); } catch (e) {}
+    fade(bgm, BGM_VOL, 1200);
+    for (let i = 0; i < SCENES.length; i++) { await scene(i, id); if (id !== run) return; }
+    $("end").classList.add("on");
+    await wait(3500); if (id !== run) return;
+    await fade(bgm, 0, 2500); bgm.pause();
+  }
+
+  $("play").onclick = start;
+  $("again").onclick = () => { nar.pause(); start(); };
+  $("mute").onclick = () => {
+    muted = !muted; bgm.muted = nar.muted = muted;
+    $("mute").textContent = muted ? "🔇 소리 꺼짐" : "🔊 소리 켜짐";
+  };
+})();
+</script>
+</body>
+</html>
