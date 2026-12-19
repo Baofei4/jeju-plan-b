@@ -1973,7 +1973,7 @@
     Object.assign(acct, { token: tok, user, guest: false }); acct.recs.clear();
     ss.set("planb-token", tok); ss.set("planb-guest", "");
     syncAcct();
-    if (state.step >= 4) saveRecord();
+    // 로그인 전에 보던 결과는 저장하지 않아요 (로그인 없이 쓴 기록은 남기지 않기). 로그인한 뒤 새로 본 결과부터 저장해요.
   }
   function signedOut(expired) {
     Object.assign(acct, { token: "", user: "" }); acct.recs.clear();
