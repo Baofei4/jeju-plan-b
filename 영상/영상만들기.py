@@ -9,9 +9,10 @@ import asyncio, base64, json, os, subprocess, sys, tempfile, time, urllib.parse
 import aiohttp
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, "제주플랜B_발표.mp4" if not os.environ.get("PLANB_TEST_SECONDS") else "_시험녹화.mp4")
+OUT = os.path.join(ROOT, os.environ.get("PLANB_OUT", "제주플랜B_발표.mp4") if not os.environ.get("PLANB_TEST_SECONDS") else "_시험녹화.mp4")
 SERVER = os.environ.get("PLANB_SERVER", "http://127.0.0.1:8770")
-PAGE = SERVER + "/" + urllib.parse.quote("발표_2분20초.html") + "?record#1"
+# 시연 영상: PLANB_SERVER=http://127.0.0.1:8767 PLANB_PAGE=시연영상.html PLANB_OUT=제주플랜B_시연.mp4
+PAGE = SERVER + "/" + urllib.parse.quote(os.environ.get("PLANB_PAGE", "발표_2분20초.html")) + "?record#1"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PORT = 9333
 W, H = 1920, 1080
@@ -33,6 +34,7 @@ RECORD_JS = r"""
   const types = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus"];
   const mime = types.find(t => MediaRecorder.isTypeSupported(t));
   const rec = new MediaRecorder(ms, { mimeType: mime, videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 });
+  window.__mediaRec = rec;   // 시연 무대가 AI 답을 기다리는 동안 녹화를 잠깐 멈출 수 있게
   const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   window.__rec = { mime, done: false, error: null, startedAt: performance.now() };
   rec.onstop = () => { window.__rec.blob = new Blob(chunks, { type: mime }); window.__rec.done = true;

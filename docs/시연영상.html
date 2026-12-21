@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 플랜B · 시연 영상</title>
+<!--
+  시연 영상 녹화용 무대 (1920×1080)
+  - 왼쪽 폰 안에 실제 앱(app/mobile.html)을 띄우고, 시연 대본 음성(05~08)에 맞춰 화면을 자동으로 눌러요.
+  - 오른쪽에 단계 제목과 지금 읽는 문장(자막)이 나와요.
+  - 4단계(대화로 묻기)는 AI 답을 기다리는 동안 녹화를 잠깐 멈췄다가 답이 오면 이어 찍어요.
+  - 같은 주소(서버)에서 열어야 앱을 누를 수 있어요: 영상\시연영상만들기 안내 참고.
+-->
+<style>
+  :root { --bg:#fff8ee; --ink:#2b2b2b; --or:#f2862b; --sub:#6b6259; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#1f1c19; overflow:hidden; }
+  body { font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; color:var(--ink); }
+  .stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; background:var(--bg);
+           transform-origin:center; transform:translate(-50%,-50%); overflow:hidden; }
+
+  /* 폰 (앱 375×812 를 1.12배) */
+  .phone { position:absolute; left:300px; top:62px; width:448px; height:937px; border-radius:58px; background:#1d1d1f;
+           padding:14px; box-shadow:0 40px 80px -30px rgba(0,0,0,.55); }
+  .screen { position:relative; width:420px; height:909px; border-radius:44px; overflow:hidden; background:#fff; }
+  .screen iframe { position:absolute; left:0; top:0; width:375px; height:812px; border:0; transform:scale(1.12); transform-origin:0 0; }
+
+  /* 손가락과 눈여겨볼 곳 표시 (무대 좌표) */
+  .finger { position:absolute; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%;
+            background:rgba(242,134,43,.35); border:4px solid var(--or); opacity:0; z-index:10;
+            transition:left .55s cubic-bezier(.3,.7,.3,1), top .55s cubic-bezier(.3,.7,.3,1), opacity .25s; pointer-events:none; }
+  .finger.on { opacity:1; }
+  .finger.tap { animation:tap .35s ease-out; }
+  @keyframes tap { 0% { transform:scale(1); } 40% { transform:scale(.72); background:rgba(242,134,43,.7); } 100% { transform:scale(1); } }
+  .ripple { position:absolute; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; border:4px solid var(--or);
+            z-index:9; pointer-events:none; animation:ripple .6s ease-out forwards; }
+  @keyframes ripple { from { transform:scale(.6); opacity:.9; } to { transform:scale(2.2); opacity:0; } }
+  .look { position:absolute; border:5px solid var(--or); border-radius:14px; z-index:8; pointer-events:none;
+          box-shadow:0 0 0 6px rgba(242,134,43,.18); animation:pop .4s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes pop { from { opacity:0; transform:scale(.85); } to { opacity:1; transform:none; } }
+
+  /* 오른쪽 글 */
+  .txt { position:absolute; left:860px; top:150px; width:960px; }
+  .kicker { font-size:36px; font-weight:800; color:var(--or); margin:0 0 14px; }
+  h2 { font-size:92px; line-height:1.15; margin:0 0 26px; font-weight:900; letter-spacing:-2px; }
+  .lead { font-size:44px; line-height:1.4; margin:0 0 48px; color:var(--sub); }
+  .steps { list-style:none; margin:0; padding:0; display:flex; gap:14px; }
+  .steps li { font-size:28px; font-weight:800; padding:10px 22px; border-radius:999px; background:#f1e7da; color:#a0958a; }
+  .steps li.on { background:var(--or); color:#fff; }
+  .steps li.done { background:#fde3cb; color:#c0682a; }
+  .cap { position:absolute; left:860px; top:780px; width:960px; min-height:150px; background:rgba(25,22,20,.85); color:#fff;
+         font-size:40px; font-weight:700; line-height:1.45; padding:26px 34px; border-radius:20px; opacity:0; transition:opacity .2s; }
+  .cap.show { opacity:1; }
+  .brand { position:absolute; right:60px; top:44px; font-size:30px; font-weight:900; color:var(--sub); }
+  .wait { position:absolute; left:860px; top:700px; font-size:28px; color:var(--sub); display:none; }
+
+  .hidden-ctl { position:absolute; left:-9999px; }
+  .ready { position:fixed; left:12px; top:12px; z-index:20; font:16px system-ui; background:#f2862b; color:#fff; border:0; border-radius:999px; padding:8px 16px; cursor:pointer; }
+  body.record .ready { display:none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="brand">🍊 제주 플랜B</div>
+  <div class="phone"><div class="screen" id="screen"><iframe id="app" title="제주 플랜B 앱"></iframe></div></div>
+  <div class="finger" id="finger"></div>
+  <div class="txt">
+    <p class="kicker" id="kicker">시연</p>
+    <h2 id="title">상황 고르기</h2>
+    <p class="lead" id="lead"></p>
+    <ul class="steps" id="steps"><li>상황 고르기</li><li>추천 결과</li><li>반나절 일정</li><li>대화로 묻기</li></ul>
+  </div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+</div>
+<button id="playBtn" class="ready" type="button">▶ 시연 재생</button>
+<script src="발표음성/timing.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STAGE_W = 1920, STAGE_H = 1080, SCALE = 1.12, PRE = 0.8, POST = 1.0;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  if (new URLSearchParams(location.search).has("record")) document.body.classList.add("record");
+
+  // 무대를 창 크기에 맞춰요 (녹화 때는 1920×1080 그대로)
+  function fit() { const s = Math.min(innerWidth / STAGE_W, innerHeight / STAGE_H); $("stage").style.transform = `translate(-50%,-50%) scale(${s})`; }
+  addEventListener("resize", fit); fit();
+
+  // 앱: 로그인 없이 쓰기로 바로 시작
+  sessionStorage.setItem("planb-guest", "1");
+  const frame = $("app");
+  const appReady = new Promise(r => frame.onload = () => setTimeout(r, 800));
+  frame.src = "app/mobile.html";
+  const W = () => frame.contentWindow, D = () => frame.contentDocument;
+  const find = (sel, text) => [...D().querySelectorAll(sel)].find(e => !text || e.textContent.includes(text));
+
+  // 앱 안 요소의 위치를 무대 좌표로
+  function stageRect(el) {
+    const r = el.getBoundingClientRect(), s = $("screen"), sx = s.offsetLeft + s.offsetParent.offsetLeft, sy = s.offsetTop + s.offsetParent.offsetTop;
+    return { x: sx + r.left * SCALE, y: sy + r.top * SCALE, w: r.width * SCALE, h: r.height * SCALE };
+  }
+  async function scrollTo(el, block = "center") {
+    const r = el.getBoundingClientRect(), vh = W().innerHeight;
+    const top = W().scrollY + r.top - (block === "start" ? 90 : (vh - r.height) / 2);
+    W().scrollTo({ top: Math.max(0, top), behavior: "smooth" }); await sleep(650);
+  }
+  async function scrollTop() { W().scrollTo({ top: 0, behavior: "smooth" }); await sleep(600); }
+  async function tap(el) {
+    if (!el) { console.warn("누를 곳을 찾지 못함"); return; }
+    const r = el.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > W().innerHeight - 20) { await scrollTo(el); }
+    const q = stageRect(el), f = $("finger");
+    f.style.left = (q.x + q.w / 2) + "px"; f.style.top = (q.y + q.h / 2) + "px"; f.classList.add("on");
+    await sleep(600);
+    f.classList.remove("tap"); void f.offsetWidth; f.classList.add("tap");
+    const rp = document.createElement("div"); rp.className = "ripple"; rp.style.left = f.style.left; rp.style.top = f.style.top;
+    $("stage").appendChild(rp); setTimeout(() => rp.remove(), 700);
+    await sleep(120); el.click(); await sleep(250);
+  }
+  let looks = [];
+  function look(el, pad = 6) {
+    if (!el) return;
+    const b = document.createElement("div"); b.className = "look"; $("stage").appendChild(b);
+    looks.push({ el, b, pad }); placeLooks();
+  }
+  function placeLooks() {
+    for (const { el, b, pad } of looks) {
+      const q = stageRect(el), s = $("screen"), top = s.offsetTop + s.offsetParent.offsetTop, bot = top + s.offsetHeight;
+      const y0 = Math.max(q.y - pad, top), y1 = Math.min(q.y + q.h + pad, bot);
+      Object.assign(b.style, { left: (q.x - pad) + "px", top: y0 + "px", width: (q.w + pad * 2) + "px", height: Math.max(0, y1 - y0) + "px", display: y1 - y0 > 10 ? "" : "none" });
+    }
+  }
+  function loopLooks() { if (looks.length) placeLooks(); requestAnimationFrame(loopLooks); }
+  requestAnimationFrame(loopLooks);
+  const clearLooks = () => { looks.forEach(l => l.b.remove()); looks = []; };
+  const hideFinger = () => $("finger").classList.remove("on");
+
+  // 음성 (한 개의 audio 를 장마다 바꿔 써요)
+  const audio = new Audio(); audio.preload = "auto";
+  const N = window.NARRATION || [];
+  let cur = null;
+  function timeOf(n, word) {
+    for (const [t0, t1, text] of n.cues) { const at = text.indexOf(word); if (at >= 0) return Math.max(t0, t0 + (t1 - t0) * at / text.length - 0.15); }
+    console.warn("대본에서 찾지 못한 말:", word); return 0;
+  }
+  const at = t => new Promise(r => { const iv = setInterval(() => { if (audio.currentTime >= t || audio.ended) { clearInterval(iv); r(); } }, 30); });
+  const word = w => at(timeOf(cur, w));
+  function capLoop() {
+    const t = audio.currentTime, cue = cur && !audio.paused ? cur.cues.find(([t0, t1]) => t >= t0 && t < t1 + 0.25) : null;
+    if (cue) { $("cap").textContent = cue[2]; $("cap").classList.add("show"); }
+    else if (!audio.paused || audio.ended) $("cap").classList.remove("show");
+    requestAnimationFrame(capLoop);
+  }
+  requestAnimationFrame(capLoop);
+  const rec = () => window.__mediaRec;   // 녹화기(영상만들기.py 가 넣어 줌). 없으면 그냥 재생만
+
+  const STEPS = [
+    { n: 4, title: "상황 고르기", lead: "협재 해변 → 비 → 아이 동반", run: async () => {
+        await at(0.3); await tap(find("button.pl", "협재 해변"));
+        await word("비가 온다고"); await tap(find("button.wt", "비가 오거나"));
+        await word("아이 동반을"); await tap(find("button.ct", "아이 동반"));
+        await word("대안 찾기"); await tap(D().getElementById("go")); hideFinger();
+      } },
+    { n: 5, title: "추천 결과", lead: "같은 분위기 · 아이 동반 · 두 곳 담기", run: async () => {
+        await sleep(300); const card = D().querySelector("#s4 .card");
+        await at(1.0); look(card.querySelector(".same"));
+        await word("아이 동반에 맞아요"); look(card.querySelector(".fit"));
+        await word("마음에 드는"); const adds = D().querySelectorAll("#s4 button.add");
+        await tap(adds[0]); clearLooks(); await tap(adds[3]); hideFinger();
+      } },
+    { n: 6, title: "반나절 일정", lead: "가장 짧은 순서 · 지도 · 시간표", run: async () => {
+        await at(0.2); await tap(D().getElementById("planGo")); hideFinger(); await sleep(700);
+        await word("반나절"); look(D().getElementById("psum"));
+        await word("지도로"); clearLooks(); await scrollTo(D().getElementById("planMap")); look(D().getElementById("planMap"), 4);
+        await word("10시에"); clearLooks(); await scrollTop(); await tap(find("#s5 button.chip", "오전 10시")); hideFinger();
+        await sleep(500); const tl = D().getElementById("timeline"); await scrollTo(tl, "start"); look(tl.querySelector("li") || tl, 4);
+      } },
+    { n: 7, title: "대화로 묻기", lead: "말로 물으면 결과 안에서 답해요", prep: async () => {
+        clearLooks(); await tap(D().getElementById("prev5")); hideFinger(); await scrollTop();
+      }, run: async () => {
+        await at(0.4); await tap(D().getElementById("chatFab"));
+        await word("아이랑 가기"); const log = D().getElementById("chatLog"), before = log.children.length;
+        await tap(find("#chatChips button", "아이랑 가기 좋은 곳은")); hideFinger();
+        // 질문 문장을 다 읽으면 AI 답이 올 때까지 음성과 녹화를 잠깐 멈춰요
+        await at(cur.cues[1][1]); audio.pause(); if (rec() && rec().state === "recording") rec().pause();
+        const t0 = performance.now();
+        while (performance.now() - t0 < 180000) {
+          if (log.children.length >= before + 2 && !log.querySelector(".msg.busy")) break;
+          await sleep(300);
+        }
+        if (/AI 답을 받지 못해|AI가 연결되어 있지 않아/.test(log.textContent)) {
+          window.__demoError = "AI 답이 오지 않아 규칙 답이 나왔어요"; console.error(window.__demoError);
+          if (rec()) rec().stop();
+        }
+        await sleep(700); W().scrollTo(0, 0);
+        if (rec() && rec().state === "paused") rec().resume();
+        await sleep(400); audio.play();
+      } },
+  ];
+
+  async function runStep(i) {
+    const s = STEPS[i]; cur = N[s.n];
+    $("kicker").textContent = `시연 ${i + 1} / 4`; $("title").textContent = s.title; $("lead").textContent = s.lead;
+    [...$("steps").children].forEach((li, k) => li.className = k < i ? "done" : k === i ? "on" : "");
+    clearLooks();
+    if (s.prep) await s.prep();
+    await sleep(PRE * 1000);
+    audio.src = cur.file; await audio.play();
+    const ended = new Promise(r => audio.addEventListener("ended", r, { once: true }));
+    await s.run(); await ended; $("cap").classList.remove("show");
+    await sleep(POST * 1000);
+  }
+  async function play() {
+    $("playBtn").disabled = true; await appReady; W().scrollTo(0, 0);
+    for (let i = 0; i < STEPS.length; i++) await runStep(i);
+    clearLooks(); hideFinger();
+    $("playBtn").textContent = "▶ 다시 재생"; $("playBtn").disabled = false;
+  }
+  $("playBtn").onclick = () => { if ($("playBtn").textContent.includes("다시")) location.reload(); else play(); };
+  window.PLANB = { player: { audio, play } };
+})();
+</script>
+</body>
+</html>
