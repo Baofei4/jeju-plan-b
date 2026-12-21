@@ -115,6 +115,7 @@
   .ctrl .bar { width:220px; height:6px; border-radius:3px; background:rgba(255,255,255,.2); overflow:hidden; }
   .ctrl .bar i { display:block; height:100%; width:0; background:var(--or); }
   .ctrl.done .time { color:#ffd8b0; }
+  body.record .ctrl, body.record .hint { display:none; }
 
   /* 처음 4초만 보이고 사라져요 (발표 화면에 남지 않게) */
   .hint { position:fixed; left:50%; bottom:10px; transform:translateX(-50%); color:#bbb; font:14px system-ui; opacity:0; animation:hint 4s ease-out; pointer-events:none; }
@@ -404,8 +405,11 @@
     function finish() { halt(total); $("ctrl").classList.add("done"); $("playBtn").textContent = "▶ 다시 재생"; }
     $("playBtn").onclick = play; $("stopBtn").onclick = stop;
     if (!N.length) { $("playBtn").disabled = true; $("playBtn").title = "발표음성/timing.js 가 없어요"; }
-    return { get on() { return on; }, stop, play };
+    return { get on() { return on; }, stop, play, audio };
   })();
+  // 영상 녹화용: 주소 끝에 ?record 를 붙이면 재생 버튼·안내를 숨겨요 (영상\영상만들기.py 가 씀)
+  window.PLANB = { player };
+  if (new URLSearchParams(location.search).has("record")) document.body.classList.add("record");
 </script>
 </body>
 </html>
