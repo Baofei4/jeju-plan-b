@@ -183,6 +183,9 @@
   .more { width:100%; min-height:52px; font:inherit; font-weight:900; font-size:15px; border:2px dashed var(--accent); background:#fff; color:var(--accent); border-radius:16px; cursor:pointer; margin:4px 0 14px; }
   .moresep { font-size:13px; font-weight:700; color:var(--sub); margin:14px 2px 8px; border-top:2px dashed var(--line); padding-top:12px; }
   .lack { font-size:14px; font-weight:600; color:#7a4b00; background:#fff6df; border-radius:14px; padding:11px 14px; margin:0 0 14px; }
+  .donenote { font-size:14px; font-weight:600; color:#24506b; background:#e9f5fc; border-radius:14px; padding:11px 14px; margin:0 0 14px; }
+  .donenote button { font:inherit; font-weight:800; color:var(--accent); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
+  .donenote[hidden] { display:none; }
   .lack[hidden] { display:none; }
   /* AI가 추천 이유를 쓰는 동안: 위에 안내 줄, 카드의 이유 칸은 흐리게 반짝임 */
   .aistat { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:700; color:#1565c0; background:#e8f2fd; border-radius:14px; padding:10px 14px; margin:0 0 14px; }
@@ -378,6 +381,7 @@
       <div class="summary" id="summary"></div>
       <div class="mode" id="mode" role="group"></div>
       <p class="lack" id="lack" role="status" hidden></p>
+      <p class="donenote" id="doneNote" role="status" hidden><span id="doneTxt"></span> <button type="button" id="doneReset"></button></p>
       <p class="safe" id="safe" role="note" hidden></p>
       <p class="aistat" id="aiStat" role="status" aria-live="polite" hidden></p>
       <p class="recstat" id="recStat" role="status" aria-live="polite" hidden></p>
@@ -397,6 +401,7 @@
       <div class="routes" id="routes" hidden></div>
       <ol class="timeline" id="timeline"></ol>
       <p class="lack" id="tight" role="status" hidden></p>
+      <button type="button" class="more" id="pmBtn" hidden></button>
       <div class="share" id="shareRow" hidden><button id="shareBtn" type="button">📤 일정 공유하기</button></div>
       <p class="share-msg" id="shareMsg" role="status" aria-live="polite"></p>
       <div class="btnrow"><button class="ghost" id="prev5">결과로 돌아가기</button><button class="ghost" id="restart5">처음부터 다시</button></div>
@@ -535,6 +540,7 @@
       fit: c => `${c}에 맞아요`, clear: "검색어 지우기",
       more: (n, left) => `다른장소보기 (${n}곳 더${left > n ? ", 남은 " + left + "곳" : ""})`, moreNote: "여기부터는 추천 순위 밖이에요. 분위기가 덜 닮았거나 조금 더 멀 수 있어요.",
       lackFit: (n, c, total) => n ? `가까운 곳에 ${c}에 맞는 곳이 적어요. ${total}곳 중 ${n}곳만 맞아요.` : `가까운 곳에 ${c}에 맞는 곳이 없어, 분위기와 거리로 골랐어요.`,
+      doneNote: n => `오전 일정에 넣은 ${n}곳은 빼고 오후에 갈 곳을 찾았어요.`, doneReset: "다시 보이기", pmBtn: "🌇 오후 일정도 짜기 (오전에 넣은 곳은 빼고)",
       lackMood: n => `가까운 곳에 ${josa(n, "과", "와")} 분위기가 같은 장소가 적어, 날씨를 피할 수 있는 가까운 곳을 함께 골랐어요.`,
       failMsg: "장소 정보를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.", retry: "다시 시도", finding: "위치를 찾는 중…",
       hereName: "지금 계신 곳", myLoc: "내 위치",
@@ -633,6 +639,7 @@
       fit: c => `Good for ${c}`, clear: "Clear search",
       more: (n, left) => `See other places (${n} more${left > n ? ", " + left + " left" : ""})`, moreNote: "From here on, they rank lower: less similar in mood or a bit farther.",
       lackFit: (n, c, total) => n ? `Few places nearby suit ${c}: only ${n} of ${total} do.` : `No places nearby suit ${c}, so these were picked by mood and distance.`,
+      doneNote: n => `Left out the ${n} places in your morning plan and found spots for the afternoon.`, doneReset: "Show them again", pmBtn: "🌇 Plan the afternoon too (skips morning places)",
       lackMood: n => `Few places nearby share the mood of ${n}, so we also picked close places that keep you out of the weather.`,
       failMsg: "Couldn't load place data. Check your connection and try again.", retry: "Try again", finding: "Finding your location…",
       hereName: "Your location", myLoc: "My location",
@@ -769,7 +776,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let savedMode = "car";
   try { savedMode = localStorage.getItem("planb-mode") === "bus" ? "bus" : "car"; } catch (e) {}
-  const state = { origin: "", weather: "", companion: "", step: 1, mode: savedMode, plan: [], win: { start: "now", hours: 4 }, more: 0, moreKey: "" };
+  const state = { origin: "", weather: "", companion: "", step: 1, mode: savedMode, plan: [], win: { start: "now", hours: 4 }, more: 0, moreKey: "", done: [] };
   const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
   const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
   const wxOf = k => WEATHERS.find(x => x.key === k);
@@ -796,12 +803,14 @@
     const o = originId === "here" ? state.here : D.origins.find(x => x.id === originId);
     const want = new Set(o.tags.flatMap(t => EXPAND[t] || [t]));
     const boost = (cmOf(companion) || { boost: [] }).boost;
-    const scored = D.places.filter(p => fitsWeather(p, weather)).map(p => {
+    // 오전 일정에 이미 넣은 곳(state.done)은 오후 추천에서 빼요
+    const scored = D.places.filter(p => fitsWeather(p, weather) && !state.done.includes(p.id)).map(p => {
       const min = minutes(o, p);
       const shared = p.tags.filter(t => want.has(t));
       const boosted = companion === "아이" && /맥주|양조|와인|술/.test(p.name + p.intro) ? [] : p.tags.filter(t => boost.includes(t));
       // 분위기가 겹칠수록 +, 동행에 맞을수록 +, 같은 권역이면 +, 멀수록 - (설문 1위 요구: 가까운 대안)
-      const score = shared.length * 2 + boosted.length * 1.5 + (p.region === o.region ? 1 : 0) - min / 6;
+      // 동행에 맞는 곳이 앞에 오도록 동행 점수를 분위기보다 크게 둬요
+      const score = shared.length * 2 + (boosted.length ? 3 + boosted.length : 0) + (p.region === o.region ? 1 : 0) - min / 6;
       return { p, min, shared, boosted, score };
     });
     // 태풍이면 30분 안을 먼저 찾아요 (멀리 이동하지 않게)
@@ -811,11 +820,13 @@
     if (pool.length < 3) pool = scored;
     const top = pool.sort((a, b) => b.score - a.score).slice(0, MAX_PICKS);
     // "다른장소보기": 날씨에 갈 수 있는 나머지 장소를 점수 순으로 8곳씩 더 보여 줘요 (조건이 바뀌면 처음부터)
-    const key = [originId, weather, companion].join("|");
+    const key = [originId, weather, companion, state.done.join(",")].join("|");
     if (state.moreKey !== key) { state.moreKey = key; state.more = 0; }
     const rest = scored.filter(s => !top.includes(s)).sort((a, b) => b.score - a.score);
-    const extra = rest.slice(0, state.more).sort((a, b) => a.min - b.min);
-    return { o, list: top.sort((a, b) => a.min - b.min).concat(extra), base: top.length, left: rest.length - extra.length };
+    // 동행을 골랐으면 동행에 맞는 곳을 먼저, 그 안에서는 가까운 순서로
+    const order = (a, b) => (companion ? (b.boosted.length > 0) - (a.boosted.length > 0) : 0) || a.min - b.min;
+    const extra = rest.slice(0, state.more).sort(order);
+    return { o, list: top.sort(order).concat(extra), base: top.length, left: rest.length - extra.length };
   }
   function reasonEn(o, s, weather, companion) {
     const w = wxT(weather).phrase;
@@ -999,6 +1010,9 @@
     const lackMsg = c && fitN < Math.min(3, list.length) ? t("lackFit", fitN, cLabel, list.length)
       : !o.isHere && moodN === 0 ? t("lackMood", nm(o)) : "";
     $("lack").textContent = lackMsg; $("lack").hidden = !lackMsg;
+    // 오후 일정을 찾는 중이면: 오전에 넣은 곳은 뺐다고 알려 줘요
+    $("doneNote").hidden = !state.done.length;
+    if (state.done.length) { $("doneTxt").textContent = t("doneNote", state.done.length); $("doneReset").textContent = t("doneReset"); }
     // 안전 안내: 태풍이면 외출 자제, 섬(배로 가는 곳)에 강풍·태풍이면 결항 확인
     const windy = state.weather === "강풍" || state.weather === "태풍";
     const safeMsg = [state.weather === "태풍" ? t("typhoonSafe") : "",
@@ -1338,6 +1352,9 @@
     const intro = Object.fromEntries(base.picks.map(s => [s.p.id, introOf(s.p)]));
     const rule = { summary: "", stops: base.draft.map(d => ({ ...d, text: intro[d.id] })) };
     renderTimeline(base, rule);
+    // 오전 일정이면 "오후 일정도 짜기" 버튼: 오전에 넣은 곳을 빼고 오후 2시부터 다시 찾아요
+    const morning = startOf() + state.win.hours * 60 <= 15 * 60;
+    $("pmBtn").hidden = !morning; $("pmBtn").textContent = t("pmBtn");
     const on = window.PlanBAI && PlanBAI.isOn("plan");
     $("planNote").innerHTML = esc(t("planNote")) + (on ? "<br>" + esc(t("planAiNote")) : "");
     fillAIPlan(base, rule, on);
@@ -1423,8 +1440,14 @@
   $("summary").addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.to); });
   $("prev").onclick = () => go(3); // 결과 바로 앞 단계(동행 고르기)로
   $("prev2").onclick = () => go(1); // 날씨 단계에서 장소 고르기로
+  $("pmBtn").onclick = () => {
+    state.done = [...new Set([...state.done, ...state.plan])];
+    state.plan = []; state.win.start = "14"; planDropped = 0; clearShare();
+    go(4);
+  };
+  $("doneReset").onclick = () => { state.done = []; renderResult(); };
   $("restart").onclick = () => {
-    Object.assign(state, { origin: "", weather: "", companion: "", plan: [] }); picked = false; planDropped = 0;
+    Object.assign(state, { origin: "", weather: "", companion: "", plan: [], done: [] }); picked = false; planDropped = 0;
     clearShare();
     chatHist = []; chatKey = ""; $("chatLog").innerHTML = "";
     $("q").value = ""; renderPlaces();
