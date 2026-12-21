@@ -150,7 +150,7 @@
   .gate-art { display:block; width:104px; height:104px; margin:0 auto 12px; border-radius:50%; object-fit:cover; box-shadow:0 8px 18px -8px rgba(0,0,0,.35); }
   .aicredit { margin:12px 0 0; font-size:12px; color:var(--sub); text-align:center; }
   /* 소리 버튼: 음성 안내 + 배경음악 */
-  .sndfab { position:fixed; z-index:20; right:max(16px, calc(50% - 199px)); bottom:calc(190px + env(safe-area-inset-bottom)); width:48px; height:48px; border-radius:50%; border:2px solid var(--line); background:#fff; font-size:22px; line-height:1; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.45); }
+  .sndfab { position:fixed; z-index:20; left:max(16px, calc(50% - 199px)); bottom:calc(130px + env(safe-area-inset-bottom)); width:48px; height:48px; border-radius:50%; border:2px solid var(--line); background:#fff; font-size:22px; line-height:1; cursor:pointer; box-shadow:0 8px 20px -8px rgba(0,0,0,.45); }
   .sndfab.on { border-color:var(--accent); background:var(--soft); }
   .sndfab[hidden] { display:none; }
 
@@ -1306,9 +1306,18 @@
     if (!pmap) {
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       pmap = L.map(box, { scrollWheelZoom: false, zoomAnimation: !still, fadeAnimation: !still });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      // 지도 그림(타일): OpenStreetMap 서버는 일부 폰·앱 안 브라우저에 "403 Access blocked" 그림을 보내요.
+      // 열쇠(키) 없이 쓰는 Esri 지도를 써요. 한글 지명이 나와요 (안 열리는 타일이 생기면 OpenStreetMap으로 바꿔요)
+      const osmCredit = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+      const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18, attribution: 'Tiles &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>'
       }).addTo(pmap);
+      let fails = 0;
+      esri.on("tileerror", () => {
+        if (++fails !== 3) return;
+        pmap.removeLayer(esri);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, referrerPolicy: "strict-origin-when-cross-origin", attribution: osmCredit }).addTo(pmap);
+      });
       pLayer = L.layerGroup().addTo(pmap);
     }
     pLayer.clearLayers();
