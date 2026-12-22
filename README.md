@@ -32,10 +32,10 @@ GitHub Pages로 공개한 문서입니다.
 | 페르소나 | https://baofei4.github.io/jeju-plan-b/페르소나.html |
 | 콘셉트 | https://baofei4.github.io/jeju-plan-b/콘셉트.html |
 | 콘셉트 보드 | https://baofei4.github.io/jeju-plan-b/concept.html |
-| 발표대본 | https://baofei4.github.io/jeju-plan-b/발표대본.html |
+| 발표대본 | https://github.com/Baofei4/jeju-plan-b/blob/main/docs/발표대본_2분20초.md |
 | 이용 흐름도 | https://baofei4.github.io/jeju-plan-b/flow.html |
 | 화면 목록 | https://baofei4.github.io/jeju-plan-b/화면목록.html |
-| **발표자료 (HTML)** | https://baofei4.github.io/jeju-plan-b/발표.html |
+| **발표자료 (HTML)** | https://baofei4.github.io/jeju-plan-b/발표_2분20초.html |
 
 ## 파일
 
@@ -63,8 +63,8 @@ GitHub Pages로 공개한 문서입니다.
 | [docs/콘셉트.md](docs/콘셉트.md) | 서비스 콘셉트: 슬로건, 공동 타깃, 말투·화면 느낌, 첫 버전 범위 |
 | [docs/concept.html](docs/concept.html) | 콘셉트 보드: 색 4개, 버튼·카드 예시, 안내 문구 예시를 한 화면에 |
 | [docs/페르소나.md](docs/페르소나.md) | 대표 그룹 4개 기준 페르소나 4명 |
-| [docs/발표.html](docs/발표.html) | 지금까지 한 작업 전체를 담은 HTML 발표자료 (28장, ← → 키로 넘기기) |
-| [docs/발표대본.md](docs/발표대본.md) | 3분 발표 대본 (6장) |
+| [docs/발표_2분20초.html](docs/발표_2분20초.html) | 2분 20초 발표 슬라이드 (10장, ← → 키로 넘기기, 음성·자막과 함께 재생) |
+| [docs/발표대본_2분20초.md](docs/발표대본_2분20초.md) | 2분 20초 발표 대본 (10장) |
 | [docs/소개글.md](docs/소개글.md) | 서비스 소개글 |
 | 제주 플랜B 발표자료.pptx | 발표자료 (6장) |
 | [test-data/](test-data/) | 집계 연습용 가상 샘플 (문서에 인용하지 않음) |
