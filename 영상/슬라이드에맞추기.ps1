@@ -1,4 +1,4 @@
-﻿# 영상\음성 의 mp3·자막(srt)을 발표 슬라이드(docs\발표_2분20초.html)가 쓰는 곳으로 옮겨요.
+﻿# 영상\음성 의 mp3·자막(srt)을 발표 슬라이드(docs\발표.html)가 쓰는 곳으로 옮겨요.
 #   docs\발표음성\01.mp3 … 10.mp3  와  docs\발표음성\timing.js (문장별 시작·끝 시각)
 #   음성만들기.ps1 이 끝날 때 이 파일도 자동으로 실행돼요.
 $ErrorActionPreference = 'Stop'

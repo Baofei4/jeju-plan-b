@@ -1,4 +1,4 @@
-# 발표 슬라이드(docs/발표_2분20초.html)의 '음성과 함께 재생'을 MP4 영상으로 녹화해요.
+# 발표 슬라이드(docs/발표.html)의 '음성과 함께 재생'을 MP4 영상으로 녹화해요.
 #
 # 실행:  %LOCALAPPDATA%\Programs\Python\Python312\python.exe 영상\영상만들기.py
 #   - docs 폴더를 보여 주는 내 컴퓨터 서버가 켜져 있어야 해요 (기본 http://127.0.0.1:8770).
@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, os.environ.get("PLANB_OUT", "제주플랜B_발표.mp4") if not os.environ.get("PLANB_TEST_SECONDS") else "_시험녹화.mp4")
 SERVER = os.environ.get("PLANB_SERVER", "http://127.0.0.1:8770")
 # 시연 영상: PLANB_SERVER=http://127.0.0.1:8767 PLANB_PAGE=시연영상.html PLANB_OUT=제주플랜B_시연.mp4
-PAGE = SERVER + "/" + urllib.parse.quote(os.environ.get("PLANB_PAGE", "발표_2분20초.html")) + "?record#1"
+PAGE = SERVER + "/" + urllib.parse.quote(os.environ.get("PLANB_PAGE", "발표.html")) + "?record#1"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 PORT = 9333
 W, H = 1920, 1080

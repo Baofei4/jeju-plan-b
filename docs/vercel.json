@@ -1,7 +1,8 @@
 {
   "regions": ["icn1"],
   "redirects": [
-    { "source": "/app/mobile.html", "destination": "/app/", "permanent": false }
+    { "source": "/app/mobile.html", "destination": "/app/", "permanent": false },
+    { "source": "/%EB%B0%9C%ED%91%9C_2%EB%B6%8420%EC%B4%88.html", "destination": "/%EB%B0%9C%ED%91%9C.html", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index?path=:path*" }
