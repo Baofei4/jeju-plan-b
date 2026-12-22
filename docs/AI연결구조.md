@@ -1,13 +1,13 @@
 # 제주 플랜B AI 연결 구조
 
-2026-12-17 · 휴대폰 버전(`docs/app/mobile.html`)에 AI를 붙이는 구조입니다. 자리는 둘입니다: 결과 카드의 **💬 추천 이유**와 **반나절 일정**(12장). 아래 1~11장은 추천 이유를 기준으로 설명하고, 일정은 12장에 따로 있습니다. 공개 웹은 **연결 안 함** 상태라 미리 써 둔 문장과 규칙으로 짠 일정을 보여 줍니다. AI가 참고하는 재료는 [AI 참고 자료](AI참고자료.md)에 정리돼 있습니다.
+2026-12-17 · 휴대폰 버전(`docs/app/index.html`)에 AI를 붙이는 구조입니다. 자리는 둘입니다: 결과 카드의 **💬 추천 이유**와 **반나절 일정**(12장). 아래 1~11장은 추천 이유를 기준으로 설명하고, 일정은 12장에 따로 있습니다. 공개 웹은 **연결 안 함** 상태라 미리 써 둔 문장과 규칙으로 짠 일정을 보여 줍니다. AI가 참고하는 재료는 [AI 참고 자료](AI참고자료.md)에 정리돼 있습니다.
 
 ## 1. 한눈에 보기: 요청이 오가는 길
 
 ```diagram
 [사용자] 사용자 | 출발점·날씨·동행을 고르고 [대안 찾기]를 누름
 ↓
-[화면] mobile.html | 규칙으로 최대 8곳을 고르고, 카드를 기본 문장으로 먼저 그림
+[화면] index.html | 규칙으로 최대 8곳을 고르고, 카드를 기본 문장으로 먼저 그림
 ↓ AI 연결이 켜져 있을 때만
 [화면] ai.js | config.js 설정을 읽고, 요청을 중계 서버로 보냄 ‖ [설정] config.js | 연결 여부, 서버 주소, 기다리는 시간, 모델
 ↓ 요청 (고른 것 + 재료)
@@ -15,7 +15,7 @@
 ↓ 답 {"reasons":[{"id","text"}]}
 [화면] ai.js | 답 검사: 요청한 장소인지, 빈 문장·너무 긴 문장은 아닌지
 ↓ 통과한 문장만
-[화면] mobile.html | 해당 카드의 추천 이유만 AI 문장으로 바꿈
+[화면] index.html | 해당 카드의 추천 이유만 AI 문장으로 바꿈
 ```
 
 ## 2. AI가 답하지 못할 때: 대신 보여 주는 순서
@@ -46,7 +46,7 @@
 
 | 파일 | 역할 | 공개 여부 | 지금 상태 |
 | --- | --- | --- | --- |
-| `docs/app/mobile.html` | 화면. 최대 8곳을 고르고 카드를 그림. AI에게 보낼 요청을 만들고, 받은 문장을 카드에 넣음. **[최신화]** 카드의 [담기]로 2~4곳을 모아 반나절 일정 화면(S5)을 그림 (12장) | 웹에 공개 | AI 자리 2곳 (추천 이유, 반나절 일정) |
+| `docs/app/index.html` | 화면. 최대 8곳을 고르고 카드를 그림. AI에게 보낼 요청을 만들고, 받은 문장을 카드에 넣음. **[최신화]** 카드의 [담기]로 2~4곳을 모아 반나절 일정 화면(S5)을 그림 (12장) | 웹에 공개 | AI 자리 2곳 (추천 이유, 반나절 일정) |
 | `docs/app/config.js` | **AI 연결 설정 한 곳.** 연결 여부, 중계 서버 주소, 기다리는 시간, 모델·effort, 프롬프트 버전 | **GitHub에 올리지 않음** (`.gitignore`). 내 컴퓨터에만 있음 | `enabled: false` (연결 안 함) |
 | `docs/app/config.example.js` | `config.js`의 견본. 복사해서 `config.js`로 씀 | GitHub에 올라감 (키 넣지 않음) | `enabled: false` |
 | `.gitignore` | `config.js`, `.env`, 키 파일(`*.pem`, `*.key`, `secrets.*`, `credentials*.json`), `.vercel/`, `node_modules/`가 GitHub에 올라가지 않게 막음 | GitHub에 올라감 | 적용됨 |
@@ -60,7 +60,7 @@
 
 ## 4. AI에게 보내는 요청
 
-화면(`mobile.html`의 `buildAIRequest`)이 만들고, `ai.js`가 중계 서버로 보냅니다.
+화면(`index.html`의 `buildAIRequest`)이 만들고, `ai.js`가 중계 서버로 보냅니다.
 
 ```
 {
@@ -146,7 +146,7 @@
 | AI를 켜고 끄기, 서버 주소, 기다리는 시간, 모델 | `docs/app/config.js` |
 | AI의 역할·말투·금지 사항·답 형식 | `prompts/system-prompt.md` (버전 값을 `config.example.js`와 `config.js`의 `promptVersion`에도) |
 | GitHub에 올리지 않을 파일 | `.gitignore` |
-| AI에게 보내는 재료(항목 추가·삭제) | `docs/app/mobile.html`의 `buildAIRequest`, 그리고 시스템 프롬프트의 '받는 정보' |
+| AI에게 보내는 재료(항목 추가·삭제) | `docs/app/index.html`의 `buildAIRequest`, 그리고 시스템 프롬프트의 '받는 정보' |
 | 답을 받아들이는 조건(길이 등) | `docs/app/ai.js`의 `validate`, `MAX_LEN` |
 | 연결이 안 될 때 보이는 문장 | `docs/app/reasons.js`, `docs/app/places.js` |
 | 허용할 화면 주소·모델 | `server/reason-proxy.mjs`의 `ALLOWED_ORIGINS`, `ALLOWED_MODELS` |
@@ -172,15 +172,15 @@
 API 키 없이, Claude Code의 하위 에이전트가 AI 역할을 맡아 답을 씁니다. 하위 에이전트는 `prompts/system-prompt.md`를 지시로 받아, 요청에 담긴 재료 안에서만 간결한 안내원 말투로 씁니다.
 
 ```diagram
-[사용자] 사용자 | http://127.0.0.1:8767/app/mobile.html 에서 고르고 [대안 찾기]
+[사용자] 사용자 | http://127.0.0.1:8767/app/index.html 에서 고르고 [대안 찾기]
 ↓
-[화면] mobile.html + ai.js | 로딩 표시를 띄우고 요청을 보냄 (config.js 의 endpoint = 8768)
+[화면] index.html + ai.js | 로딩 표시를 띄우고 요청을 보냄 (config.js 의 endpoint = 8768)
 ↓ 요청
 [서버] ai-test-server.ps1 (8768) | 요청을 queue/req-번호.json 으로 저장하고 답을 기다림 (최대 115초)
 ↓ 파일
 [지시] 하위 에이전트 | wait-request.ps1 로 요청을 받아, 시스템 프롬프트대로 queue/res-번호.json 에 답을 씀
 ↓ 답
-[화면] mobile.html | 로딩 표시를 지우고 AI 문장으로 바꿈
+[화면] index.html | 로딩 표시를 지우고 AI 문장으로 바꿈
 ```
 
 | 파일 (`server/local-test/`) | 역할 |
@@ -195,7 +195,7 @@ API 키 없이, Claude Code의 하위 에이전트가 AI 역할을 맡아 답을
 1. `docs/app/config.js`: `enabled: true`, `endpoint: "http://127.0.0.1:8768/api/reason"`, `timeoutMs: 120000` (이 파일은 GitHub에 올라가지 않음)
 2. 두 서버 켜기: `static-server.ps1`, `ai-test-server.ps1` (PowerShell로 실행)
 3. Claude Code에 "AI 역할 하위 에이전트를 띄워 줘"라고 요청. 하위 에이전트는 요청이 27분쯤 없거나 40개를 답하면 스스로 끝남. 바로 끝내려면 `queue/STOP` 파일을 만듦
-4. http://127.0.0.1:8767/app/mobile.html 에서 시험. 답은 보통 10~25초 걸림
+4. http://127.0.0.1:8767/app/index.html 에서 시험. 답은 보통 10~25초 걸림
 5. 끝나면 `config.js`의 `enabled`를 `false`로
 
 2026-12-17 시험: 비자림·비·아이 동반으로 한국어 답 22초, 영어 답 8초. 세 카드가 서로 다른 관점으로 쓰였고, 2줄 안에 들어감.
@@ -270,7 +270,7 @@ API 키 없이, Claude Code의 하위 에이전트가 AI 역할을 맡아 답을
 ```diagram
 [사용자] 결과 카드에서 2~4곳 담기 | 시작(지금·오전 10시·오후 2시), 시간(3·4·5시간), 차·버스 고르기
 ↓ 일정 짜기
-[화면] mobile.html: 규칙으로 기본 일정 | 이동 시간 합이 가장 짧은 순서 + 태그로 정한 머무는 시간, 시간이 모자라면 줄임
+[화면] index.html: 규칙으로 기본 일정 | 이동 시간 합이 가장 짧은 순서 + 태그로 정한 머무는 시간, 시간이 모자라면 줄임
 ↓ 기본 일정을 먼저 그림
 [설정] config.js | features.plan 이 켜져 있을 때만
 ↓ task: half_day_plan

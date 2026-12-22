@@ -1,4 +1,4 @@
-﻿# 제주 플랜B 내 컴퓨터용 테스트 서버: 화면 + 가입·로그인 + 내 기록 (http://127.0.0.1:8770/app/mobile.html)
+﻿# 제주 플랜B 내 컴퓨터용 테스트 서버: 화면 + 가입·로그인 + 내 기록 (http://127.0.0.1:8770/app/index.html)
 #
 # 하는 일
 #   1) docs 폴더의 화면 파일을 그대로 보여 줍니다 (static-server.ps1 과 같음).
@@ -233,7 +233,7 @@ function Invoke-Api($ctx, [string]$path, [string]$method) {
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.css' = 'text/css; charset=utf-8';
   '.md' = 'text/plain; charset=utf-8'; '.json' = 'application/json; charset=utf-8'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.svg' = 'image/svg+xml'; '.mp4' = 'video/mp4'; '.mp3' = 'audio/mpeg' }
 $l = New-Object Net.HttpListener; $l.Prefixes.Add("http://127.0.0.1:$Port/"); $l.Start()
-Write-Host "테스트 서버 시작: http://127.0.0.1:$Port/app/mobile.html  (가입자 $($users.Count)명, 기록 $($records.Count)건)"
+Write-Host "테스트 서버 시작: http://127.0.0.1:$Port/app/index.html  (가입자 $($users.Count)명, 기록 $($records.Count)건)"
 while ($l.IsListening) {
   $c = $l.GetContext()
   try {

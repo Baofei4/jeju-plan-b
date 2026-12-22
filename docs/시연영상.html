@@ -6,7 +6,7 @@
 <title>제주 플랜B · 시연 영상</title>
 <!--
   시연 영상 녹화용 무대 (1920×1080)
-  - 왼쪽 폰 안에 실제 앱(app/mobile.html)을 띄우고, 시연 대본 음성(05~08)에 맞춰 화면을 자동으로 눌러요.
+  - 왼쪽 폰 안에 실제 앱(app/index.html)을 띄우고, 시연 대본 음성(05~08)에 맞춰 화면을 자동으로 눌러요.
   - 오른쪽에 단계 제목과 지금 읽는 문장(자막)이 나와요.
   - 4단계(대화로 묻기)는 AI 답을 기다리는 동안 녹화를 잠깐 멈췄다가 답이 오면 이어 찍어요.
   - 같은 주소(서버)에서 열어야 앱을 누를 수 있어요: 영상\시연영상만들기 안내 참고.
@@ -90,7 +90,7 @@
   sessionStorage.setItem("planb-guest", "1");
   const frame = $("app");
   const appReady = new Promise(r => frame.onload = () => setTimeout(r, 800));
-  frame.src = "app/mobile.html";
+  frame.src = "app/index.html";
   const W = () => frame.contentWindow, D = () => frame.contentDocument;
   const find = (sel, text) => [...D().querySelectorAll(sel)].find(e => !text || e.textContent.includes(text));
 

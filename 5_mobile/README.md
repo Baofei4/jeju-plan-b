@@ -1,6 +1,6 @@
 # 🍊 제주 플랜B 앱 (휴대폰 버전)
 
-**[▶ 앱 열기](https://jeju-plan-b.vercel.app/app/mobile.html)** · [English](https://jeju-plan-b.vercel.app/app/mobile.html?lang=en)
+**[▶ 앱 열기](https://jeju-plan-b.vercel.app/app/)** · [English](https://jeju-plan-b.vercel.app/app/?lang=en)
 
 원래 가려던 곳, 지금 날씨, 함께 온 사람을 고르면 분위기가 닮은 가까운 곳을 추천해요.
 
@@ -8,4 +8,4 @@
 
 <img src="../docs/qr.svg" alt="제주 플랜B 접속 QR 코드" width="200">
 
-- 원본 파일: [mobile.html](../docs/app/mobile.html)
+- 원본 파일: [index.html](../docs/app/index.html)

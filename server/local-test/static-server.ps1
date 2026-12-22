@@ -1,4 +1,4 @@
-﻿# 제주 플랜B 화면을 내 컴퓨터에서 여는 간단한 서버 (http://127.0.0.1:8767/app/mobile.html)
+﻿# 제주 플랜B 화면을 내 컴퓨터에서 여는 간단한 서버 (http://127.0.0.1:8767/app/index.html)
 # docs 폴더를 그대로 보여 줍니다. 내 컴퓨터(127.0.0.1)에서만 열립니다.
 param([int]$Port = 8767)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\docs'))
