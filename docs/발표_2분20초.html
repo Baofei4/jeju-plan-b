@@ -30,51 +30,24 @@
   .row { display:flex; gap:48px; align-items:center; }
   .art { width:260px; height:260px; border-radius:50%; object-fit:cover; flex:none; box-shadow:0 16px 40px -18px rgba(0,0,0,.45); }
 
-  /* 3장: 큰 숫자 두 개 */
-  .stats { display:flex; gap:56px; }
-  .stat { flex:1; border-top:8px solid var(--or); padding-top:20px; }
-  .stat b { display:block; font-size:120px; line-height:1; font-weight:900; color:var(--or); }
-  .stat span { display:block; font-size:36px; margin-top:16px; line-height:1.35; }
-
-  /* 4장: 세 단계 */
+  /* 3장: 세 단계 */
   .steps { display:flex; align-items:center; gap:24px; }
   .step { flex:1; text-align:center; }
   .step img { width:180px; height:180px; border-radius:50%; object-fit:cover; }
   .step b { display:block; font-size:44px; margin-top:20px; }
   .arrow { font-size:64px; color:var(--or); font-weight:900; }
 
-  /* 5장: 시연 순서 */
-  .demo { list-style:none; margin:0; padding:0; counter-reset:d; }
-  .demo li { font-size:44px; line-height:1.25; padding:14px 0; display:flex; gap:24px; align-items:baseline; }
-  .demo li::before { counter-increment:d; content:counter(d); flex:none; width:64px; height:64px; border-radius:50%; background:var(--or); color:#fff; font-weight:900; font-size:36px; display:grid; place-items:center; transform:translateY(8px); }
-  .url { margin-top:36px; font-size:34px; font-weight:800; }
-
-  /* 5~8장: 시연 단계 (왼쪽 폰 화면 사진 + 오른쪽 설명) */
-  .demo-row { gap:72px; }
-  .phone { position:relative; margin:0; flex:none; width:278px; height:600px; border:10px solid var(--ink); border-radius:40px; overflow:hidden; background:#efe6da; box-shadow:0 24px 50px -24px rgba(0,0,0,.5); }
-  .phone img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .phone figcaption { display:none; position:absolute; inset:0; place-content:center; text-align:center; font-size:20px; line-height:1.5; color:var(--sub); padding:16px; border:4px dashed #cbbba6; border-radius:30px; }
-  .phone.empty img { visibility:hidden; }
-  .phone.empty figcaption { display:grid; }
-  .phone.empty .tap, .phone.empty .look, .phone.empty .lookno { display:none; }  /* 사진을 넣으면 표시가 나타나요 */
-  .tap { position:absolute; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; border:5px solid var(--or); background:rgba(242,134,43,.35); color:#fff; font-size:28px; font-weight:900; display:grid; place-items:center; text-shadow:0 1px 3px rgba(0,0,0,.6); box-shadow:0 0 0 4px rgba(255,255,255,.85); animation:tap 1.6s ease-out infinite; }
-  @keyframes tap { 0% { box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 0 0 0 rgba(242,134,43,.6); } 100% { box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 0 0 22px rgba(242,134,43,0); } }
-  @media (prefers-reduced-motion: reduce) { .tap { animation:none; } }
-  .look { position:absolute; border:5px solid var(--or); border-radius:12px; box-shadow:0 0 0 3px rgba(255,255,255,.85); }
-  .lookno { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; border:4px solid var(--or); color:var(--or); font-size:18px; font-weight:900; display:grid; place-items:center; }
-  .demo-txt h2 { margin-bottom:20px; }
-  .kicker { font-size:30px; font-weight:800; color:var(--or); margin-bottom:12px; }
-  ul.keys { list-style:none; margin:36px 0 0; padding:0; }
-  ul.keys li { font-size:38px; font-weight:700; padding:8px 0; display:flex; align-items:center; gap:18px; }
-  ul.keys b { flex:none; width:52px; height:52px; border-radius:50%; background:var(--or); color:#fff; font-size:28px; display:grid; place-items:center; }
-  ul.keys b.o { background:#fff; color:var(--or); border:4px solid var(--or); }
+  /* 5장: 시연 영상 (화면에 꽉 차게) */
+  .slide.video-slide { padding:0; animation:none; }
+  html:has(.video-slide.on), body:has(.video-slide.on) { background:var(--bg); }   /* 16:9가 아닌 화면에서 남는 자리도 영상 바탕색으로 */
+  .video-slide video { width:100%; height:100%; display:block; outline:none; }
 
   /* 마지막 장: QR (멀리서도 찍히게 크게, 흰 바탕 여백 포함) */
   .qr { margin:0; flex:none; text-align:center; }
   .qr img { display:block; width:360px; height:360px; border-radius:20px; box-shadow:0 16px 40px -20px rgba(0,0,0,.4); image-rendering:pixelated; }
   .qr figcaption { font-size:26px; font-weight:800; color:var(--or); margin-top:16px; }
 
-  /* 6장: 비교 */
+  /* 4장: 비교 */
   .vs { display:flex; gap:40px; }
   .col { flex:1; border-radius:28px; padding:36px 40px; }
   .col.old { background:#efe6da; color:var(--sub); }
@@ -93,31 +66,6 @@
   .center { align-items:center; text-align:center; }
   .slogan { font-size:52px; font-weight:800; margin-top:24px; }
 
-  /* 음성과 함께 재생: 읽는 말에 맞춰 data-say 가 붙은 것이 하나씩 나타나요 */
-  body.playing .slide [data-say]:not(.said) { opacity:0; }
-  body.playing .slide [data-say].said { animation:pop .45s cubic-bezier(.2,.9,.3,1.3); }
-  @keyframes pop { from { opacity:0; scale:.7; } to { opacity:1; scale:1; } }
-  body.playing .pg { display:none; }
-  body.playing .note { bottom:172px; }
-  body.playing .demo-slide .demo-txt { align-self:flex-start; }
-  /* 자막 (무대 안, 화면 아래) */
-  .cap { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); max-width:1100px; width:max-content; background:rgba(25,22,20,.82); color:#fff; font-size:30px; font-weight:700; line-height:1.4; padding:12px 28px; border-radius:16px; text-align:center; opacity:0; transition:opacity .25s; pointer-events:none; z-index:5; }
-  .cap { word-break:keep-all; text-wrap:balance; }
-  .cap.show { opacity:1; }
-  /* 자막 자리를 비워요: 보통 장은 내용을 조금 위로, 시연 장은 자막을 오른쪽 글 칸 아래로 */
-  body.playing .slide:not(.demo-slide) { padding-top:40px; padding-bottom:110px; }
-  body.playing.demo-play .cap { left:815px; max-width:700px; width:max-content; }
-  /* 재생 버튼과 시간 흐름 (무대 밖, 브라우저 화면 위쪽) */
-  .ctrl { position:fixed; top:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; background:rgba(25,22,20,.88); color:#fff; padding:8px 14px; border-radius:999px; font:600 15px system-ui,"Malgun Gothic",sans-serif; z-index:20; box-shadow:0 8px 24px -10px rgba(0,0,0,.6); }
-  .ctrl button { font:inherit; border:0; border-radius:999px; padding:8px 16px; background:var(--or); color:#fff; cursor:pointer; }
-  .ctrl button.stop { background:#555; }
-  .ctrl button:disabled { opacity:.5; cursor:default; }
-  .ctrl .time { font-variant-numeric:tabular-nums; min-width:96px; text-align:center; }
-  .ctrl .bar { width:220px; height:6px; border-radius:3px; background:rgba(255,255,255,.2); overflow:hidden; }
-  .ctrl .bar i { display:block; height:100%; width:0; background:var(--or); }
-  .ctrl.done .time { color:#ffd8b0; }
-  body.record .ctrl, body.record .hint { display:none; }
-
   /* 처음 4초만 보이고 사라져요 (발표 화면에 남지 않게) */
   .hint { position:fixed; left:50%; bottom:10px; transform:translateX(-50%); color:#bbb; font:14px system-ui; opacity:0; animation:hint 4s ease-out; pointer-events:none; }
   @keyframes hint { 0%,70% { opacity:.8; } 100% { opacity:0; } }
@@ -130,7 +78,7 @@
   <section class="slide on center">
     <img class="art" src="app/media/gate.jpg" alt="">
     <h1 style="margin-top:36px">🍊 제주 플랜B</h1>
-    <p class="slogan" data-say="분위기는 그대로">날씨는 바뀌어도, <span class="or">분위기는 그대로</span></p>
+    <p class="slogan">날씨는 바뀌어도, <span class="or">분위기는 그대로</span></p>
     <p class="small sub" style="margin-top:24px">김준호</p>
     <span class="pg"></span>
   </section>
@@ -140,179 +88,86 @@
     <div class="row">
       <div>
         <h2>비 오면 제주 일정이<br><span class="or">무너져요</span></h2>
-        <p data-say="비나 강풍">비 · 강풍 · 안개로 야외 일정 취소</p>
-        <p class="sub" style="margin-top:16px" data-say="급하게">급히 검색하면 분위기와 상관없는 목록뿐</p>
+        <p>비 · 강풍 · 안개로 야외 일정 취소</p>
+        <p class="sub" style="margin-top:16px">급히 검색하면 분위기와 상관없는 목록뿐</p>
       </div>
-      <img class="art" src="app/media/wx-rain.jpg" alt="" data-say="비나 강풍">
+      <img class="art" src="app/media/wx-rain.jpg" alt="">
     </div>
     <span class="pg"></span>
   </section>
 
-  <!-- 3. 근거 (10초) -->
-  <section class="slide">
-    <h2>대안 찾기가 <span class="or">오래 걸려요</span></h2>
-    <div class="stats">
-      <div class="stat" data-say="82%"><b>82%</b><span>날씨로 일정을<br>바꿔 본 적 있어요</span></div>
-      <div class="stat" data-say="41.5%"><b>41.5%</b><span>대안을 정하는 데<br>15분 넘게 걸려요</span></div>
-    </div>
-    <p class="note" data-say="페르소나">가상 여행자 페르소나 50명의 응답 · 15분은 경험자 41명 기준</p>
-    <span class="pg"></span>
-  </section>
-
-  <!-- 4. 해결 방법 (15초) -->
+  <!-- 3. 해결 방법 (15초) -->
   <section class="slide">
     <h2>세 번 누르면 <span class="or">대안이 나와요</span></h2>
     <div class="steps">
-      <div class="step" data-say="원래 장소"><img src="app/media/gate.jpg" alt=""><b>원래 장소</b></div>
+      <div class="step"><img src="app/media/gate.jpg" alt=""><b>원래 장소</b></div>
       <div class="arrow">→</div>
-      <div class="step" data-say="지금 날씨"><img src="app/media/wx-rain.jpg" alt=""><b>지금 날씨</b></div>
+      <div class="step"><img src="app/media/wx-rain.jpg" alt=""><b>지금 날씨</b></div>
       <div class="arrow">→</div>
-      <div class="step" data-say="함께 온"><img src="app/media/cm-kid.jpg" alt=""><b>누구랑</b></div>
+      <div class="step"><img src="app/media/cm-kid.jpg" alt=""><b>누구랑</b></div>
     </div>
-    <p style="margin-top:44px;text-align:center" data-say="분위기가 닮은">분위기가 닮은 <b class="or">가까운 곳</b>을 추천해요</p>
+    <p style="margin-top:44px;text-align:center">분위기가 닮은 <b class="or">가까운 곳</b>을 추천해요</p>
     <span class="pg"></span>
   </section>
 
-  <!-- 5~8. 시연 (60초) — 단계마다 사진 한 장
-       사진 자리: docs/시연/01-2_상황고르기_동행.jpg … 시연4_대화로묻기.jpg (휴대폰 세로 화면, 347×750 비율)
-       누를 곳 표시(.tap)와 볼 곳 표시(.look)는 사진 안의 위치를 %로 적었어요. 다른 사진을 넣으면 left·top 값을 고쳐 주세요. -->
-  <section class="slide demo-slide">
-    <div class="row demo-row">
-      <figure class="phone"><img src="시연/01-2_상황고르기_동행.jpg" alt="시연 1단계 화면: 동행 고르기">
-        <span class="tap" style="left:41%;top:58%" data-say="아이 동반을">1</span>
-        <span class="tap" style="left:73%;top:94.5%" data-say="대안 찾기">2</span>
-        <figcaption>사진 자리<br>시연/01-2_상황고르기_동행.jpg</figcaption>
-      </figure>
-      <div class="demo-txt">
-        <p class="kicker">시연 1 / 4 · 10초</p>
-        <h2>상황 고르기</h2>
-        <p data-say="협재">협재 해변 → 비 → 아이 동반</p>
-        <ul class="keys">
-          <li data-say="아이 동반을"><b>1</b>👆 아이 동반</li>
-          <li data-say="대안 찾기"><b>2</b>👆 대안 찾기</li>
-        </ul>
-      </div>
-    </div>
-    <span class="pg"></span>
-  </section>
-
-  <section class="slide demo-slide">
-    <div class="row demo-row">
-      <figure class="phone"><img src="시연/02-1_추천결과_맨위.jpg" alt="시연 2단계 화면: 추천 결과">
-        <span class="look" style="left:5.5%;top:48.6%;width:62%;height:4.4%" data-say="같은 분위기"></span><span class="lookno" style="left:67.5%;top:48.6%" data-say="같은 분위기">1</span>
-        <span class="look" style="left:22.5%;top:59.6%;width:37.5%;height:3.6%" data-say="아이 동반에 맞아요"></span><span class="lookno" style="left:60%;top:59.6%" data-say="아이 동반에 맞아요">2</span>
-        <span class="tap" style="left:90%;top:57.5%" data-say="두 곳을 담">3</span>
-        <figcaption>사진 자리<br>시연/02-1_추천결과_맨위.jpg</figcaption>
-      </figure>
-      <div class="demo-txt">
-        <p class="kicker">시연 2 / 4 · 15초</p>
-        <h2>추천 결과</h2>
-        <p>아이와 갈 곳이 먼저,<br>왜 닮았는지와 이동 시간까지</p>
-        <ul class="keys">
-          <li data-say="같은 분위기"><b class="o">1</b>같은 분위기</li>
-          <li data-say="아이 동반에 맞아요"><b class="o">2</b>아이 동반에 맞아요</li>
-          <li data-say="두 곳을 담"><b>3</b>담기 (두 곳)</li>
-        </ul>
-      </div>
-    </div>
-    <span class="pg"></span>
-  </section>
-
-  <section class="slide demo-slide">
-    <div class="row demo-row">
-      <figure class="phone"><img src="시연/03-1_반나절일정_지도.jpg" alt="시연 3단계 화면: 반나절 일정과 지도">
-        <span class="look" style="left:4%;top:1.6%;width:92%;height:29.9%" data-say="지도로"></span><span class="lookno" style="left:90%;top:5%" data-say="지도로">1</span>
-        <span class="look" style="left:4%;top:43%;width:92%;height:5.3%" data-say="10시에"></span><span class="lookno" style="left:90%;top:43%" data-say="10시에">2</span>
-        <span class="look" style="left:69%;top:56%;width:24.8%;height:6.1%" data-say="가는 순서는"></span><span class="lookno" style="left:63%;top:56%" data-say="가는 순서는">3</span>
-        <figcaption>사진 자리<br>시연/03-1_반나절일정_지도.jpg</figcaption>
-      </figure>
-      <div class="demo-txt">
-        <p class="kicker">시연 3 / 4 · 20초</p>
-        <h2>반나절 일정</h2>
-        <p>담은 두 곳을 이동이<br>짧은 순서로 이어 줘요</p>
-        <ul class="keys">
-          <li data-say="지도로"><b class="o">1</b>👀 경로 지도</li>
-          <li data-say="10시에"><b class="o">2</b>👀 출발 시각 · 시간표</li>
-          <li data-say="가는 순서는"><b class="o">3</b>👀 ▲▼ 순서 바꾸기</li>
-        </ul>
-      </div>
-    </div>
-    <span class="pg"></span>
-  </section>
-
-  <section class="slide demo-slide">
-    <div class="row demo-row">
-      <figure class="phone"><img src="시연/04_대화로묻기.jpg" alt="시연 4단계 화면: 대화로 묻기">
-        <span class="tap" style="left:46%;top:88%" data-say="아이랑 가기">1</span>
-        <span class="look" style="left:4%;top:46.8%;width:79%;height:8.4%" data-say="하고 물으면"></span><span class="lookno" style="left:83%;top:46.8%" data-say="하고 물으면">2</span>
-        <span class="look" style="left:53.5%;top:61.4%;width:42.5%;height:22.6%" data-say="답에 나온"></span><span class="lookno" style="left:47.5%;top:61.4%" data-say="답에 나온">3</span>
-        <figcaption>사진 자리<br>시연/04_대화로묻기.jpg</figcaption>
-      </figure>
-      <div class="demo-txt">
-        <p class="kicker">시연 4 / 4 · 15초</p>
-        <h2>대화로 묻기</h2>
-        <p>말로 물으면 결과 안에서<br>바로 답해요</p>
-        <ul class="keys">
-          <li data-say="아이랑 가기"><b>1</b>👆 “아이랑 가기 좋은 곳은?”</li>
-          <li data-say="하고 물으면"><b class="o">2</b>👀 바로 나온 답</li>
-          <li data-say="답에 나온"><b class="o">3</b>👀 지도 보기 · 담기</li>
-        </ul>
-      </div>
-    </div>
-    <span class="pg"></span>
-  </section>
-
-  <!-- 6. 차별점 (10초) -->
+  <!-- 4. 차별점 (10초) -->
   <section class="slide">
     <h2>목록이 아니라 <span class="or">분위기</span>를 지켜요</h2>
     <div class="vs">
-      <div class="col old" data-say="보통 검색"><h3>보통 검색</h3><p>“비 오는 날 갈 곳”<br>모두에게 같은 목록</p></div>
-      <div class="col new" data-say="제주 플랜B는"><h3>제주 플랜B</h3><p>원래 가려던 곳과<br>분위기가 닮은 가까운 곳</p></div>
+      <div class="col old"><h3>보통 검색</h3><p>“비 오는 날 갈 곳”<br>모두에게 같은 목록</p></div>
+      <div class="col new"><h3>제주 플랜B</h3><p>원래 가려던 곳과<br>분위기가 닮은 가까운 곳</p></div>
     </div>
     <span class="pg"></span>
   </section>
 
-  <!-- 8. 마무리 (5초) -->
+  <!-- 5. 시연 영상 (59초): 이 장으로 넘어오면 소리와 함께 처음부터 재생돼요 -->
+  <section class="slide video-slide">
+    <video src="시연/시연영상.mp4" preload="auto" controls playsinline></video>
+  </section>
+
+  <!-- 6. 마무리 (5초) -->
   <section class="slide">
     <div class="row" style="justify-content:space-between">
       <div>
         <img class="art" src="app/media/cm-any.jpg" alt="" style="width:200px;height:200px">
-        <h1 style="margin-top:28px" data-say="감사합니다">감사합니다</h1>
+        <h1 style="margin-top:28px">감사합니다</h1>
         <p class="slogan">날씨는 바뀌어도,<br><span class="or">분위기는 그대로</span></p>
       </div>
-      <figure class="qr" data-say="QR로"><img src="qr.svg" alt="제주 플랜B 접속 QR 코드"><figcaption>jeju-plan-b.vercel.app</figcaption></figure>
+      <figure class="qr"><img src="qr.svg" alt="제주 플랜B 접속 QR 코드"><figcaption>jeju-plan-b.vercel.app</figcaption></figure>
     </div>
     <span class="pg"></span>
   </section>
 
-  <div class="cap" id="cap" aria-live="polite"></div>
-</div>
-<div class="ctrl" id="ctrl">
-  <button id="playBtn" type="button">▶ 음성과 함께 재생</button>
-  <button id="stopBtn" class="stop" type="button" hidden>■ 멈춤</button>
-  <span class="time" id="clock">0:00 / 0:00</span>
-  <span class="bar"><i id="barFill"></i></span>
 </div>
 <div class="hint">← → 넘기기</div>
-<script src="발표음성/timing.js"></script>
 <script>
   const slides = [...document.querySelectorAll(".slide")];
   let i = 0;
   // 쪽 번호는 자동으로 (장을 더하거나 빼도 맞아요)
   slides.forEach((s, k) => { const pg = s.querySelector(".pg"); if (pg) pg.textContent = `${k + 1} / ${slides.length}`; });
-  // 시연 사진이 아직 없으면 '사진 자리'와 파일 이름을 보여 줘요
-  document.querySelectorAll(".phone img").forEach(img => {
-    const fig = img.closest(".phone");
-    const check = () => fig.classList.toggle("empty", !(img.complete && img.naturalWidth));
-    img.addEventListener("error", check); img.addEventListener("load", check); check();
-  });
+  // 영상 장에서는 전체 화면으로 바꾸고, 나가면 원래대로 (이미 전체 화면이면 그대로 둬요)
+  let weFull = false;
+  function fullFor(on) {
+    if (on && !document.fullscreenElement && innerHeight < screen.height) {
+      const r = document.documentElement.requestFullscreen?.();
+      if (r) r.then(() => { weFull = true; if (!slides[i].querySelector("video")) fullFor(false); }).catch(() => {});
+    } else if (!on && weFull) {
+      weFull = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  }
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
     history.replaceState(null, "", "#" + (i + 1));
+    fullFor(!!slides[i].querySelector("video"));
+    // 영상이 있는 장: 들어오면 처음부터 재생, 나가면 멈춤
+    slides.forEach((s, k) => {
+      const v = s.querySelector("video"); if (!v) return;
+      if (k !== i) v.pause();
+      else if (v.paused) { v.currentTime = 0; v.play().catch(() => {}); }   // 브라우저가 막으면 ▶ 를 직접 눌러요
+    });
   }
   document.addEventListener("keydown", e => {
-    if (player.on) { if (e.key === "Escape") player.stop(); return; }   // 재생 중에는 화면 넘김을 막아요
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); show(i + 1); }
     if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(i - 1); }
     if (e.key === "Home") show(0);
@@ -326,95 +181,6 @@
   addEventListener("resize", fit); fit();
   const start = parseInt(location.hash.slice(1), 10);
   if (start) show(start - 1);
-
-  // ── 음성과 함께 재생 ─────────────────────────────────────────
-  // 장마다 음성(발표음성/NN.mp3)을 틀고, 자막 시간표(timing.js)에 맞춰
-  //   1) 지금 읽는 문장을 자막으로 보여 주고
-  //   2) data-say="말" 이 붙은 것을 그 말을 읽는 순간에 나타나게 해요.
-  // 한 문장 안의 위치는 글자 순서로 어림해요.
-  const player = (() => {
-    const N = window.NARRATION || [];
-    const PRE = 0.6, POST = 0.9;            // 장이 바뀐 뒤 말하기 전, 말이 끝난 뒤 쉬는 시간(초)
-    const $ = id => document.getElementById(id);
-    const audio = new Audio(); audio.preload = "auto";
-    let on = false, k = 0, phase = "", phaseAt = 0, durs = [], offs = [], total = 0, timer = 0, raf = 0, reveals = [];
-    const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-    const draw = t => { $("clock").textContent = `${fmt(t)} / ${fmt(total)}`; $("barFill").style.width = (total ? Math.min(100, t / total * 100) : 0) + "%"; };
-    function timeOf(n, word) {             // 이 장의 음성에서 word 를 읽기 시작하는 시각
-      for (const [t0, t1, text] of n.cues) {
-        const at = text.indexOf(word);
-        if (at >= 0) return Math.max(t0, t0 + (t1 - t0) * at / text.length - 0.15);
-      }
-      console.warn("대본에서 찾지 못한 말:", word); return 0;
-    }
-    function now() {                         // 처음부터 지금까지 흐른 시간(초)
-      if (!on) return null;
-      const base = offs[k];
-      if (phase === "pre") return base + Math.min(PRE, (performance.now() - phaseAt) / 1000);
-      if (phase === "talk") return base + PRE + audio.currentTime;
-      return base + PRE + durs[k] + Math.min(POST, (performance.now() - phaseAt) / 1000);
-    }
-    function update() {
-      if (!on) return;
-      const t = phase === "talk" ? audio.currentTime : (phase === "post" ? durs[k] : -1);
-      reveals.forEach(r => { if (t >= r.t) r.el.classList.add("said"); });
-      const cue = phase === "talk" ? N[k].cues.find(([t0, t1]) => t >= t0 && t < t1 + 0.25) : null;
-      if (cue) { $("cap").textContent = cue[2]; $("cap").classList.add("show"); } else $("cap").classList.remove("show");
-      draw(now());
-    }
-    function tick() { if (!on) return; update(); raf = requestAnimationFrame(tick); }
-    audio.addEventListener("timeupdate", update);   // 화면이 가려져 있어도 자막·움직임이 따라가게
-    function runSlide(n) {
-      k = n; show(k); document.body.classList.toggle("demo-play", slides[k].classList.contains("demo-slide"));
-      reveals = [...slides[k].querySelectorAll("[data-say]")].map(el => ({ el, t: timeOf(N[k], el.dataset.say) }));
-      reveals.forEach(r => r.el.classList.remove("said"));
-      phase = "pre"; phaseAt = performance.now();
-      timer = setTimeout(() => {
-        phase = "talk"; audio.src = N[k].file; audio.currentTime = 0;
-        audio.play().catch(err => { console.error(err); stop(); });
-      }, PRE * 1000);
-    }
-    audio.addEventListener("ended", () => {
-      if (!on) return;
-      reveals.forEach(r => r.el.classList.add("said"));
-      phase = "post"; phaseAt = performance.now();
-      timer = setTimeout(() => k + 1 < Math.min(N.length, slides.length) ? runSlide(k + 1) : finish(), POST * 1000);
-    });
-    function loadDurations() {               // 전체 길이를 알려고 음성 길이를 먼저 읽어요
-      return Promise.all(N.map(n => new Promise(res => {
-        const a = new Audio(); a.preload = "metadata";
-        a.onloadedmetadata = () => res(a.duration);
-        a.onerror = () => res(n.cues.length ? n.cues[n.cues.length - 1][1] : 0);
-        a.src = n.file;
-      })));
-    }
-    async function play() {
-      if (!N.length) { alert("발표음성/timing.js 를 찾지 못했어요."); return; }
-      $("playBtn").disabled = true; $("playBtn").textContent = "준비 중…";
-      durs = await loadDurations();
-      offs = []; total = 0;
-      durs.forEach(d => { offs.push(total); total += PRE + d + POST; });
-      document.querySelectorAll(".said").forEach(el => el.classList.remove("said"));
-      document.body.classList.add("playing"); $("ctrl").classList.remove("done");
-      $("playBtn").hidden = true; $("stopBtn").hidden = false; $("playBtn").disabled = false;
-      on = true; runSlide(0); raf = requestAnimationFrame(tick);
-    }
-    function halt(final) {                   // 멈추고, 시간 표시는 그 자리에 그대로 둬요
-      const t = final ?? now();
-      on = false; clearTimeout(timer); cancelAnimationFrame(raf); audio.pause(); document.body.classList.remove("demo-play");
-      $("cap").classList.remove("show"); $("cap").textContent = ""; document.body.classList.remove("playing");
-      $("playBtn").hidden = false; $("stopBtn").hidden = true;
-      if (t != null) draw(t);
-    }
-    function stop() { halt(); $("playBtn").textContent = "▶ 처음부터 다시 재생"; }
-    function finish() { halt(total); $("ctrl").classList.add("done"); $("playBtn").textContent = "▶ 다시 재생"; }
-    $("playBtn").onclick = play; $("stopBtn").onclick = stop;
-    if (!N.length) { $("playBtn").disabled = true; $("playBtn").title = "발표음성/timing.js 가 없어요"; }
-    return { get on() { return on; }, stop, play, audio };
-  })();
-  // 영상 녹화용: 주소 끝에 ?record 를 붙이면 재생 버튼·안내를 숨겨요 (영상\영상만들기.py 가 씀)
-  window.PLANB = { player };
-  if (new URLSearchParams(location.search).has("record")) document.body.classList.add("record");
 </script>
 </body>
 </html>
