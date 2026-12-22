@@ -25,6 +25,9 @@ RECORD_JS = r"""
   // 이 탭(슬라이드)만 찍어야 해요. 다른 화면이 잡히면 바로 멈추고 아무것도 저장하지 않아요.
   const surf = stream.getVideoTracks()[0].getSettings().displaySurface;
   if (surf !== "browser") { stream.getTracks().forEach(t => t.stop()); throw new Error("탭이 아닌 화면이 잡혔어요: " + surf); }
+  // 녹화를 시작하면 Chrome이 '탭 공유 중' 막대를 띄워 화면이 조금 줄어요. 파이썬이 창을 다시 맞출 때까지 기다려요
+  window.__captured = true;
+  while (!window.__fit) await new Promise(r => setTimeout(r, 50));
   window.__size = stream.getVideoTracks()[0].getSettings();
   const ctx = new AudioContext(); await ctx.resume();
   const src = ctx.createMediaElementSource(PLANB.player.audio);
@@ -102,14 +105,18 @@ async def main():
                 await asyncio.sleep(2)
                 # 탭 녹화는 실제 창 크기로 찍혀요: 화면 안쪽이 정확히 1920×1080이 되게 창 크기를 맞춰요
                 win = (await cdp.call("Browser.getWindowForTarget"))["windowId"]
-                for _ in range(4):
-                    iw, ih = await cdp.js("[innerWidth, innerHeight]")
-                    if (iw, ih) == (W, H):
-                        break
-                    b = (await cdp.call("Browser.getWindowBounds", windowId=win))["bounds"]
-                    await cdp.call("Browser.setWindowBounds", windowId=win,
-                                   bounds={"width": b["width"] + W - iw, "height": b["height"] + H - ih})
-                    await asyncio.sleep(1)
+
+                async def fit_window():
+                    for _ in range(5):
+                        iw, ih = await cdp.js("[innerWidth, innerHeight]")
+                        if (iw, ih) == (W, H):
+                            return True
+                        b = (await cdp.call("Browser.getWindowBounds", windowId=win))["bounds"]
+                        await cdp.call("Browser.setWindowBounds", windowId=win,
+                                       bounds={"width": b["width"] + W - iw, "height": b["height"] + H - ih})
+                        await asyncio.sleep(0.8)
+                    return False
+                await fit_window()
                 await cdp.call("Page.reload")
                 await asyncio.sleep(3)
                 info = await cdp.js("({w: innerWidth, h: innerHeight, n: (window.NARRATION||[]).length, ok: !!window.PLANB})")
@@ -118,6 +125,15 @@ async def main():
                     raise RuntimeError(f"화면 크기를 {W}×{H}로 맞추지 못했어요: {info}")
                 t0 = time.time()
                 await cdp.js("window.__recStart = " + RECORD_JS.strip() + "; 0", await_promise=False)
+                for _ in range(40):
+                    if await cdp.js("!!window.__captured", await_promise=False):
+                        break
+                    await asyncio.sleep(0.2)
+                await asyncio.sleep(1)   # 막대가 다 나타난 뒤에 재요
+                print("막대가 뜬 뒤 화면:", await cdp.js("[innerWidth, innerHeight]"), flush=True)
+                if not await fit_window():
+                    raise RuntimeError(f"녹화 중 화면을 {W}×{H}로 맞추지 못했어요.")
+                await cdp.js("window.__fit = true; 0", await_promise=False)
                 # 녹화가 끝날 때까지 기다려요
                 while True:
                     await asyncio.sleep(2)
@@ -126,7 +142,7 @@ async def main():
                         break
                     if time.time() - t0 > 400:
                         raise RuntimeError("녹화가 400초 안에 끝나지 않았어요.")
-                    if not st and time.time() - t0 > 8:
+                    if not st and time.time() - t0 > 20:
                         e = await cdp.js("window.__recStart.then(()=>null, e => String(e))", timeout=10)
                         raise RuntimeError(f"녹화를 시작하지 못했어요: {e}")
                     print(f"  녹화 중… {int(time.time() - t0)}초", flush=True)

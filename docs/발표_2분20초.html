@@ -102,6 +102,7 @@
   body.playing .demo-slide .demo-txt { align-self:flex-start; }
   /* 자막 (무대 안, 화면 아래) */
   .cap { position:absolute; left:50%; bottom:28px; transform:translateX(-50%); max-width:1100px; width:max-content; background:rgba(25,22,20,.82); color:#fff; font-size:30px; font-weight:700; line-height:1.4; padding:12px 28px; border-radius:16px; text-align:center; opacity:0; transition:opacity .25s; pointer-events:none; z-index:5; }
+  .cap { word-break:keep-all; text-wrap:balance; }
   .cap.show { opacity:1; }
   /* 자막 자리를 비워요: 보통 장은 내용을 조금 위로, 시연 장은 자막을 오른쪽 글 칸 아래로 */
   body.playing .slide:not(.demo-slide) { padding-top:40px; padding-bottom:110px; }
@@ -183,7 +184,7 @@
         <figcaption>사진 자리<br>시연/01-2_상황고르기_동행.jpg</figcaption>
       </figure>
       <div class="demo-txt">
-        <p class="kicker">시연 1 / 4 · 15초</p>
+        <p class="kicker">시연 1 / 4 · 10초</p>
         <h2>상황 고르기</h2>
         <p data-say="협재">협재 해변 → 비 → 아이 동반</p>
         <ul class="keys">
@@ -220,8 +221,9 @@
   <section class="slide demo-slide">
     <div class="row demo-row">
       <figure class="phone"><img src="시연/03-1_반나절일정_지도.jpg" alt="시연 3단계 화면: 반나절 일정과 지도">
-        <span class="look" style="left:4%;top:26%;width:92%;height:29.5%" data-say="지도로"></span><span class="lookno" style="left:90%;top:26%" data-say="지도로">1</span>
-        <span class="look" style="left:4%;top:63.5%;width:92%;height:5.2%" data-say="10시에"></span><span class="lookno" style="left:90%;top:63.5%" data-say="10시에">2</span>
+        <span class="look" style="left:4%;top:1.6%;width:92%;height:29.9%" data-say="지도로"></span><span class="lookno" style="left:90%;top:5%" data-say="지도로">1</span>
+        <span class="look" style="left:4%;top:43%;width:92%;height:5.3%" data-say="10시에"></span><span class="lookno" style="left:90%;top:43%" data-say="10시에">2</span>
+        <span class="look" style="left:69%;top:56%;width:24.8%;height:6.1%" data-say="가는 순서는"></span><span class="lookno" style="left:63%;top:56%" data-say="가는 순서는">3</span>
         <figcaption>사진 자리<br>시연/03-1_반나절일정_지도.jpg</figcaption>
       </figure>
       <div class="demo-txt">
@@ -231,6 +233,7 @@
         <ul class="keys">
           <li data-say="지도로"><b class="o">1</b>👀 경로 지도</li>
           <li data-say="10시에"><b class="o">2</b>👀 출발 시각 · 시간표</li>
+          <li data-say="가는 순서는"><b class="o">3</b>👀 ▲▼ 순서 바꾸기</li>
         </ul>
       </div>
     </div>
@@ -240,17 +243,19 @@
   <section class="slide demo-slide">
     <div class="row demo-row">
       <figure class="phone"><img src="시연/04_대화로묻기.jpg" alt="시연 4단계 화면: 대화로 묻기">
-        <span class="tap" style="left:93%;top:95.3%" data-say="아이랑 가기">1</span>
-        <span class="look" style="left:4%;top:67.5%;width:79%;height:10%" data-say="하고 물으면"></span><span class="lookno" style="left:83%;top:67.5%" data-say="하고 물으면">2</span>
+        <span class="tap" style="left:46%;top:88%" data-say="아이랑 가기">1</span>
+        <span class="look" style="left:4%;top:46.8%;width:79%;height:8.4%" data-say="하고 물으면"></span><span class="lookno" style="left:83%;top:46.8%" data-say="하고 물으면">2</span>
+        <span class="look" style="left:53.5%;top:61.4%;width:42.5%;height:22.6%" data-say="답에 나온"></span><span class="lookno" style="left:47.5%;top:61.4%" data-say="답에 나온">3</span>
         <figcaption>사진 자리<br>시연/04_대화로묻기.jpg</figcaption>
       </figure>
       <div class="demo-txt">
-        <p class="kicker">시연 4 / 4 · 10초</p>
+        <p class="kicker">시연 4 / 4 · 15초</p>
         <h2>대화로 묻기</h2>
         <p>말로 물으면 결과 안에서<br>바로 답해요</p>
         <ul class="keys">
           <li data-say="아이랑 가기"><b>1</b>👆 “아이랑 가기 좋은 곳은?”</li>
           <li data-say="하고 물으면"><b class="o">2</b>👀 바로 나온 답</li>
+          <li data-say="답에 나온"><b class="o">3</b>👀 지도 보기 · 담기</li>
         </ul>
       </div>
     </div>

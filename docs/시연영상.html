@@ -50,6 +50,7 @@
   .steps li.done { background:#fde3cb; color:#c0682a; }
   .cap { position:absolute; left:860px; top:780px; width:960px; min-height:150px; background:rgba(25,22,20,.85); color:#fff;
          font-size:40px; font-weight:700; line-height:1.45; padding:26px 34px; border-radius:20px; opacity:0; transition:opacity .2s; }
+  .cap { word-break:keep-all; }
   .cap.show { opacity:1; }
   .brand { position:absolute; right:60px; top:44px; font-size:30px; font-weight:900; color:var(--sub); }
   .wait { position:absolute; left:860px; top:700px; font-size:28px; color:var(--sub); display:none; }
@@ -77,7 +78,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const STAGE_W = 1920, STAGE_H = 1080, SCALE = 1.12, PRE = 0.8, POST = 1.0;
+  const STAGE_W = 1920, STAGE_H = 1080, SCALE = 1.12, PRE = 0.25, POST = 0.25;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   if (new URLSearchParams(location.search).has("record")) document.body.classList.add("record");
 
@@ -167,14 +168,17 @@
         await word("마음에 드는"); const adds = D().querySelectorAll("#s4 button.add");
         await tap(adds[0]); clearLooks(); await tap(adds[3]); hideFinger();
       } },
-    { n: 6, title: "반나절 일정", lead: "가장 짧은 순서 · 지도 · 시간표", run: async () => {
+    { n: 6, title: "반나절 일정", lead: "가장 짧은 순서 · 지도 · 순서 바꾸기", run: async () => {
         await at(0.2); await tap(D().getElementById("planGo")); hideFinger(); await sleep(700);
         await word("반나절"); look(D().getElementById("psum"));
         await word("지도로"); clearLooks(); await scrollTo(D().getElementById("planMap")); look(D().getElementById("planMap"), 4);
         await word("10시에"); clearLooks(); await scrollTop(); await tap(find("#s5 button.chip", "오전 10시")); hideFinger();
         await sleep(500); const tl = D().getElementById("timeline"); await scrollTo(tl, "start"); look(tl.querySelector("li") || tl, 4);
+        // ▼ 를 눌러 1번과 2번 순서를 바꿔요
+        await word("가는 순서는"); clearLooks(); await tap(D().querySelector('#timeline .ordb[data-i="0"][data-mv="1"]'));
+        hideFinger(); await sleep(200); look(D().getElementById("ordRow"), 4);
       } },
-    { n: 7, title: "대화로 묻기", lead: "말로 물으면 결과 안에서 답해요", prep: async () => {
+    { n: 7, title: "대화로 묻기", lead: "답에서 바로 지도 보고 담기", prep: async () => {
         clearLooks(); await tap(D().getElementById("prev5")); hideFinger(); await scrollTop();
       }, run: async () => {
         await at(0.4); await tap(D().getElementById("chatFab"));
@@ -194,6 +198,9 @@
         await sleep(700); W().scrollTo(0, 0);
         if (rec() && rec().state === "paused") rec().resume();
         await sleep(400); audio.play();
+        // 답에 나온 곳: 지도 버튼은 보여만 주고(새 창이 열려서), 아직 담지 않은 곳을 담아요
+        await word("지도로 보고"); const pk = [...D().querySelectorAll("#chatLog .pk")].find(x => x.querySelector('.pk-add[aria-pressed="false"]'));
+        if (pk) { look(pk.querySelector(".pk-map"), 4); await word("바로 담을"); clearLooks(); await tap(pk.querySelector(".pk-add")); hideFinger(); }
       } },
   ];
 
